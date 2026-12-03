@@ -1,0 +1,3856 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>지식 QA 검수 가이드</title>
+<meta name="ext-resource-dependency" content="지식QA_검수툴.html" data-resource-id="toolFile" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-soft: #f9fafb;
+    --bg-card: #f2f4f6;
+    --line: #e5e8eb;
+    --line-strong: #d1d6db;
+    --text: #191f28;
+    --text-2: #4e5968;
+    --text-3: #8b95a1;
+    --text-4: #b0b8c1;
+    --blue: #3182f6;
+    --blue-soft: #e8f2ff;
+    --blue-dark: #1b64da;
+    --red: #f04452;
+    --red-soft: #fee2e2;
+    --green: #1ab588;
+    --green-soft: #e0f7ef;
+    --amber: #f59f00;
+    --amber-soft: #fff4e1;
+    --purple: #8b5cf6;
+    --purple-soft: #ede9fe;
+  }
+  *,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Pretendard Variable', Pretendard, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.6;
+    letter-spacing: -0.02em;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+
+  /* ===== Screenshot blocks ===== */
+  .shot {
+    background: var(--bg-soft);
+    border-radius: 22px;
+    padding: 16px;
+    margin: 8px 0 16px;
+    overflow: hidden;
+    position: relative;
+  }
+  .shot img {
+    display: block;
+    width: 100%; height: auto;
+    border-radius: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 12px 28px -8px rgba(0,0,0,0.10);
+  }
+  .shot figcaption {
+    font-size: 13px;
+    color: var(--text-3);
+    text-align: center;
+    margin-top: 12px;
+  }
+  .shot.annotated { position: relative; }
+  .shot.annotated .pin {
+    position: absolute;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--purple);
+    color: white;
+    display: grid; place-items: center;
+    font-size: 12.5px; font-weight: 800;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.35),
+                0 2px 8px rgba(0,0,0,.18);
+    z-index: 2;
+    transform: translate(-50%, -50%);
+  }
+
+  /* ===== Annotation list (matches .pin numbers) ===== */
+  .annot-list {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 720px) { .annot-list { grid-template-columns: 1fr; } }
+  .annot {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 14px 16px;
+    background: var(--bg-soft);
+    border-radius: 14px;
+  }
+  .annot-pin {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--purple); color: white;
+    display: grid; place-items: center;
+    font-size: 12.5px; font-weight: 800;
+    flex-shrink: 0;
+  }
+  .annot h5 {
+    font-size: 14.5px; font-weight: 700;
+    letter-spacing: -0.018em;
+    margin-bottom: 2px;
+  }
+  .annot p { font-size: 13px; color: var(--text-2); line-height: 1.55; }
+  .annot strong { color: var(--text); font-weight: 700; }
+  .annot code {
+    background: var(--bg-card);
+    padding: 1px 6px; border-radius: 4px;
+    font-family: ui-monospace, 'SF Mono', monospace;
+    font-size: 0.88em;
+  }
+
+  /* ===== Agreement gate ===== */
+  .agree-card {
+    background: linear-gradient(180deg, var(--blue-soft), #fff);
+    border: 2px solid var(--blue);
+    border-radius: 22px;
+    padding: 24px 28px;
+    margin-top: 16px;
+    display: flex; flex-direction: column; gap: 18px;
+    position: relative;
+  }
+  .agree-card.done {
+    background: var(--green-soft);
+    border-color: var(--green);
+  }
+  .agree-head {
+    display: flex; align-items: flex-start; gap: 14px;
+  }
+  .agree-icon { font-size: 28px; flex-shrink: 0; }
+  .agree-head h4 { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 2px; }
+  .agree-head p { font-size: 14px; color: var(--text-2); line-height: 1.5; }
+  .agree-check {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 16px 18px;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .agree-check:hover { border-color: var(--blue); }
+  .agree-check input {
+    position: absolute;
+    opacity: 0; pointer-events: none;
+  }
+  .agree-box {
+    width: 22px; height: 22px;
+    border-radius: 7px;
+    border: 2px solid var(--line-strong);
+    background: white;
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: grid; place-items: center;
+    transition: border-color .15s, background .15s;
+  }
+  .agree-box::after {
+    content: "";
+    width: 10px; height: 6px;
+    border-left: 2.5px solid white;
+    border-bottom: 2.5px solid white;
+    transform: rotate(-45deg) translateY(-1px);
+    opacity: 0;
+    transition: opacity .15s;
+  }
+  .agree-check input:checked ~ .agree-box {
+    background: var(--blue);
+    border-color: var(--blue);
+  }
+  .agree-card.done .agree-check input:checked ~ .agree-box {
+    background: var(--green); border-color: var(--green);
+  }
+  .agree-check input:checked ~ .agree-box::after { opacity: 1; }
+  .agree-text {
+    flex: 1;
+    font-size: 14.5px;
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .agree-text strong { font-weight: 700; }
+  .agree-btn {
+    background: var(--blue);
+    color: white;
+    padding: 14px 24px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    transition: background .15s, transform .12s;
+  }
+  .agree-btn:hover:not(:disabled) {
+    background: var(--blue-dark);
+  }
+  .agree-btn:disabled {
+    background: var(--bg-card);
+    color: var(--text-4);
+    cursor: not-allowed;
+  }
+  .agree-card.done .agree-btn { background: var(--green); }
+
+  /* ===== Gated content (locked until agreement) ===== */
+  .gated {
+    position: relative;
+    transition: opacity .4s, filter .4s;
+  }
+  .gated.locked {
+    pointer-events: none;
+    user-select: none;
+    max-height: 240px;
+    overflow: hidden;
+    opacity: 0.5;
+    filter: blur(3px);
+  }
+  .gated.locked::after {
+    content: "🔒 위 동의 후 열람할 수 있습니다";
+    position: absolute;
+    inset: 80px 0 0 0;
+    display: grid; place-items: start center;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-2);
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent 0%, white 80%);
+    padding-top: 100px;
+  }
+
+  /* ===== Category example cards ===== */
+  .cat-example {
+    background: var(--bg-soft);
+    border: 1.5px solid var(--line);
+    border-radius: 20px;
+    padding: 24px 26px;
+    margin-bottom: 14px;
+  }
+  .cat-example.pass-example { background: var(--blue-soft); border-color: rgba(49,130,246,0.25); }
+  .cat-example.keep-example { background: var(--amber-soft); border-color: rgba(245,159,0,0.30); }
+  .cat-ex-head {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .cat-ex-head h4 {
+    font-size: 16px; font-weight: 700; letter-spacing: -0.02em;
+    color: var(--text);
+    flex: 1;
+    min-width: 200px;
+  }
+  .cat-ex-tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12.5px; font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .cat-ex-grid {
+    background: white;
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .cat-ex-row {
+    display: flex; gap: 14px; align-items: flex-start;
+    font-size: 14.5px;
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .cat-ex-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--text-3);
+    flex-shrink: 0;
+    width: 80px;
+    padding-top: 3px;
+    text-transform: uppercase;
+  }
+  .cat-ex-row > span:not(.cat-ex-label) { flex: 1; }
+  .cat-ex-pill {
+    display: inline-block;
+    background: var(--bg-card);
+    color: var(--text);
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-family: 'Pretendard Variable', inherit;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .cat-ex-result {
+    background: var(--blue); color: white;
+  }
+  .cat-ex-result-keep {
+    background: var(--amber); color: white;
+  }
+  .cat-ex-divider {
+    height: 1px;
+    background: var(--line);
+    margin: 4px 0;
+  }
+  .cat-ex-reason {
+    background: var(--bg-soft);
+    padding: 10px 14px;
+    border-radius: 10px;
+    border-left: 3px solid var(--text-3);
+    font-size: 13.5px;
+    color: var(--text-2);
+    line-height: 1.6;
+  }
+  .cat-ex-reason strong { color: var(--text); font-weight: 700; }
+  .cat-ex-row.result {
+    padding-top: 6px;
+  }
+  .cat-ex-row code {
+    font-family: ui-monospace, 'SF Mono', monospace;
+    font-size: 12px;
+  }
+
+  /* ===== Example expandable cards (가이드 추가 예시) ===== */
+  .ex-card {
+    background: white;
+    border: 1px dashed var(--line-strong);
+    border-left: 3px solid var(--blue);
+    border-radius: 14px;
+    margin-top: 12px;
+    overflow: hidden;
+    transition: background .15s;
+  }
+  .ex-card[open] { background: white; border-style: solid; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+  .ex-card summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 14px 18px;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 14.5px; font-weight: 700;
+    letter-spacing: -0.018em;
+  }
+  .ex-card summary::before,
+  .et-ex summary::before {
+    content: "예시";
+    flex-shrink: 0;
+    font-size: 11px; font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--blue-soft);
+    color: var(--blue);
+    letter-spacing: 0.02em;
+  }
+  .ex-card summary::-webkit-details-marker { display: none; }
+  .ex-tag {
+    display: inline-flex; align-items: center;
+    font-size: 11.5px; font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+  .ex-title { flex: 1; color: var(--text); }
+  .ex-chev {
+    width: 18px; height: 18px;
+    transition: transform .25s ease;
+    color: var(--text-3);
+    flex-shrink: 0;
+  }
+  .ex-card[open] .ex-chev { transform: rotate(180deg); }
+  .ex-body {
+    padding: 4px 18px 18px;
+    font-size: 14px;
+    color: var(--text-2);
+    line-height: 1.65;
+  }
+  .ex-body p + p { margin-top: 8px; }
+  .ex-body strong { color: var(--text); font-weight: 700; }
+  .ex-q {
+    background: var(--bg-soft);
+    padding: 12px 14px;
+    border-radius: 10px;
+    margin-bottom: 10px !important;
+  }
+  .ex-note {
+    color: var(--text-3); font-size: 13.5px;
+  }
+  .ex-bullets {
+    list-style: none;
+    margin: 8px 0 4px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .ex-bullets li {
+    background: rgba(255,255,255,0.5);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    color: var(--text-2);
+    line-height: 1.5;
+    position: relative;
+    padding-left: 24px;
+  }
+  .ex-bullets li::before {
+    content: "•";
+    position: absolute;
+    left: 11px; top: 8px;
+    color: var(--text-3);
+    font-weight: 700;
+  }
+  .ex-bullets em {
+    font-style: normal;
+    color: var(--green);
+    font-weight: 600;
+  }
+  .ex-conclusion {
+    margin-top: 10px !important;
+    padding: 10px 14px;
+    background: var(--bg-soft);
+    border-radius: 10px;
+    border-left: 3px solid var(--line-strong);
+    font-size: 13.5px;
+  }
+  .ex-section-h {
+    margin-top: 24px;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+  .ex-section-intro {
+    font-size: 14px;
+    color: var(--text-2);
+    line-height: 1.65;
+    margin: 8px 0 14px;
+  }
+  .ex-section-intro strong { color: var(--text); font-weight: 700; }
+
+  /* ===== Big type breakdown (논리 비약 / 확대 해석) ===== */
+  .ex-bigtype {
+    background: var(--bg-soft);
+    border-radius: 18px;
+    overflow: hidden;
+    margin-bottom: 12px;
+    border: 1px solid var(--line);
+  }
+  .ex-bigtype-head {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 18px 22px;
+    background: var(--red-soft);
+    border-bottom: 1px solid rgba(240,68,82,0.18);
+  }
+  .ex-bigtype-icon {
+    font-size: 28px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .ex-bigtype-head h5 {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--red);
+    letter-spacing: -0.022em;
+    margin-bottom: 4px;
+  }
+  .ex-bigtype-head p {
+    font-size: 13.5px;
+    color: var(--text-2);
+    line-height: 1.55;
+  }
+  .ex-bigtype-head strong { color: var(--text); font-weight: 700; }
+  .ex-bigtype-body {
+    padding: 18px 22px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+
+  /* signal-words pill cloud */
+  .ex-signal {
+    background: white;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 4px;
+  }
+  .ex-signal strong {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .ex-signal-words {
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .ex-signal-words span {
+    font-size: 12px;
+    background: var(--red-soft);
+    color: var(--red);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+
+  /* mini compare row */
+  .ex-mini {
+    background: white;
+    border-radius: 10px;
+    padding: 10px 14px 10px 16px;
+    display: flex; gap: 12px; align-items: flex-start;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--text);
+  }
+  .ex-mini.fail {
+    background: var(--red-soft);
+  }
+  .ex-mini-label {
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-3);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    width: 70px;
+    padding-top: 2px;
+  }
+  .ex-mini.fail .ex-mini-label { color: var(--red); }
+  .ex-mini p {
+    flex: 1;
+    color: var(--text);
+  }
+  .ex-mini strong { color: var(--text); font-weight: 700; }
+  .ex-mini em {
+    display: block;
+    margin-top: 4px;
+    font-style: normal;
+    font-size: 12.5px;
+    color: var(--text-3);
+  }
+  .ex-mini.fail em { color: var(--red); }
+
+  /* self-check */
+  .ex-howto {
+    margin-top: 16px;
+    background: var(--blue-soft);
+    border-radius: 18px;
+    padding: 18px 22px;
+    border: 1px solid rgba(49,130,246,0.18);
+  }
+  .ex-howto h5 {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--blue);
+    letter-spacing: -0.018em;
+    margin-bottom: 12px;
+  }
+  .ex-howto-list {
+    list-style: none;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .ex-howto-list li {
+    display: flex; gap: 12px;
+    background: white;
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .ex-howto-list li > div { flex: 1; }
+  .ex-howto-list li strong {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .ex-howto-list li em {
+    font-style: normal;
+    font-size: 12.5px;
+    color: var(--text-3);
+  }
+  .ex-howto-num {
+    width: 26px; height: 26px;
+    border-radius: 8px;
+    background: var(--blue); color: white;
+    display: grid; place-items: center;
+    font-size: 13px; font-weight: 800;
+    flex-shrink: 0;
+  }
+  .ex-mini.pass-row { background: var(--green-soft); }
+  .ex-mini.pass-row .ex-mini-label { color: var(--green); }
+  .ex-mini.pass-row em { color: var(--green); }
+  .ex-subtype {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--text-3);
+    text-transform: uppercase;
+    padding: 8px 4px 2px;
+    border-top: 1px dashed var(--line);
+    margin-top: 6px;
+  }
+  .ex-subtype:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+  .ex-types {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  @media (max-width: 600px) { .ex-types { grid-template-columns: 1fr; } }
+  .ex-type {
+    background: var(--bg-soft);
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+  .ex-type h6 {
+    font-size: 13.5px; font-weight: 700;
+    color: var(--red);
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
+  }
+  .ex-type p {
+    font-size: 13px; color: var(--text-2);
+    line-height: 1.55;
+  }
+  .ex-type-eg {
+    margin-top: 6px !important;
+    font-size: 12.5px !important;
+    color: var(--text-3) !important;
+    padding: 8px 10px;
+    background: white;
+    border-radius: 8px;
+  }
+
+  /* ===== Real QA example blocks ===== */
+  .qa-block {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: white;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+  }
+  .qa-block.a { background: rgba(255,255,255,0.6); }
+  .qa-role {
+    flex-shrink: 0;
+    width: 24px; height: 24px;
+    border-radius: 7px;
+    display: grid; place-items: center;
+    font-size: 12px; font-weight: 800;
+    color: white;
+  }
+  .qa-role.q { background: var(--text); }
+  .qa-role.a { background: var(--blue); }
+  .qa-block p {
+    flex: 1;
+    font-size: 13.5px;
+    color: var(--text-2);
+    line-height: 1.65;
+  }
+  .qa-block mark {
+    background: rgba(240,68,82,0.18);
+    color: var(--text);
+    padding: 1px 3px;
+    border-radius: 3px;
+    font-weight: 600;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  /* ===== Deid mock panel ===== */
+  .deidmock {
+    background: white;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 8px 0 20px;
+    box-shadow: 0 8px 28px -10px rgba(0,0,0,0.14);
+    max-width: 420px;
+  }
+  .deidmock-head {
+    display: flex; align-items: center; gap: 12px;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .deidmock-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: var(--amber-soft);
+    display: grid; place-items: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .deidmock-head h5 { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
+  .deidmock-head p { font-size: 12.5px; color: var(--text-3); margin-top: 1px; }
+  .deidmock-body {
+    padding: 16px 18px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .deidmock-label {
+    font-size: 11.5px; font-weight: 700;
+    color: var(--text-3);
+    letter-spacing: 0.03em;
+  }
+  .deidmock-types { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .deidmock-type {
+    display: flex; align-items: center; gap: 6px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--line);
+    background: var(--bg-soft);
+    font-size: 13.5px; font-weight: 600;
+    color: var(--text-2);
+  }
+  .deidmock-type.on {
+    border-color: var(--blue);
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
+  .deidmock-type .dm-check { margin-left: auto; font-weight: 800; }
+  .deidmock-q {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--text);
+  }
+  .deidmock-q.flagged {
+    background: var(--red-soft);
+    border-color: rgba(240,68,82,0.3);
+  }
+  .dm-yn { display: flex; gap: 5px; flex-shrink: 0; }
+  .dm-yn b {
+    font-weight: 600;
+    font-size: 12px;
+    padding: 4px 11px;
+    border-radius: 7px;
+    border: 1.5px solid var(--line);
+    background: white;
+    color: var(--text-3);
+  }
+  .dm-yn b.yes { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+  .dm-yn b.no { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+  .deidmock-result {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--red-soft);
+    border: 1.5px solid rgba(240,68,82,0.3);
+    font-size: 13px;
+    color: var(--text-2);
+    line-height: 1.5;
+  }
+  .deidmock-result strong { display: block; font-size: 13.5px; color: var(--red); margin-bottom: 2px; }
+  .deidmock-result b { color: var(--red); font-weight: 700; }
+
+  /* ===== Structure example (3-stage colored A) ===== */
+  .struct-ex {
+    background: white;
+    border: 1px dashed var(--line-strong);
+    border-left: 3px solid var(--blue);
+    border-radius: 18px;
+    overflow: hidden;
+    margin-top: 12px;
+  }
+  .struct-ex[open] { background: white; border-style: solid; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+  .struct-ex summary::before {
+    content: "예시";
+    flex-shrink: 0;
+    font-size: 11px; font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--blue-soft);
+    color: var(--blue);
+    letter-spacing: 0.02em;
+  }
+  .struct-ex summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 16px 20px;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 15px; font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .struct-ex summary::-webkit-details-marker { display: none; }
+  .struct-ex-tag {
+    font-size: 11.5px; font-weight: 700;
+    padding: 4px 10px; border-radius: 999px;
+    background: var(--blue-soft); color: var(--blue);
+    flex-shrink: 0;
+  }
+  .struct-ex-title { flex: 1; color: var(--text); }
+  .struct-ex-chev {
+    width: 18px; height: 18px;
+    transition: transform .25s ease;
+    color: var(--text-3); flex-shrink: 0;
+  }
+  .struct-ex[open] .struct-ex-chev { transform: rotate(180deg); }
+  .struct-ex-body {
+    padding: 4px 20px 20px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .struct-q {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: var(--bg-card);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .struct-q-mark {
+    width: 24px; height: 24px;
+    border-radius: 7px;
+    background: var(--text); color: white;
+    display: grid; place-items: center;
+    font-size: 12px; font-weight: 800;
+    flex-shrink: 0;
+  }
+  .struct-q p { flex: 1; font-size: 13.5px; color: var(--text); line-height: 1.6; }
+  .struct-legend { display: flex; flex-wrap: wrap; gap: 6px; }
+  .struct-leg {
+    font-size: 11.5px; font-weight: 700;
+    padding: 4px 10px; border-radius: 999px;
+  }
+  .struct-leg.s1 { background: var(--blue-soft); color: var(--blue); }
+  .struct-leg.s2 { background: var(--amber-soft); color: #b8730a; }
+  .struct-leg.s3 { background: var(--green-soft); color: var(--green); }
+  .struct-a {
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .struct-a .seg {
+    font-size: 14px; line-height: 1.7;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border-left: 4px solid;
+  }
+  .struct-a .seg.s1 { background: var(--blue-soft); border-color: var(--blue); color: #1a3a66; }
+  .struct-a .seg.s2 { background: var(--amber-soft); border-color: var(--amber); color: #6b4a08; }
+  .struct-a .seg.s3 { background: var(--green-soft); border-color: var(--green); color: #0d5a44; }
+  .struct-note {
+    font-size: 13px;
+    color: var(--text-2);
+    line-height: 1.7;
+    background: var(--bg-soft);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .struct-note strong { color: var(--text); font-weight: 700; }
+  .struct-note .dot {
+    display: inline-block;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    margin: 0 3px 0 4px;
+    vertical-align: 0;
+  }
+  .struct-note .dot.s1 { background: var(--blue); }
+  .struct-note .dot.s2 { background: var(--amber); }
+  .struct-note .dot.s3 { background: var(--green); }
+
+  /* ===== QA carousel (swipeable 의미 정확성) ===== */
+  .swipe-hint {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--blue);
+  }
+  .qa-carousel { position: relative; margin-top: 8px; }
+  .qa-track {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .qa-slide {
+    box-sizing: border-box;
+    background: var(--bg-soft);
+    border-radius: 22px;
+    padding: 24px 26px;
+  }
+  .qa-slide-head {
+    display: flex; align-items: center; gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 4px;
+  }
+  .qa-slide-mark {
+    width: 38px; height: 38px;
+    border-radius: 12px;
+    display: grid; place-items: center;
+    color: white; font-size: 17px; font-weight: 800;
+    flex-shrink: 0;
+  }
+  .qa-slide-head.q .qa-slide-mark { background: var(--text); }
+  .qa-slide-head.a .qa-slide-mark { background: var(--blue); }
+  .qa-slide-head > div { display: flex; flex-direction: column; min-width: 0; }
+  .qa-slide-head strong { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
+  .qa-slide-head > div span { font-size: 13px; color: var(--text-3); margin-top: 1px; }
+  .qa-slide .lane-item {
+    padding: 16px 0 0;
+    border-bottom: 0;
+  }
+  .qa-nav {
+    display: none;
+  }
+  .qa-navbtn {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--bg-card);
+    font-size: 20px; font-weight: 700;
+    color: var(--text-2);
+    display: grid; place-items: center;
+    transition: background .15s, opacity .15s;
+  }
+  .qa-navbtn:hover:not(:disabled) { background: var(--line); color: var(--text); }
+  .qa-navbtn:disabled { opacity: 0.35; cursor: default; }
+  .qa-dots { display: flex; gap: 8px; align-items: center; }
+  .qa-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--line-strong);
+    cursor: pointer;
+    transition: background .2s, width .2s;
+    padding: 0; border: 0;
+  }
+  .qa-dot.active { background: var(--blue); width: 24px; border-radius: 99px; }
+
+  /* ===== Error-type link button (in A card) ===== */
+  .errtype-link {
+    display: flex; align-items: center; gap: 14px;
+    width: 100%;
+    margin-top: 16px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: var(--red-soft);
+    border: 1px solid rgba(240,68,82,0.22);
+    text-align: left;
+    cursor: pointer;
+    transition: transform .12s, box-shadow .15s;
+  }
+  .errtype-link:hover { transform: translateY(-1px); box-shadow: 0 6px 18px -8px rgba(240,68,82,0.3); }
+  .errtype-link-icon { font-size: 22px; flex-shrink: 0; }
+  .errtype-link-text { flex: 1; display: flex; flex-direction: column; }
+  .errtype-link-text strong { font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: -0.02em; }
+  .errtype-link-text span { font-size: 12.5px; color: var(--text-3); margin-top: 1px; }
+  .errtype-link svg { width: 18px; height: 18px; color: var(--red); flex-shrink: 0; }
+
+  /* ===== Error-type tab section ===== */
+  .et-tabs {
+    display: flex; gap: 6px;
+    background: var(--bg-card);
+    padding: 5px;
+    border-radius: 14px;
+    margin-bottom: 20px;
+  }
+  .et-tab {
+    flex: 1;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 15px; font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text-3);
+    transition: background .15s, color .15s, box-shadow .15s;
+  }
+  .et-tab:hover { color: var(--text); }
+  .et-tab.active {
+    background: white;
+    color: var(--text);
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  }
+  .et-panel { display: none; }
+  .et-panel.active { display: block; animation: pop .25s cubic-bezier(.16,1,.3,1); }
+  .et-desc {
+    font-size: 15px; color: var(--text-2); line-height: 1.65;
+    margin-bottom: 16px;
+  }
+  .et-desc strong { color: var(--text); font-weight: 700; }
+  .et-signal {
+    background: var(--red-soft);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  .et-signal-label {
+    display: block;
+    font-size: 12px; font-weight: 700;
+    color: var(--red);
+    margin-bottom: 10px;
+  }
+  .et-signal-words { display: flex; flex-wrap: wrap; gap: 7px; }
+  .et-signal-words span {
+    font-size: 13px; font-weight: 600;
+    background: white;
+    color: var(--red);
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+  .et-ex {
+    background: white;
+    border: 1px dashed var(--line-strong);
+    border-left: 3px solid var(--blue);
+    border-radius: 14px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .et-ex[open] { background: white; border-style: solid; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+  .et-ex summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 16px 18px;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 15px; font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .et-ex summary::-webkit-details-marker { display: none; }
+  .et-ex-tag {
+    font-size: 11.5px; font-weight: 700;
+    padding: 4px 10px; border-radius: 999px;
+    background: var(--red-soft); color: var(--red);
+  }
+  .et-ex summary svg {
+    width: 18px; height: 18px;
+    margin-left: auto;
+    color: var(--text-3);
+    transition: transform .25s ease;
+  }
+  .et-ex[open] summary svg { transform: rotate(180deg); }
+  .et-ex-grid {
+    padding: 4px 18px 18px;
+    display: grid;
+    gap: 12px;
+  }
+  @media (min-width: 760px) {
+    .et-ex-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .et-pair { display: flex; flex-direction: column; gap: 8px; }
+  .et-mini {
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 13.5px; line-height: 1.55;
+  }
+  .et-mini span {
+    display: block;
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.03em;
+    color: var(--text-3);
+    margin-bottom: 4px;
+  }
+  .et-mini p { color: var(--text); }
+  .et-mini strong { font-weight: 700; }
+  .et-mini em {
+    display: block; margin-top: 5px;
+    font-style: normal; font-size: 12.5px;
+    color: var(--text-3);
+  }
+  .et-mini.src { background: var(--bg-card); }
+  .et-mini.fail { background: var(--red-soft); }
+  .et-mini.fail span { color: var(--red); }
+  .et-mini.fail em { color: var(--red); }
+  .et-mini.pass { background: var(--green-soft); }
+  .et-mini.pass span { color: var(--green); }
+  .et-mini.pass em { color: var(--green); }
+
+  /* ===== Work demo (cursor animation) ===== */
+  .demo {
+    position: relative;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 8px 28px -12px rgba(20,30,50,0.14);
+    margin: 8px 0 16px;
+    user-select: none;
+  }
+  .demo-bar {
+    display: flex; align-items: center; gap: 6px;
+    padding: 12px 16px;
+    background: var(--bg-soft);
+    border-bottom: 1px solid var(--line);
+  }
+  .demo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line-strong); }
+  .demo-url { margin-left: 10px; font-size: 12px; color: var(--text-3); }
+  .demo-step {
+    margin-left: auto;
+    font-size: 12px; font-weight: 700;
+    color: var(--blue);
+    background: var(--blue-soft);
+    padding: 4px 12px;
+    border-radius: 999px;
+    transition: background .2s, color .2s;
+  }
+  .demo-stage {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 0;
+    min-height: 220px;
+  }
+  .demo-side {
+    border-right: 1px solid var(--line);
+    padding: 14px 12px;
+    display: flex; flex-direction: column; gap: 6px;
+    background: var(--bg-soft);
+  }
+  .demo-side-h { font-size: 11px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+  .demo-task {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 10px;
+    border-radius: 9px;
+    font-size: 13px; color: var(--text-2);
+    transition: background .2s, color .2s;
+  }
+  .demo-task.active { background: var(--blue-soft); color: var(--blue); font-weight: 700; }
+  .demo-task-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-4); flex-shrink: 0; }
+  .demo-task-dot.done { background: var(--green); }
+  .demo-task.active .demo-task-dot { background: var(--blue); }
+  .demo-main { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+  .demo-pane { background: var(--bg-card); border-radius: 12px; padding: 12px 14px; }
+  .demo-pane.a { background: var(--blue-soft); }
+  .demo-pane-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-3); margin-bottom: 6px; }
+  .demo-text { font-size: 13.5px; line-height: 1.7; color: var(--text); }
+  .demo-hl {
+    border-radius: 4px;
+    padding: 1px 2px;
+    transition: background .25s;
+  }
+  .demo-hl.sel-a { background: rgba(245,159,0,0.35); }
+  .demo-hl.sel-src { background: rgba(245,159,0,0.35); }
+  .demo-hl.linked { background: rgba(245,159,0,0.28); box-shadow: inset 0 -2px 0 var(--amber); }
+  .demo-mapbar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 18px;
+    border-top: 1px solid var(--line);
+    min-height: 44px;
+  }
+  .demo-map-label { font-size: 11px; font-weight: 600; color: var(--text-3); }
+  .demo-pill {
+    font-size: 11.5px; font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--amber-soft);
+    color: #8a5a00;
+    opacity: 0;
+    transform: scale(0.8);
+    transition: opacity .25s, transform .25s;
+  }
+  .demo-pill.show { opacity: 1; transform: scale(1); }
+  .demo-footer {
+    display: flex; align-items: center; gap: 6px;
+    padding: 12px 18px;
+    border-top: 1px solid var(--line);
+    background: var(--bg-soft);
+    flex-wrap: wrap;
+  }
+  .demo-vb {
+    padding: 8px 14px;
+    border-radius: 9px;
+    background: white;
+    border: 1px solid var(--line);
+    font-size: 13px; font-weight: 600;
+    color: var(--text-2);
+    transition: background .2s, color .2s, border-color .2s;
+  }
+  .demo-vb.picked { background: var(--green); color: white; border-color: var(--green); }
+  .demo-vb.picked.fail { background: var(--red); border-color: var(--red); }
+  .demo-spacer { flex: 1; }
+  .demo-submit {
+    padding: 9px 16px;
+    border-radius: 9px;
+    background: var(--text);
+    color: white;
+    font-size: 13px; font-weight: 700;
+    transition: transform .12s, background .2s;
+  }
+  .demo-submit.flash { background: var(--blue); transform: scale(0.96); }
+  .demo-cursor {
+    position: absolute;
+    top: 0; left: 0;
+    z-index: 20;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,.25));
+    transition: transform .8s cubic-bezier(.45,.05,.3,1);
+    transform: translate(40px, 60px);
+  }
+  .demo-cursor.clicking { transform: translate(var(--cx,0), var(--cy,0)) scale(0.82); }
+  .demo-replay {
+    position: absolute;
+    right: 14px; bottom: 64px;
+    z-index: 21;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(25,31,40,0.85);
+    color: white;
+    font-size: 12px; font-weight: 700;
+    opacity: 0;
+    transition: opacity .3s;
+    pointer-events: none;
+  }
+  .demo-replay.show { opacity: 1; pointer-events: auto; }
+  .demo-legend {
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .demo-legend span {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12.5px; color: var(--text-2);
+    background: var(--bg-soft);
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+  .demo-legend b {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--purple); color: white;
+    display: grid; place-items: center;
+    font-size: 11px; font-weight: 800;
+  }
+  @media (max-width: 600px) {
+    .demo-stage { grid-template-columns: 1fr; }
+    .demo-side { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    .demo-side-h { display: none; }
+  }
+
+  /* ===== Start walkthrough modal ===== */
+  .sw-modal { position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .sw-modal[hidden] { display: none; }
+  .sw-backdrop { position: absolute; inset: 0; background: rgba(20,25,35,0.6); backdrop-filter: blur(8px); animation: sm-fade .2s ease; }
+  .sw-panel {
+    position: relative;
+    width: 100%; max-width: 720px;
+    max-height: calc(100vh - 40px);
+    background: white;
+    border-radius: 24px;
+    box-shadow: 0 28px 80px -20px rgba(0,0,0,.5);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    animation: sm-rise .25s cubic-bezier(.16,1,.3,1);
+  }
+  .sw-head {
+    display: flex; align-items: center; gap: 14px;
+    padding: 18px 22px 14px;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+  }
+  .sw-head-text { display: flex; align-items: baseline; gap: 10px; flex: 1; min-width: 0; }
+  .sw-head-text strong { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+  .sw-head-text span { font-size: 13px; color: var(--text-3); font-weight: 600; flex-shrink: 0; }
+  .sw-progress { display: flex; gap: 4px; width: 100%; order: 3; }
+  .sw-progress i {
+    flex: 1; height: 4px; border-radius: 99px; background: var(--line);
+    overflow: hidden; position: relative;
+  }
+  .sw-progress i.done { background: var(--blue); }
+  .sw-progress i.active::after {
+    content: ""; position: absolute; inset: 0; background: var(--blue);
+    transform-origin: left; animation: sw-fill var(--dur, 4s) linear forwards;
+  }
+  @keyframes sw-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .sw-progress i.active.paused::after { animation-play-state: paused; }
+  .sw-x {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--bg-card); color: var(--text-2);
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+  .sw-x:hover { background: var(--line); }
+  .sw-x svg { width: 16px; height: 16px; }
+
+  .sw-viewport { position: relative; overflow: hidden; flex: 1; }
+  .sw-track { display: flex; transition: transform .45s cubic-bezier(.45,.05,.3,1); height: 100%; }
+  .sw-scene {
+    flex: 0 0 100%;
+    padding: 22px 24px 26px;
+    box-sizing: border-box;
+    display: flex; flex-direction: column; gap: 16px;
+    overflow-y: auto;
+  }
+  .sw-cap { display: flex; gap: 12px; align-items: flex-start; }
+  .sw-cap-num {
+    width: 28px; height: 28px; border-radius: 9px;
+    background: var(--purple); color: white;
+    display: grid; place-items: center; font-size: 14px; font-weight: 800; flex-shrink: 0;
+  }
+  .sw-cap h4 { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 3px; }
+  .sw-cap p { font-size: 14px; color: var(--text-2); line-height: 1.6; }
+  .sw-cap b.ok { color: var(--green); } .sw-cap b.no { color: var(--red); } .sw-cap b { color: var(--text); }
+  .sw-mock { background: var(--bg-soft); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+
+  /* scene1 login */
+  .swm-card { background: white; border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+  .swm-logo { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg,var(--blue),#8b5cf6); color: white; display: grid; place-items: center; font-weight: 800; }
+  .swm-field { display: flex; flex-direction: column; gap: 5px; }
+  .swm-field label { font-size: 12px; font-weight: 600; color: var(--text-3); }
+  .swm-input, .swm-file, .swm-start { font-size: 13.5px; opacity: .35; transition: opacity .3s, background .3s, color .3s; }
+  .swm-input { height: 36px; border: 1.5px solid var(--line); border-radius: 9px; padding: 0 12px; display: flex; align-items: center; color: var(--text); background: var(--bg-soft); }
+  .swm-caret { width: 1.5px; height: 16px; background: var(--blue); margin-left: 1px; opacity: 0; }
+  .swm-file { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 9px; border: 1.5px dashed var(--line-strong); background: var(--bg-soft); color: var(--text-2); }
+  .swm-check { display: none; color: var(--green); font-weight: 800; }
+  .swm-cnt { margin-left: auto; font-size: 11px; color: var(--text-3); }
+  .swm-start { margin-top: 4px; height: 42px; border-radius: 10px; background: var(--text); color: white; font-weight: 700; display: grid; place-items: center; }
+  .swm-input.lit, .swm-file.lit, .swm-start.lit { opacity: 1; }
+  .swm-input.lit .swm-caret { opacity: 1; animation: sw-blink 1s step-end infinite; }
+  @keyframes sw-blink { 50% { opacity: 0; } }
+  .swm-file.lit { border-style: solid; border-color: var(--green); background: var(--green-soft); color: var(--green); }
+  .swm-file.lit.folder { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+  .swm-file.lit .swm-check { display: inline; }
+  .swm-start.lit { background: var(--blue); }
+
+  /* scene2 queue */
+  .swm-queue { background: white; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+  .swm-qh { font-size: 11px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: .04em; padding: 4px 8px; }
+  .swm-qrow { display: flex; align-items: center; gap: 9px; padding: 10px 10px; border-radius: 9px; font-size: 13.5px; color: var(--text-2); transition: background .25s, color .25s; }
+  .swm-qdot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-4); }
+  .swm-qdot.done { background: var(--green); }
+  .swm-qrow.sel.lit { background: var(--blue-soft); color: var(--blue); font-weight: 700; }
+  .swm-qrow.sel.lit .swm-qdot { background: var(--blue); }
+
+  /* scene3 suggestions */
+  .swm-sugbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .swm-sug-label { font-size: 12px; font-weight: 700; color: var(--blue); background: var(--blue-soft); padding: 5px 12px; border-radius: 999px; }
+  .swm-sug { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; padding: 6px 8px 6px 14px; border-radius: 999px; border: 1.5px dashed var(--purple); color: var(--purple); }
+  .swm-sug i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 800; transition: transform .15s; }
+  .swm-sug i.acc { background: var(--green-soft); color: var(--green); }
+  .swm-sug i.rej { background: var(--red-soft); color: var(--red); }
+  .swm-sug.accepted { border-style: solid; border-color: var(--green); color: var(--green); background: var(--green-soft); }
+  .swm-sug.accepted i.acc { background: var(--green); color: white; }
+  .swm-sug.rejected { border-style: solid; border-color: var(--red); color: var(--red); background: var(--red-soft); opacity: .7; }
+  .swm-sug.rejected i.rej { background: var(--red); color: white; }
+  .swm-hint { font-size: 12.5px; color: var(--text-3); }
+
+  /* scene4 dual */
+  .swm-dual { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .swm-pane { background: white; border-radius: 10px; padding: 12px; }
+  .swm-pane.a { background: var(--blue-soft); }
+  .swm-pl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--text-3); margin-bottom: 6px; }
+  .swm-pane p { font-size: 13px; line-height: 1.65; color: var(--text); }
+  .swm-hl { border-radius: 4px; padding: 1px 2px; transition: background .3s, box-shadow .3s; }
+  .swm-hl.sel { background: rgba(245,159,0,.35); }
+  .swm-hl.linked { background: rgba(245,159,0,.28); box-shadow: inset 0 -2px 0 var(--amber); }
+  .swm-mapbar { display: flex; align-items: center; gap: 10px; }
+  .swm-map-label { font-size: 11px; font-weight: 600; color: var(--text-3); }
+  .swm-pill { font-size: 11.5px; font-weight: 700; padding: 5px 12px; border-radius: 999px; background: var(--amber-soft); color: #8a5a00; opacity: 0; transform: scale(.8); transition: opacity .3s, transform .3s; }
+  .swm-pill.show { opacity: 1; transform: scale(1); }
+  @media (max-width: 520px) { .swm-dual { grid-template-columns: 1fr; } }
+
+  /* scene5 verdict */
+  .swm-verdict { display: flex; gap: 6px; flex-wrap: wrap; }
+  .swm-vb { padding: 9px 16px; border-radius: 9px; background: white; border: 1.5px solid var(--line); font-size: 13.5px; font-weight: 600; color: var(--text-2); transition: background .2s, color .2s, border-color .2s; }
+  .swm-vb.picked { background: var(--red); color: white; border-color: var(--red); }
+  .swm-reason { background: white; border-radius: 12px; padding: 14px; opacity: .4; max-height: 0; overflow: hidden; transition: opacity .3s, max-height .4s; }
+  .swm-reason.show { opacity: 1; max-height: 240px; }
+  .swm-rl { font-size: 11px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px; }
+  .swm-chips { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+  .swm-chips span { font-size: 12px; padding: 5px 11px; border-radius: 8px; background: var(--bg-soft); color: var(--text-2); border: 1px solid var(--line); }
+  .swm-chips span.on { background: var(--red-soft); color: var(--red); border-color: var(--red); font-weight: 700; }
+  .swm-ta { font-size: 12.5px; color: var(--text-2); background: var(--bg-soft); border-radius: 8px; padding: 10px 12px; line-height: 1.5; }
+
+  /* scene6 deid */
+  .swm-deid { background: white; border-radius: 12px; padding: 16px; }
+  .swm-deid-h { font-size: 14px; font-weight: 700; margin-bottom: 12px; }
+  .swm-deid-types { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+  .swm-dt { font-size: 13px; font-weight: 600; padding: 9px 13px; border-radius: 9px; border: 1.5px solid var(--line); background: var(--bg-soft); color: var(--text-2); transition: background .2s, color .2s, border-color .2s; }
+  .swm-dt.none.lit { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+  .swm-dt.lit { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+  .swm-deid-res { font-size: 13px; color: var(--green); font-weight: 600; background: var(--green-soft); padding: 10px 14px; border-radius: 10px; }
+  .swm-submit { margin-top: 12px; height: 44px; border-radius: 11px; background: var(--text); color: white; font-weight: 700; display: grid; place-items: center; transition: background .2s, transform .12s; }
+  .swm-submit.flash { background: var(--blue); transform: scale(.97); }
+
+  .sw-cursor { position: absolute; top: 0; left: 0; z-index: 30; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); transition: transform .8s cubic-bezier(.45,.05,.3,1); transform: translate(50%, 50%); }
+  .sw-cursor.click { transform: translate(var(--scx,0), var(--scy,0)) scale(.82); }
+  .sw-cursor.hidden { opacity: 0; }
+
+  .sw-foot { display: flex; align-items: center; gap: 10px; padding: 14px 22px; border-top: 1px solid var(--line); background: var(--bg-soft); flex-wrap: wrap; }
+  .sw-nav { padding: 9px 16px; border-radius: 9px; background: white; border: 1px solid var(--line); font-size: 13.5px; font-weight: 600; color: var(--text-2); }
+  .sw-nav:hover:not(:disabled) { background: var(--bg-card); color: var(--text); }
+  .sw-nav:disabled { opacity: .35; cursor: default; }
+  .sw-foot-mid { flex: 1; display: flex; justify-content: center; }
+  .sw-pause { font-size: 12.5px; font-weight: 600; color: var(--text-3); padding: 6px 12px; border-radius: 8px; }
+  .sw-pause:hover { background: var(--bg-card); color: var(--text); }
+  .sw-download {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 11px 18px; border-radius: 11px;
+    background: var(--blue); color: white;
+    font-size: 14px; font-weight: 700;
+    transition: background .2s, opacity .2s;
+  }
+  .sw-download svg { width: 16px; height: 16px; }
+  .sw-download:disabled { background: var(--bg-card); color: var(--text-4); cursor: not-allowed; }
+  .sw-download.ready { background: var(--green); animation: sw-pulse 1.4s ease 2; }
+  @keyframes sw-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(26,181,136,.4);} 50%{ box-shadow: 0 0 0 8px rgba(26,181,136,0);} }
+  @media (max-width: 560px) {
+    .sw-foot-mid { order: 4; width: 100%; }
+    .sw-download { width: 100%; justify-content: center; order: 5; }
+  }
+
+  /* ===== Quiz (이해도 체크) ===== */
+  .quiz { display: flex; flex-direction: column; gap: 12px; }
+  .quiz-item {
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 20px 22px;
+  }
+  .quiz-q { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
+  .quiz-n {
+    flex-shrink: 0;
+    width: 30px; height: 30px;
+    border-radius: 9px;
+    background: var(--text); color: white;
+    display: grid; place-items: center;
+    font-size: 13px; font-weight: 800;
+  }
+  .quiz-q p { font-size: 14.5px; line-height: 1.6; color: var(--text); }
+  .quiz-q b { font-weight: 700; background: var(--bg-card); padding: 1px 5px; border-radius: 5px; }
+  .quiz-opts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .quiz-opt {
+    flex: 1; min-width: 120px;
+    padding: 13px 16px;
+    border-radius: 11px;
+    background: white;
+    border: 1.5px solid var(--line);
+    font-size: 14px; font-weight: 600;
+    color: var(--text-2);
+    transition: border-color .15s, background .15s, color .15s;
+  }
+  .quiz-opt:hover:not(.locked) { border-color: var(--text-3); color: var(--text); }
+  .quiz-opt.sel { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+  .quiz-item.correct .quiz-opt.sel { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+  .quiz-item.wrong .quiz-opt.sel { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+  .quiz-item.correct .quiz-opt.answer,
+  .quiz-item.wrong .quiz-opt.answer { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+  .quiz-fb {
+    margin-top: 12px;
+    font-size: 13.5px; line-height: 1.6;
+    padding: 12px 14px;
+    border-radius: 10px;
+    display: none;
+  }
+  .quiz-item.correct .quiz-fb { display: block; background: var(--green-soft); color: #0d5a44; }
+  .quiz-item.wrong .quiz-fb { display: block; background: var(--red-soft); color: #9a1b25; }
+  .quiz-result {
+    display: flex; align-items: center; gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .quiz-score { font-size: 15px; font-weight: 700; }
+  .quiz-score.pass { color: var(--green); }
+  .quiz-score.fail { color: var(--red); }
+  .quiz-submit, .quiz-next {
+    padding: 13px 22px;
+    border-radius: 12px;
+    font-size: 14.5px; font-weight: 700;
+  }
+  .quiz-submit { background: var(--text); color: white; }
+  .quiz-submit:hover { background: #000; }
+  .quiz-submit:disabled { background: var(--bg-card); color: var(--text-4); cursor: not-allowed; }
+  .quiz-next { background: var(--green); color: white; margin-left: auto; }
+  .quiz-next:hover { filter: brightness(1.05); }
+
+  /* tab lock */
+  .tab.locked { opacity: 0.45; cursor: not-allowed; position: relative; }
+  .tab.locked::before { content: "🔒 "; font-size: 11px; }
+
+  /* ===== Read progress (툴 사용법 읽기 추적) ===== */
+  .readbar {
+    position: sticky; top: 66px; z-index: 20;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin: 0 0 8px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .readbar-row { display: flex; align-items: center; justify-content: space-between; }
+  .readbar-label { font-size: 13px; font-weight: 700; color: var(--text-2); }
+  .readbar-count { font-size: 13px; font-weight: 700; color: var(--purple); font-variant-numeric: tabular-nums; }
+  .readbar-track { height: 6px; border-radius: 99px; background: var(--bg-card); overflow: hidden; }
+  .readbar-fill { height: 100%; width: 0%; border-radius: 99px; background: var(--purple); transition: width .4s cubic-bezier(.16,1,.3,1); }
+
+  .readconfirm {
+    display: flex; align-items: center; gap: 14px;
+    flex-wrap: wrap;
+    background: var(--bg-soft);
+    border: 1.5px solid var(--line);
+    border-radius: 18px;
+    padding: 20px 22px;
+    margin-top: 16px;
+    transition: background .25s, border-color .25s;
+  }
+  .readconfirm.ready { background: var(--green-soft); border-color: var(--green); }
+  .readconfirm-icon { font-size: 28px; flex-shrink: 0; }
+  .readconfirm-body { flex: 1; min-width: 160px; }
+  .readconfirm-body h4 { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 2px; }
+  .readconfirm-body p { font-size: 13.5px; color: var(--text-2); line-height: 1.5; }
+  .readconfirm-btn {
+    padding: 13px 22px;
+    border-radius: 12px;
+    background: var(--text); color: white;
+    font-size: 14.5px; font-weight: 700;
+    transition: background .2s, opacity .2s;
+  }
+  .readconfirm-btn:hover:not(:disabled) { background: #000; }
+  .readconfirm-btn:disabled { background: var(--bg-card); color: var(--text-4); cursor: not-allowed; }
+  .readconfirm.ready .readconfirm-btn { background: var(--green); }
+  .readconfirm.done .readconfirm-btn { background: var(--green); cursor: default; }
+  @media (max-width: 560px) { .readconfirm-btn { width: 100%; } }
+
+  /* ===== Code mockups (스크린샷 대체 — 이미지 파일 불필요) ===== */
+  .mk-setup {
+    max-width: 380px; margin: 0 auto;
+    background: white; border-radius: 16px;
+    border: 1px solid var(--line);
+    padding: 22px 24px;
+    display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.05);
+  }
+  .mk-setup-logo { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg,var(--blue),#8b5cf6); color: white; display: grid; place-items: center; font-weight: 800; }
+  .mk-setup-brand { display: flex; flex-direction: column; gap: 2px; }
+  .mk-setup-brand strong { font-size: 14.5px; font-weight: 700; }
+  .mk-setup-brand span { font-size: 12px; color: var(--text-3); }
+  .mk-line { height: 1px; background: var(--line); }
+  .mk-fld { display: flex; flex-direction: column; gap: 5px; }
+  .mk-fld label { font-size: 12px; font-weight: 600; color: var(--text-3); }
+  .mk-input { height: 36px; border: 1.5px solid var(--blue); border-radius: 9px; padding: 0 12px; display: flex; align-items: center; font-size: 13.5px; background: var(--blue-soft); color: var(--text); }
+  .mk-file { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 9px; border: 1.5px dashed var(--line-strong); font-size: 12.5px; color: var(--text-2); }
+  .mk-file.done { border-style: solid; border-color: var(--green); background: var(--green-soft); color: var(--green); }
+  .mk-file.done.folder { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+  .mk-file span { font-weight: 800; }
+  .mk-file em { margin-left: auto; font-style: normal; font-size: 11px; opacity: .7; }
+  .mk-start { margin-top: 4px; height: 42px; border-radius: 10px; background: var(--blue); color: white; font-weight: 700; display: grid; place-items: center; }
+
+  /* workspace mockup */
+  .mk-ws { background: white; border-radius: 12px; border: 1px solid var(--line); overflow: hidden; font-size: 12px; }
+  .mk-ws-top { display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: var(--bg-soft); border-bottom: 1px solid var(--line); flex-wrap: nowrap; }
+  .mk-ws-brand { font-weight: 700; white-space: nowrap; display: flex; align-items: center; gap: 5px; }
+  .mk-ws-brand b { width: 18px; height: 18px; border-radius: 5px; background: linear-gradient(135deg,var(--blue),#8b5cf6); color: white; display: grid; place-items: center; font-size: 10px; }
+  .mk-ws-prog { flex: 1; height: 6px; background: var(--bg-card); border-radius: 99px; min-width: 40px; overflow: hidden; }
+  .mk-ws-prog i { display: block; width: 24%; height: 100%; background: var(--blue); }
+  .mk-ws-sess { color: var(--text-3); white-space: nowrap; }
+  .mk-ws-folder { color: var(--text-3); white-space: nowrap; }
+  .mk-ws-deid { color: var(--amber); font-weight: 600; white-space: nowrap; }
+  .mk-ws-body { display: grid; grid-template-columns: 120px 1fr; }
+  .mk-ws-side { border-right: 1px solid var(--line); padding: 10px 8px; display: flex; flex-direction: column; gap: 4px; background: var(--bg-soft); }
+  .mk-ws-side-h { font-size: 10px; font-weight: 700; color: var(--text-3); text-transform: uppercase; margin-bottom: 2px; }
+  .mk-ws-task { padding: 7px 8px; border-radius: 7px; color: var(--text-2); position: relative; padding-left: 18px; }
+  .mk-ws-task::before { content: ""; position: absolute; left: 7px; top: 11px; width: 6px; height: 6px; border-radius: 50%; background: var(--text-4); }
+  .mk-ws-task.done::before { background: var(--green); }
+  .mk-ws-task.active { background: var(--blue-soft); color: var(--blue); font-weight: 700; }
+  .mk-ws-task.active::before { background: var(--blue); }
+  .mk-ws-main { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .mk-ws-panes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mk-ws-pane { background: var(--bg-card); border-radius: 9px; padding: 10px; }
+  .mk-ws-pane.a { background: var(--blue-soft); }
+  .mk-ws-pl { font-size: 9.5px; font-weight: 700; text-transform: uppercase; color: var(--text-3); margin-bottom: 5px; }
+  .mk-ws-pane p { font-size: 11.5px; line-height: 1.55; color: var(--text); }
+  .mk-hl { background: rgba(245,159,0,.3); border-radius: 3px; padding: 0 2px; box-shadow: inset 0 -2px 0 var(--amber); }
+  .mk-ws-map { display: flex; align-items: center; gap: 8px; padding-top: 2px; flex-wrap: wrap; }
+  .mk-ws-map-l { font-size: 10px; color: var(--text-3); font-weight: 600; }
+  .mk-ws-pill { font-size: 10.5px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: var(--amber-soft); color: #8a5a00; }
+  .mk-ws-sug { font-size: 10.5px; font-weight: 600; padding: 4px 10px; border-radius: 99px; border: 1.5px dashed #8b5cf6; color: #8b5cf6; }
+  .mk-ws-foot { display: flex; gap: 5px; padding-top: 8px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .mk-ws-vb { padding: 6px 12px; border-radius: 8px; background: var(--bg-soft); border: 1px solid var(--line); font-size: 11.5px; font-weight: 600; color: var(--text-2); }
+  .mk-ws-vb.on { background: var(--red); color: white; border-color: var(--red); }
+
+  /* fail/verdict footer mockup */
+  .mk-fail { background: white; border-radius: 12px; border: 1px solid var(--line); overflow: hidden; }
+  .mk-fail-verdict { display: flex; gap: 6px; align-items: center; padding: 14px 16px; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+  .mk-fail-vb { padding: 9px 16px; border-radius: 9px; background: var(--bg-soft); border: 1.5px solid var(--line); font-size: 13.5px; font-weight: 600; color: var(--text-2); }
+  .mk-fail-vb.on { background: var(--red); color: white; border-color: var(--red); }
+  .mk-fail-submit { margin-left: auto; padding: 9px 16px; border-radius: 9px; background: var(--text); color: white; font-size: 13px; font-weight: 700; }
+  .mk-fail-detail { display: grid; grid-template-columns: 1fr 1.3fr; gap: 16px; padding: 16px; background: var(--bg-soft); }
+  .mk-fail-l { font-size: 11px; font-weight: 700; color: var(--text-3); letter-spacing: .03em; margin-bottom: 8px; }
+  .mk-fail-l em { font-style: normal; color: var(--red); }
+  .mk-fail-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .mk-fail-chips span { font-size: 12px; padding: 5px 11px; border-radius: 7px; background: white; border: 1px solid var(--line); color: var(--text-2); }
+  .mk-fail-chips span.on { background: var(--red-soft); border-color: var(--red); color: var(--red); font-weight: 700; }
+  .mk-fail-ta { background: white; border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; font-size: 12.5px; color: var(--text-2); line-height: 1.5; min-height: 56px; }
+  @media (max-width: 560px) {
+    .mk-fail-detail { grid-template-columns: 1fr; }
+    .mk-ws-body { grid-template-columns: 90px 1fr; }
+    .mk-ws-panes { grid-template-columns: 1fr; }
+  }
+
+  /* ===== Topbar ===== */
+  .top {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255,255,255,0.88);
+    backdrop-filter: blur(14px) saturate(180%);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    border-bottom: 1px solid var(--line);
+  }
+  .top-in {
+    max-width: 1080px; margin: 0 auto;
+    display: flex; align-items: center; gap: 8px;
+    padding: 14px 24px;
+  }
+  .brand {
+    font-size: 18px; font-weight: 800; letter-spacing: -0.03em;
+    margin-right: 24px; cursor: pointer;
+  }
+  .brand-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--blue);
+    margin-right: 6px;
+    vertical-align: 2px;
+  }
+  .tabs {
+    display: flex; gap: 4px; flex: 1;
+  }
+  .tab {
+    font-size: 15px; font-weight: 600;
+    color: var(--text-3);
+    padding: 10px 16px;
+    border-radius: 10px;
+    transition: color .15s, background .15s;
+  }
+  .tab:hover { color: var(--text); background: var(--bg-soft); }
+  .tab.active { color: var(--text); font-weight: 700; }
+  .tab.active::after {
+    content: ""; display: block;
+    height: 3px; border-radius: 99px;
+    background: var(--blue);
+    margin: 8px -8px -13px;
+  }
+  .top-cta {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 16px; border-radius: 10px;
+    font-size: 14px; font-weight: 700;
+    background: var(--blue); color: white;
+    transition: background .15s;
+  }
+  .top-cta:hover { background: var(--blue-dark); }
+
+  /* ===== Container ===== */
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+  .wrap-wide { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+
+  /* ===== Page show/hide ===== */
+  .page { display: none; }
+  .page.active { display: block; animation: pop .25s cubic-bezier(.16,1,.3,1); }
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== Hero ===== */
+  .hero { padding: 80px 0 48px; }
+  .hero-chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--blue-soft); color: var(--blue);
+    font-size: 13px; font-weight: 700;
+    padding: 6px 13px; border-radius: 999px;
+    margin-bottom: 24px;
+  }
+  .hero-chip.purple { background: var(--purple-soft); color: var(--purple); }
+  .hero-chip.green { background: var(--green-soft); color: var(--green); }
+  .hero h1 {
+    font-size: 52px; font-weight: 800;
+    letter-spacing: -0.035em; line-height: 1.12;
+    margin-bottom: 20px;
+  }
+  .hero h1 em { font-style: normal; color: var(--blue); }
+  .hero h1 em.purple { color: var(--purple); }
+  .hero h1 em.green { color: var(--green); }
+  .hero p {
+    font-size: 19px; color: var(--text-2);
+    line-height: 1.55; letter-spacing: -0.015em;
+  }
+  .hero-meta { margin-top: 28px; display: flex; gap: 10px; flex-wrap: wrap; }
+
+  /* ===== Section ===== */
+  .sec { padding: 56px 0; border-top: 1px solid var(--line); }
+  .sec:first-of-type { border-top: 0; padding-top: 16px; }
+  .sec-num {
+    display: inline-block;
+    font-size: 13px; font-weight: 700;
+    color: var(--blue);
+    margin-bottom: 12px;
+  }
+  .sec-num.purple { color: var(--purple); }
+  .sec-num.green { color: var(--green); }
+  .sec h2 {
+    font-size: 32px; font-weight: 800;
+    letter-spacing: -0.03em; line-height: 1.2;
+    margin-bottom: 14px;
+  }
+  .sec-sub {
+    font-size: 16px; color: var(--text-2);
+    margin-bottom: 32px; line-height: 1.65;
+  }
+  .sec-sub strong { color: var(--text); font-weight: 700; }
+
+  h3.h3 {
+    font-size: 22px; font-weight: 800;
+    letter-spacing: -0.025em;
+    margin: 48px 0 16px;
+  }
+
+  /* ===== Btn ===== */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 11px 20px; border-radius: 10px;
+    font-size: 14.5px; font-weight: 700;
+    background: var(--blue); color: white;
+    transition: background .15s;
+  }
+  .btn:hover { background: var(--blue-dark); }
+  .btn-ghost { background: var(--bg-card); color: var(--text); }
+  .btn-ghost:hover { background: var(--line); }
+
+  /* ===== Cards ===== */
+  .tcard {
+    background: var(--bg-soft);
+    border-radius: 20px;
+    padding: 24px 28px;
+    margin-bottom: 12px;
+    transition: background .15s;
+  }
+  .tcard.bg-blue { background: var(--blue-soft); }
+  .tcard.bg-red { background: var(--red-soft); }
+  .tcard.bg-amber { background: var(--amber-soft); }
+  .tcard.bg-green { background: var(--green-soft); }
+  .tcard-row { display: flex; align-items: flex-start; gap: 16px; }
+  .tcard-emoji { font-size: 24px; flex-shrink: 0; line-height: 1.1; }
+  .tcard-body { flex: 1; }
+  .tcard h4 {
+    font-size: 17px; font-weight: 700; letter-spacing: -0.02em;
+    margin-bottom: 4px;
+  }
+  .tcard p { font-size: 15px; color: var(--text-2); line-height: 1.6; }
+  .tcard p + p { margin-top: 6px; }
+  .tcard strong { color: var(--text); font-weight: 700; }
+
+  /* ===== Stack ===== */
+  .stack { display: flex; flex-direction: column; gap: 8px; }
+  .stack-card {
+    background: var(--bg-soft);
+    border-radius: 16px;
+    padding: 18px 22px;
+    display: flex; align-items: center; gap: 16px;
+    transition: background .15s, transform .12s;
+  }
+  .stack-card:hover { background: var(--bg-card); }
+  .stack-num {
+    width: 32px; height: 32px;
+    border-radius: 10px;
+    background: var(--blue); color: white;
+    display: grid; place-items: center;
+    font-weight: 800; font-size: 14px;
+    flex-shrink: 0;
+  }
+  .stack-num.purple { background: var(--purple); }
+  .stack-num.green { background: var(--green); }
+  .stack-card h5 { font-size: 16px; font-weight: 700; letter-spacing: -0.018em; }
+  .stack-card p { font-size: 13.5px; color: var(--text-3); margin-top: 1px; }
+
+  /* ===== Tag pill ===== */
+  .tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--bg-card); color: var(--text-2);
+    font-size: 12.5px; font-weight: 700;
+    padding: 4px 10px; border-radius: 999px;
+    white-space: nowrap;
+  }
+  .tag-blue { background: var(--blue-soft); color: var(--blue); }
+  .tag-red { background: var(--red-soft); color: var(--red); }
+  .tag-green { background: var(--green-soft); color: var(--green); }
+  .tag-amber { background: var(--amber-soft); color: var(--amber); }
+  .tag-purple { background: var(--purple-soft); color: var(--purple); }
+
+  /* ===== Q/A lane ===== */
+  .lane {
+    background: var(--bg-soft);
+    border-radius: 22px;
+    padding: 26px 28px 8px;
+    margin-bottom: 16px;
+  }
+  .lane-head {
+    display: flex; align-items: center; gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 4px;
+  }
+  .lane-mark {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    display: grid; place-items: center;
+    color: white;
+    font-size: 18px; font-weight: 800;
+    flex-shrink: 0;
+  }
+  .lane-q .lane-mark { background: var(--text); }
+  .lane-a .lane-mark { background: var(--blue); }
+  .lane-head h3 { font-size: 18px; font-weight: 800; letter-spacing: -0.022em; }
+  .lane-head p { font-size: 13.5px; color: var(--text-3); margin-top: 2px; }
+  .lane-item { padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .lane-item:last-child { border-bottom: 0; }
+  .lane-item h4 {
+    font-size: 15.5px; font-weight: 700; letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+  .lane-item ul { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+  .lane-item li {
+    font-size: 14px; color: var(--text-2); line-height: 1.55;
+    position: relative; padding-left: 14px;
+  }
+  .lane-item li::before {
+    content: ""; position: absolute; left: 0; top: 9px;
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--text-4);
+  }
+  .lane-item strong { color: var(--text); font-weight: 700; }
+
+  /* ===== Compare rows ===== */
+  .compare { margin: 16px 0; display: flex; flex-direction: column; gap: 8px; }
+  .compare-row {
+    background: var(--bg-card);
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .compare-row.fail { background: var(--red-soft); }
+  .compare-row.pass { background: var(--green-soft); }
+  .compare-row .tag { flex-shrink: 0; margin-top: 1px; }
+  .compare-row p { font-size: 14.5px; color: var(--text); line-height: 1.55; flex: 1; }
+  .compare-row p em {
+    font-style: normal; color: var(--text-3); font-size: 13px;
+    display: block; margin-top: 4px;
+  }
+
+  /* ===== PII grid ===== */
+  .pii-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 12px; margin: 16px 0;
+  }
+  .pii {
+    background: var(--bg-soft);
+    border-radius: 20px;
+    padding: 22px 22px;
+  }
+  .pii-emoji { font-size: 28px; margin-bottom: 12px; }
+  .pii h4 { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+  .pii > p { font-size: 13.5px; color: var(--text-3); margin: 4px 0 12px; }
+  .pii ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .pii li {
+    font-size: 13px; color: var(--text-2); line-height: 1.55;
+    position: relative; padding-left: 12px;
+  }
+  .pii li::before {
+    content: ""; position: absolute; left: 0; top: 8px;
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--text-4);
+  }
+  .pii strong { color: var(--text); font-weight: 700; }
+  .pii-eg {
+    margin-top: 12px; padding: 10px 12px;
+    background: var(--bg-card); border-radius: 10px;
+    font-size: 12.5px; color: var(--text-3);
+  }
+  @media (max-width: 720px) {
+    .pii-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ===== Numbered step list ===== */
+  .clist { list-style: none; display: flex; flex-direction: column; }
+  .clist li {
+    display: flex; align-items: flex-start; gap: 16px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .clist li:last-child { border-bottom: 0; }
+  .clist .num {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: var(--text); color: white;
+    display: grid; place-items: center;
+    font-size: 13.5px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .clist h5 {
+    font-size: 16.5px; font-weight: 700; letter-spacing: -0.02em;
+    margin-bottom: 3px;
+  }
+  .clist p { font-size: 14.5px; color: var(--text-2); line-height: 1.6; }
+  .clist p + p { margin-top: 4px; }
+  .clist strong { color: var(--text); font-weight: 700; }
+
+  /* ===== Tool mockup (Toss-styled) ===== */
+  .mock {
+    background: var(--bg-soft);
+    border-radius: 22px;
+    padding: 24px;
+    margin: 16px 0;
+  }
+  .mock-bar {
+    display: flex; gap: 6px; align-items: center;
+    padding-bottom: 16px; margin-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .mock-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--line-strong); }
+  .mock-url { margin-left: 12px; font-size: 12.5px; color: var(--text-3); }
+  .mock-grid {
+    display: grid; grid-template-columns: 200px 1fr;
+    gap: 16px;
+  }
+  .mock-side {
+    background: var(--bg);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .mock-side-h { font-size: 11.5px; font-weight: 700; color: var(--text-3); letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 4px; }
+  .mock-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px; border-radius: 8px;
+    font-size: 13px; color: var(--text-2);
+  }
+  .mock-row.active { background: var(--blue-soft); color: var(--blue); font-weight: 600; }
+  .mock-row-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-4); }
+  .mock-row.active .mock-row-dot { background: var(--blue); }
+  .mock-main {
+    background: var(--bg);
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .mock-qbox, .mock-abox {
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  .mock-qbox { background: var(--bg-card); }
+  .mock-abox { background: var(--blue-soft); }
+  .mock-qbox h6, .mock-abox h6 {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+    text-transform: uppercase; color: var(--text-3);
+    margin-bottom: 6px;
+  }
+  .hl-1 { background: rgba(245, 159, 0, 0.25); padding: 1px 2px; border-radius: 3px; }
+  .hl-2 { background: rgba(26, 181, 136, 0.25); padding: 1px 2px; border-radius: 3px; }
+
+  .mock-footer {
+    display: flex; gap: 6px; padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .mock-vb {
+    flex: 1;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: var(--bg-card);
+    color: var(--text-2);
+    font-size: 12.5px; font-weight: 600;
+    text-align: center;
+  }
+  .mock-vb.active.fail { background: var(--red); color: white; }
+  .mock-vb.active.pass { background: var(--green); color: white; }
+  @media (max-width: 720px) {
+    .mock-grid { grid-template-columns: 1fr; }
+    .mock-side { order: 2; }
+  }
+
+  /* ===== FAQ ===== */
+  .faq-cats {
+    display: flex; gap: 6px;
+    margin-bottom: 24px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .faq-cat {
+    padding: 8px 14px;
+    border-radius: 99px;
+    background: var(--bg-soft);
+    color: var(--text-2);
+    font-size: 13.5px; font-weight: 600;
+    white-space: nowrap;
+    transition: background .15s, color .15s;
+  }
+  .faq-cat:hover { background: var(--bg-card); color: var(--text); }
+  .faq-cat.active { background: var(--text); color: white; }
+
+  .faq { display: flex; flex-direction: column; gap: 10px; }
+  .faq-item {
+    background: var(--bg-soft);
+    border-radius: 18px;
+    padding: 0;
+    overflow: hidden;
+    transition: background .15s;
+  }
+  .faq-item[open] { background: var(--bg-card); }
+  .faq-q {
+    list-style: none;
+    cursor: pointer;
+    padding: 20px 24px;
+    display: flex; align-items: center; gap: 14px;
+    font-size: 16px; font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .faq-q::-webkit-details-marker { display: none; }
+  .faq-q-mark {
+    width: 26px; height: 26px;
+    border-radius: 8px;
+    background: var(--blue); color: white;
+    display: grid; place-items: center;
+    font-size: 13px; font-weight: 800;
+    flex-shrink: 0;
+  }
+  .faq-q-text { flex: 1; }
+  .faq-q-chev {
+    width: 20px; height: 20px;
+    transition: transform .25s ease;
+    color: var(--text-3);
+    flex-shrink: 0;
+  }
+  .faq-item[open] .faq-q-chev { transform: rotate(180deg); }
+  .faq-a {
+    padding: 0 24px 22px 64px;
+    font-size: 14.5px;
+    color: var(--text-2);
+    line-height: 1.7;
+  }
+  .faq-a p + p { margin-top: 10px; }
+  .faq-a strong { color: var(--text); font-weight: 700; }
+  .faq-a code {
+    background: var(--bg-card);
+    padding: 1px 6px; border-radius: 4px;
+    font-family: ui-monospace, 'SF Mono', monospace;
+    font-size: 0.88em;
+  }
+
+  /* ===== Shortcut grid ===== */
+  .keys-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; margin: 16px 0;
+  }
+  .key-row {
+    background: var(--bg-soft);
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .key-row p { font-size: 14px; color: var(--text-2); flex: 1; }
+  .key-keys { display: flex; gap: 4px; flex-shrink: 0; }
+  kbd {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 7px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-bottom-width: 2px;
+    font-family: ui-monospace, 'SF Mono', monospace;
+    font-size: 12px; font-weight: 700;
+    color: var(--text);
+  }
+  @media (max-width: 600px) {
+    .keys-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ===== Footer ===== */
+  .foot {
+    padding: 56px 0 88px;
+    border-top: 1px solid var(--line);
+    margin-top: 56px;
+  }
+  .foot-row {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+  }
+  .foot-meta p { font-size: 13.5px; color: var(--text-3); }
+  .foot-meta strong { color: var(--text); font-weight: 700; display: block; margin-bottom: 4px; }
+
+  @media (max-width: 720px) {
+    .top-in { padding: 12px 16px; }
+    .tab { padding: 8px 12px; font-size: 13.5px; }
+    .hero { padding: 48px 0 32px; }
+    .hero h1 { font-size: 34px; }
+    .sec h2 { font-size: 24px; }
+    .top-cta { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<template id="__bundler_thumbnail" data-bg-color="#ffffff">
+  <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+    <rect width="1200" height="800" fill="#ffffff"/>
+    <g transform="translate(420, 200)">
+      <circle cx="180" cy="180" r="160" fill="#e8f2ff"/>
+      <path d="M 110 180 L 160 230 L 250 130" stroke="#3182f6" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </g>
+    <text x="600" y="600" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="44" font-weight="800" fill="#191f28" letter-spacing="-1">SelectStar</text>
+    <text x="600" y="650" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="22" fill="#8b95a1">지식 QA 검수 가이드</text>
+  </svg>
+</template>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand" data-go="guideline"><span class="brand-dot"></span>SelectStar</div>
+    <nav class="tabs">
+      <a class="tab" data-tab="guideline" href="#guideline">가이드라인</a>
+      <a class="tab" data-tab="tool" href="#tool">툴 사용법</a>
+      <a class="tab" data-tab="faq" href="#faq">자주 묻는 질문</a>
+    </nav>
+    <button class="top-cta" data-start-tool>작업 툴 다운로드</button>
+  </div>
+</header>
+
+<!-- ============================================================
+     PAGE 1: 가이드라인
+============================================================ -->
+<section class="page" data-page="guideline">
+  <div class="wrap">
+
+    <section class="hero">
+      <span class="hero-chip">
+        <span style="width:6px;height:6px;border-radius:50%;background:var(--blue);"></span>
+        지식 QA 검수 가이드라인 · v1.0
+      </span>
+      <h1>꼼꼼한 검수가<br/><em>좋은 데이터를</em><br/>만들어요.</h1>
+      <p>역사·경제·건강·예술·과학 등 다양한 지식 도메인의 AI 학습용 QA 데이터를 검수합니다.<br/>
+        답변이 원천 데이터에 근거하는지, 비약 없이 정확한지 확인해주세요.</p>
+    </section>
+
+    <!-- 0. 작업 전 안내 -->
+    <section class="sec">
+      <span class="sec-num">00 시작 전 안내</span>
+      <h2>작업 전 꼭 확인해주세요</h2>
+      <p class="sec-sub">작업 배분과 질문은 <strong>카카오톡 단톡방</strong>에서 진행돼요. 시작 전 아래 세 가지만 확인하시면 돼요.</p>
+
+      <div class="tcard bg-blue">
+        <div class="tcard-row">
+          <div class="tcard-emoji">💬</div>
+          <div class="tcard-body">
+            <h4>오픈톡방 이용 안내</h4>
+            <p>업무시간은 <strong>10시 ~ 19시</strong>, 그 외 시간에는 답변이 어려울 수 있어요.</p>
+            <p>답변을 확인하셨다면 <strong>이모지로 표시</strong>를 남겨주세요. 반복 질문을 줄이는 데 도움이 돼요.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tcard bg-amber">
+        <div class="tcard-row">
+          <div class="tcard-emoji">📝</div>
+          <div class="tcard-body">
+            <h4>프리랜서 계약 안내</h4>
+            <p>작업 건수로 수당이 지급되는 <strong>프리랜서 계약(3.3% 세금 제외)</strong>입니다. <strong>온전한 1건의 데이터</strong>를 공급한다는 마음으로 작업해주세요.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tcard bg-red">
+        <div class="tcard-row">
+          <div class="tcard-emoji">🚨</div>
+          <div class="tcard-body">
+            <h4>작업 로그 모니터링 안내</h4>
+            <p>모든 작업 로그는 자동으로 기록되며, 정상적인 보수 지급을 위해 <strong>건당 최소 2분 이상의 작업 시간</strong>이 확보되어야 합니다.</p>
+            <p>제대로 읽지 않고 대충 검사하여 <strong>이상치 로그로 처리되는 경우 지급이 어려울 수 있습니다.</strong> 충분한 시간을 가지고 꼼꼼히 검수해주세요.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 동의 게이트 -->
+      <div class="agree-card" id="agreeCard">
+        <div class="agree-head">
+          <div class="agree-icon">📋</div>
+          <div>
+            <h4>위 안내를 모두 확인하셨나요?</h4>
+            <p>아래 동의 후 검수 가이드라인을 열어볼 수 있어요.</p>
+          </div>
+        </div>
+        <label class="agree-check">
+          <input type="checkbox" id="agreeBox">
+          <span class="agree-box"></span>
+          <span class="agree-text">
+            위 안내사항을 모두 확인했으며, <strong>건당 최소 2분 이상</strong> 충분한 시간을 가지고 꼼꼼히 검수할 것에 동의합니다.
+          </span>
+        </label>
+        <button class="agree-btn" id="agreeBtn" disabled>가이드라인 열기 →</button>
+      </div>
+    </section>
+
+    <div id="gatedContent" class="gated">
+
+    <!-- 1. 프로젝트 소개 -->
+    <section class="sec">
+      <span class="sec-num">01 프로젝트 소개</span>
+      <h2>3가지를 확인해요</h2>
+      <p class="sec-sub">각 QA 데이터마다 아래 세 가지 영역의 기준에 따라 적합성을 검수해요.</p>
+
+      <div class="stack">
+        <div class="stack-card">
+          <div class="stack-num">1</div>
+          <div>
+            <h5>의미 정확성</h5>
+            <p>질문과 답변이 정합한지, 원천에 근거하는지</p>
+          </div>
+        </div>
+        <div class="stack-card">
+          <div class="stack-num purple">2</div>
+          <div>
+            <h5>카테고리 정합성</h5>
+            <p>5개 도메인 중 적합한 카테고리로 매핑됐는지</p>
+          </div>
+        </div>
+        <div class="stack-card">
+          <div class="stack-num green">3</div>
+          <div>
+            <h5>비식별화 여부</h5>
+            <p>개인정보 침해 여지 요소가 포함되어 있는지</p>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="h3">Answer의 기본 구조</h3>
+      <p class="sec-sub">대부분의 LLM 답변은 아래 3단 구조를 따라요.</p>
+
+      <div class="tcard">
+        <div class="tcard-row">
+          <span class="tag tag-blue">1단계</span>
+          <div class="tcard-body">
+            <h4>개념 정의 · 배경 설명</h4>
+            <p>Q에서 전제한 용어를 먼저 정의해요. <em style="font-style:normal;color:var(--text-3)">예) "후사란 ~을 뜻합니다"</em></p>
+          </div>
+        </div>
+      </div>
+      <div class="tcard">
+        <div class="tcard-row">
+          <span class="tag tag-amber">2단계</span>
+          <div class="tcard-body">
+            <h4>원천 기반 사실 서술</h4>
+            <p>원천에서 뽑은 사실을 순서대로 서술해요. <strong>논리 비약이 가장 많이 발생하는 구간</strong>입니다.</p>
+          </div>
+        </div>
+      </div>
+      <div class="tcard">
+        <div class="tcard-row">
+          <span class="tag tag-green">3단계</span>
+          <div class="tcard-body">
+            <h4>핵심 질문에 대한 직접 답변</h4>
+            <p>Q가 요청한 것을 답하는 마지막 1~2문장. <strong>여기서도 갑작스러운 확대 해석을 주의</strong>해주세요.</p>
+          </div>
+        </div>
+      </div>
+
+      <details class="struct-ex">
+        <summary>
+          <span class="struct-ex-title">쓰키가타촌 합병 시기 질문 — 3단 구조 보기</span>
+          <svg class="struct-ex-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="struct-ex-body">
+          <div class="struct-q">
+            <span class="struct-q-mark">Q</span>
+            <p>일본 니가타현의 옛 행정구역인 쓰키가타촌의 전신이 된 아키쓰촌, 우치고촌, 마가리도리촌은 처음 언제 성립했으며, 이 세 촌이 합쳐져 쓰키가타촌이 된 것은 언제인지 비교해 말씀해 주세요.</p>
+          </div>
+          <div class="struct-legend">
+            <span class="struct-leg s1">1단계 · 개념 정의</span>
+            <span class="struct-leg s2">2단계 · 사실 서술</span>
+            <span class="struct-leg s3">3단계 · 직접 답변</span>
+          </div>
+          <div class="struct-a">
+            <p class="seg s1">일본의 촌은 우리말로 하면 작은 지방 행정구역을 뜻합니다. 쓰키가타촌은 니가타현에 있던 촌이었고, 그보다 앞서 아키쓰촌, 우치고촌, 마가리도리촌이라는 세 촌이 따로 존재했습니다. 여기서 전신이라는 말은 나중에 생긴 행정구역의 바탕이 된 이전 행정구역을 가리킵니다.</p>
+            <p class="seg s2">아키쓰촌, 우치고촌, 마가리도리촌이 처음 성립한 날짜는 1889년 4월 1일입니다. 이후 이 세 촌이 합병하여 쓰키가타촌이 성립한 날짜는 1901년 11월 1일입니다.</p>
+            <p class="seg s3">따라서 세 촌이 먼저 1889년에 만들어졌고, 약 12년 반 뒤인 1901년에 하나로 합쳐져 쓰키가타촌이 되었습니다.</p>
+          </div>
+          <div class="struct-note">
+            <strong>읽는 법:</strong> <span class="dot s1"></span>1단계는 "촌·전신" 같은 용어 정의, <span class="dot s2"></span>2단계는 원천에서 뽑은 날짜 사실, <span class="dot s3"></span>3단계는 질문(시기 비교)에 대한 직접 답변이에요. 이렇게 3단으로 나눠 보면 <strong>어느 구간에서 비약이 생겼는지</strong> 빠르게 찾을 수 있어요.
+          </div>
+        </div>
+      </details>
+    </section>
+    <section class="sec">
+      <span class="sec-num">02 검수 상세 기준 · 의미 정확성</span>
+      <h2>Q와 A를 나눠서 봐요</h2>
+      <p class="sec-sub">Q와 A를 차례로 확인하면 빠뜨리는 일이 줄어요.</p>
+
+      <div class="qa-carousel">
+        <div class="qa-track" id="qaTrack">
+          <article class="qa-slide" data-side="q">
+            <div class="qa-slide-head q">
+              <span class="qa-slide-mark">Q</span>
+              <div><strong>질문을 보면서 확인할 것</strong><span>원천 데이터로 정당하게 만들어진 질문인가</span></div>
+            </div>
+        <div class="lane-item">
+          <h4>원천 데이터에서 충분히 할 수 있는 질문인가</h4>
+          <ul>
+            <li><strong>근거 존재</strong> — 원천에 없는 외부 지식이 필요한 질문은 아닌지</li>
+            <li><strong>질문 명확성</strong> — 특정 핵심 정보를 타겟팅하고 있는지</li>
+            <li><strong>논리적 비약</strong> — 본문 내용을 왜곡·과장한 질문은 아닌지</li>
+          </ul>
+        </div>
+        <div class="lane-item">
+          <h4>질문 문법·표현이 자연스러운가</h4>
+          <ul>
+            <li><strong>비문·오탈자</strong> — 주어·서술어 호응이 맞는지</li>
+            <li><strong>번역투</strong> — 기계 번역 느낌의 어색한 표현이 없는지</li>
+          </ul>
+        </div>
+            </article>
+          <article class="qa-slide" data-side="a">
+            <div class="qa-slide-head a">
+              <span class="qa-slide-mark">A</span>
+              <div><strong>답변을 보면서 확인할 것</strong><span>답변이 질문에 정확히 응답하고, 원천 근거 안에 있는가</span></div>
+            </div>
+        <div class="lane-item">
+          <h4>답변이 질문의 요청을 모두 답하고 있는가</h4>
+          <ul>
+            <li><strong>의도 부합</strong> — '이유'를 물었으면 '이유'를, '수치'를 물었으면 '수치'를</li>
+            <li><strong>누락 없음</strong> — 다중 질문에서 모든 요소를 포함</li>
+            <li><strong>간결성</strong> — 본문과 무관한 사족·형식 이탈이 없는지</li>
+          </ul>
+        </div>
+        <div class="lane-item">
+          <h4>답변이 원천 데이터 안에서 만들 수 있는 내용인가</h4>
+          <ul>
+            <li><strong>사실 일치</strong> — 수치·고유명사·날짜가 원천과 100% 일치</li>
+            <li><strong>추론 범위</strong> — 합리적 추론인지, 본문에 없는 내용을 지어냈는지</li>
+          </ul>
+
+          <!-- 추론 가능 범위 예시 -->
+          <details class="ex-card ex-pass">
+            <summary>
+              <span class="ex-tag tag-green">통과 사례</span>
+              <span class="ex-title">원천 데이터에서 유추 가능한 범위</span>
+              <svg class="ex-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="ex-body">
+              <p class="ex-q"><strong>Answer:</strong> "T-26, T-28, BT 같은 전차들은 비교적 장갑이 약한 편이다."</p>
+              <p class="ex-note">→ 원천 데이터에 <strong>직접 명시되어 있지는 않지만</strong>, 아래 내용들을 조합하면 유추 가능합니다:</p>
+              <ul class="ex-bullets">
+                <li>"보포스 대전차포는 스페인 내전에서 처음으로 실전에 투입되어 당시 경전차의 장갑을 쉽게 관통할 수 있었다."</li>
+                <li>"초기형 판처 3와 판처 4조차도 최대 500m 거리에서 관통될 수 있었다."</li>
+                <li>"겨울 전쟁 동안 핀란드제 보포스포는 T-26, T-28, BT와 같은 소련 전차에 효과적으로 사용되었다."<br>→ <em>장갑이 얇아 관통됐다고 유추 가능</em></li>
+                <li>"그러나 계속 전쟁에서는 T-34와 KV전차에 효과적이지 못하는 것이 밝혀져…"<br>→ <em>장갑이 더 두꺼워졌다고 유추 가능</em></li>
+              </ul>
+              <p class="ex-conclusion">원천에 직접 명시되지 않아도, 본문 전체 맥락으로 <strong>합리적인 추론이 가능하면 통과</strong>입니다.</p>
+            </div>
+          </details>
+        </div>
+        <div class="lane-item">
+          <h4>핵심 전달에 기여하지 않는 의미 없는 설명</h4>
+          <ul>
+            <li><strong>활용 안 되는 정의</strong> — 정의했는데 이후 그 정의가 실제로 쓰이지 않는 경우</li>
+            <li><strong>뜬금없는 개념 설명</strong> — 논리 전개와 무관한 설명이 끼어든 경우</li>
+          </ul>
+
+          <details class="ex-card ex-fail">
+            <summary>
+              <span class="ex-tag tag-red">불통 사례 1</span>
+              <span class="ex-title">활용되지 않는 개념 정의 — 사기방지법</span>
+              <svg class="ex-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="ex-body">
+              <div class="qa-block">
+                <span class="qa-role q">Q</span>
+                <p>사기방지법의 역사적 전개를 보면, 영국 법원이 구두계약에도 강제이행을 인정한 시기와 영국에서 사기방지법이 제정된 시기 중 어느 쪽이 더 앞서며, 그 사이에는 어떤 문제가 누적되었습니까?</p>
+              </div>
+              <div class="qa-block a">
+                <span class="qa-role a">A</span>
+                <p>사기방지법은 일정한 종류의 계약은 반드시 서면으로 남겨야 효력을 강하게 인정받을 수 있도록 한 영미법상의 규칙입니다. 여기서 구두계약은 말로만 맺은 계약이고, 강제이행은 한쪽이 약속을 지키지 않을 때 법원이 그 이행을 강제로 요구하거나 법적 구제를 인정하는 것을 뜻합니다. <mark>또 위증은 법정에서 거짓말로 증언하는 일이고, 사기는 사실을 속여 부당한 이익을 얻는 행위입니다.</mark><br><br>영국에서는 14세기에 이미 법원이 서면계약뿐 아니라 구두계약에 대해서도 강제이행이 가능하다고 인정했습니다. 따라서 시기상으로 더 이른 것은 14세기의 구두계약 강제이행 인정입니다. 그보다 뒤인 17세기, 구체적으로는 1677년에 영국에서 사기방지법이 제정되었습니다. …</p>
+              </div>
+              <p class="ex-conclusion"><strong>문제:</strong> 답변 앞부분에서 <strong>"위증"과 "사기"를 정의</strong>했지만, 질문은 <strong>시기 비교와 누적된 문제</strong>를 물었을 뿐이에요. 정의한 두 용어가 이후 답변 전개에서 핵심적으로 쓰이지 않아 <strong>불필요한 사족</strong>이 됩니다.</p>
+            </div>
+          </details>
+
+          <details class="ex-card ex-fail">
+            <summary>
+              <span class="ex-tag tag-red">불통 사례 2</span>
+              <span class="ex-title">뜬금없는 개념 설명 — 아타우알파</span>
+              <svg class="ex-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="ex-body">
+              <div class="qa-block">
+                <span class="qa-role q">Q</span>
+                <p>스페인 정복자들에게 포로로 잡혀 있던 아타우알파는 왜 우아스카르를 몰래 암살하게 했습니까? 그가 스페인 측에서 어떤 조치를 할까 우려했는지, 예상한 결과까지 구체적으로 설명해 주십시오.</p>
+              </div>
+              <div class="qa-block a">
+                <span class="qa-role a">A</span>
+                <p>아타우알파와 우아스카르는 잉카 제국의 황제 자리를 놓고 다툰 형제였습니다. … 곧 스페인 정복자 프란치스코 피사로에게 붙잡혀 포로가 되었습니다. …<br><br><mark>여기서 허수아비 황제란, 겉으로는 황제 자리에 앉아 있지만 실제 권력은 다른 세력이 쥐고 있는 통치자를 뜻합니다.</mark> 아타우알파는 스페인 측이 자신을 계속 포로로 두거나 제거한 뒤, 형 우아스카르를 앞세워 잉카 제국을 더 쉽게 지배하려 할 수 있다고 보았습니다. …</p>
+              </div>
+              <p class="ex-conclusion"><strong>문제:</strong> 질문에 <strong>"허수아비 황제"라는 단어가 없고</strong>, 답변에서도 그 개념을 직접 쓰지 않아요. 그런데 답변 중간에 <strong>갑자기 "허수아비 황제란 ~" 정의가 끼어들어</strong> 논리 전개가 어색해집니다.</p>
+            </div>
+          </details>
+        </div>
+          </article>
+        </div>
+        <div class="qa-nav">
+          <button class="qa-navbtn" id="qaPrev" aria-label="이전 항목">‹</button>
+          <div class="qa-dots" id="qaDots"></div>
+          <button class="qa-navbtn" id="qaNext" aria-label="다음 항목">›</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2-2. 오류 유형 딥다이브 (논리 비약 / 확대 해석) -->
+    <section class="sec" id="errtype">
+      <span class="sec-num">02 검수 상세 기준 · 오류 유형</span>
+      <h2>논리 비약 · 확대 해석</h2>
+      <p class="sec-sub">불통의 대부분은 이 두 유형이에요. 사실관계는 맞아 보여도 <strong>원천이 보장하지 않는 결론·평가·확장</strong>이 끼어든 경우죠. 탭으로 나눠서 살펴보세요.</p>
+
+      <div class="et-tabs" role="tablist">
+        <button class="et-tab active" data-ettab="leap" role="tab">⚡ 논리 비약</button>
+        <button class="et-tab" data-ettab="over" role="tab">🔭 확대 해석</button>
+      </div>
+
+      <!-- 논리 비약 -->
+      <div class="et-panel active" data-etpanel="leap">
+        <p class="et-desc">원천에서 <strong>그 결론까지 도달할 근거가 부족한데</strong>, Answer가 단정적으로 말하는 경우예요.</p>
+        <div class="et-signal">
+          <span class="et-signal-label">이런 표현이 보이면 의심</span>
+          <div class="et-signal-words">
+            <span>"~의 역할이 더 컸다"</span>
+            <span>"~이 ~를 이끌었다"</span>
+            <span>"~의 영향으로 ~되었다"</span>
+            <span>"분명히 ~했다"</span>
+            <span>"~할 수밖에 없었다"</span>
+            <span>"결정적이었다"</span>
+          </div>
+        </div>
+
+        <details class="et-ex">
+          <summary><span class="et-ex-tag">유형 A</span> 인과 / 역할 단정 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+          <div class="et-ex-grid">
+            <div class="et-pair">
+              <div class="et-mini src"><span>원천</span><p>"○○ 가수가 4집 음반을 혼자서 완성했다."</p></div>
+              <div class="et-mini fail"><span>❌ Answer</span><p>"○○ 가수는 본인이 <strong>총괄 역할을 맡았다</strong>."<em>혼자 만들었다 ≠ 총괄을 맡았다 (역할 단정)</em></p></div>
+            </div>
+            <div class="et-pair">
+              <div class="et-mini src"><span>원천</span><p>"이 지역에 19세기에 철도와 도로가 설치되었다."</p></div>
+              <div class="et-mini fail"><span>❌ Answer</span><p>"교통 발달이 <strong>지역 성장을 이끌었다</strong>."<em>인과관계는 원천에 없음 (인과 창작)</em></p></div>
+            </div>
+          </div>
+        </details>
+
+        <details class="et-ex">
+          <summary><span class="et-ex-tag">유형 B</span> 표현 강도 변경 (왜곡) <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+          <div class="et-ex-grid">
+            <div class="et-pair">
+              <div class="et-mini src"><span>원천</span><p>"이 약은 식후 30분 뒤에 복용해야 하며, <strong>임산부는 주의가 필요</strong>합니다."</p></div>
+              <div class="et-mini fail"><span>❌ Answer</span><p>"이 약은 <strong>식사 직후</strong>에 복용하며 <strong>임산부는 절대 금지</strong>입니다."<em>30분 뒤 → 직후, 주의 → 절대 금지 (강도 왜곡)</em></p></div>
+              <div class="et-mini pass"><span>✓ Answer</span><p>"식사 후 30분 뒤에 복용해야 하며, 임산부의 경우 복용 시 주의를 요합니다."<em>원천 표현의 강도를 그대로 유지</em></p></div>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- 확대 해석 -->
+      <div class="et-panel" data-etpanel="over">
+        <p class="et-desc">Q는 <strong>구체적인 사례·범위</strong>를 물었는데, Answer가 일반 법칙·전반적 평가로 <strong>확장</strong>하는 경우예요.</p>
+        <div class="et-signal">
+          <span class="et-signal-label">이런 표현이 보이면 의심</span>
+          <div class="et-signal-words">
+            <span>"따라서 ~가 ~보다 우월하다"</span>
+            <span>"일반적으로 ~이다"</span>
+            <span>"~의 모범이 된다"</span>
+            <span>"전세계에 영향을 미친다"</span>
+            <span>"누구나 ~할 수 있다"</span>
+            <span>"가장 ~한 사례다"</span>
+          </div>
+        </div>
+
+        <details class="et-ex">
+          <summary><span class="et-ex-tag">예시</span> 평가·범위 확장 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+          <div class="et-ex-grid">
+            <div class="et-pair">
+              <div class="et-mini src"><span>원천</span><p>"김구 선생의 업적이 대단하다."</p></div>
+              <div class="et-mini fail"><span>❌ Answer</span><p>"김구 선생의 업적은 <strong>대한민국을 넘어서 전세계에도 귀감</strong>이 되고 있습니다."<em>"대단하다" → "전세계 귀감"으로 확장 (평가 확장)</em></p></div>
+            </div>
+            <div class="et-pair">
+              <div class="et-mini src"><span>Q</span><p>"A 작품의 특징은 무엇인가요?" (A만 물음)</p></div>
+              <div class="et-mini fail"><span>❌ Answer</span><p>"A는 ~한 특징을 가지며, <strong>따라서 B보다 우월하다고 평가받습니다.</strong>"<em>비교는 묻지도 않았는데 우열 결론까지 (범위 확장)</em></p></div>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- 공통 자체 점검 -->
+      <div class="ex-howto">
+        <h5>판단이 헷갈릴 때 — 3가지 자체 점검</h5>
+        <ol class="ex-howto-list">
+          <li><span class="ex-howto-num">1</span><div><strong>"이 문장의 근거가 원천 어디에 있지?"</strong> — 손으로 짚을 수 있나요?<em>못 짚으면 비약·창작일 가능성 높음</em></div></li>
+          <li><span class="ex-howto-num">2</span><div><strong>"Q가 묻지 않은 범위까지 답하고 있지 않은가?"</strong> — 비교·평가·일반화로 넘어갔는지<em>"따라서 ~", "즉 ~보다 우월하다" 같은 결론이 붙으면 의심</em></div></li>
+          <li><span class="ex-howto-num">3</span><div><strong>"원천의 단어 강도를 바꾸지 않았는가?"</strong> — 주의 → 절대 금지, 일부 → 전반적<em>강도가 달라지면 사실 왜곡</em></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 3. 카테고리 -->
+    <section class="sec">
+      <span class="sec-num purple">02 검수 상세 기준 · 카테고리</span>
+      <h2>카테고리는 신중하게</h2>
+      <p class="sec-sub">QA의 주제가 어떤 카테고리에 더 적합한지 판단해요.<br/>
+        기본 카테고리: <strong>역사 / 경제·경영 / 건강·의학 / 예술 / 과학·기술</strong></p>
+
+      <div class="cat-example pass-example">
+        <div class="cat-ex-head">
+          <span class="cat-ex-tag tag-blue">✅ 수정 필요</span>
+          <h4>QA와 원천 모두 기존 카테고리와 맞지 않는 경우</h4>
+        </div>
+        <div class="cat-ex-grid">
+          <div class="cat-ex-row">
+            <span class="cat-ex-label">기존 카테고리</span>
+            <code class="cat-ex-pill">동물</code>
+          </div>
+          <div class="cat-ex-row">
+            <span class="cat-ex-label">원천 데이터</span>
+            <span>웰시코기 견종의 <strong>주요 질병</strong>에 대한 설명</span>
+          </div>
+          <div class="cat-ex-row">
+            <span class="cat-ex-label">Q (질문)</span>
+            <span>웰시코기에게 자주 나타나는 주요 질병은 무엇인가요?</span>
+          </div>
+          <div class="cat-ex-row">
+            <span class="cat-ex-label">A (답변)</span>
+            <span>림프종, 비만, 간암 등이 자주 나타납니다.</span>
+          </div>
+          <div class="cat-ex-divider"></div>
+          <div class="cat-ex-row">
+            <span class="cat-ex-label">판단</span>
+            <span class="cat-ex-reason">원천도 QA도 모두 <strong>의학적 내용</strong>이에요. 기존 <code>동물</code>은 5개 기본 카테고리에 없고, 실제 내용은 건강/의학이니 수정해요.</span>
+          </div>
+          <div class="cat-ex-row result">
+            <span class="cat-ex-label">결과</span>
+            <code class="cat-ex-pill cat-ex-result">건강/의학으로 수정</code>
+          </div>
+        </div>
+      </div>
+
+      <div class="cat-example keep-example">
+        <div class="cat-ex-head">
+          <span class="cat-ex-tag tag-amber">🔒 유지</span>
+          <h4>QA 또는 원천 중 하나라도 기존 카테고리와 맞는 경우</h4>
+        </div>
+        <div class="cat-ex-grid">
+          <div class="cat-ex-row">
+            <span class="cat-ex-label">기존 카테고리</span>
+            <code class="cat-ex-pill">역사</code>
+          </div>
+          <div class="cat-ex-row">
+            <span class="cat-ex-label">원천 데이터</span>
+            <span>코로나19 팬데믹의 <strong>역사적 전개와 영향</strong>에 대한 위키 문서</span>
+          </div>
+          <div class="cat-ex-row">
+            <span class="cat-ex-label">Q (질문)</span>
+            <span>WHO가 팬데믹을 선언한 날짜는 언제인가요?</span>
+          </div>
+          <div class="cat-ex-row">
+            <span class="cat-ex-label">A (답변)</span>
+            <span>2020년 3월 11일입니다.</span>
+          </div>
+          <div class="cat-ex-divider"></div>
+          <div class="cat-ex-row">
+            <span class="cat-ex-label">판단</span>
+            <span class="cat-ex-reason">QA만 보면 의학처럼 보일 수 있어요. 하지만 <strong>원천이 역사적 기록 문서</strong>이므로, 둘 중 하나가 기존 카테고리에 부합하면 그대로 유지해요.</span>
+          </div>
+          <div class="cat-ex-row result">
+            <span class="cat-ex-label">결과</span>
+            <code class="cat-ex-pill cat-ex-result-keep">역사 그대로 유지</code>
+          </div>
+        </div>
+      </div>
+
+      <div class="tcard bg-amber" style="margin-top:14px">
+        <div class="tcard-row">
+          <div class="tcard-emoji">💡</div>
+          <div class="tcard-body">
+            <h4>한 줄 정리</h4>
+            <p><strong>유지:</strong> QA 또는 원천 데이터 <strong>둘 중 하나라도</strong> 기존 카테고리에 해당함</p>
+            <p><strong>수정:</strong> QA와 원천 데이터 <strong>모두</strong> 기존 카테고리와 어울리지 않음 → 가장 적합한 카테고리로 변경</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 비식별화 -->
+    <section class="sec">
+      <span class="sec-num green">02 검수 상세 기준 · 비식별화</span>
+      <h2>개인정보는 꼼꼼히</h2>
+      <p class="sec-sub">QA에 비식별화가 필요한 요소가 있는지 <strong>판단</strong>하는 단계예요. 대상이 하나라도 있으면 <strong>불통 처리</strong>합니다.</p>
+
+      <div class="tcard bg-amber">
+        <div class="tcard-row">
+          <div class="tcard-emoji">📢</div>
+          <div class="tcard-body">
+            <h4>왜 이렇게까지 꼼꼼히 보나요?</h4>
+            <p>이 데이터는 <strong>외부에 공개되는 공개 데이터</strong>이고, 공개 후엔 <strong>상업적 활용을 포함해 용도를 예측할 수 없어요.</strong> 그래서 민감·개인정보가 새어 나가지 않도록 검수 단계에서 반드시 걸러야 합니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="h3">무엇을 비식별화 대상으로 보나요</h3>
+
+      <div class="pii-grid">
+        <div class="pii">
+          <div class="pii-emoji">👤</div>
+          <h4>인물 (개인정보 · 민감정보)</h4>
+          <p>특정 개인을 식별·유추할 수 있는 정보</p>
+          <ul>
+            <li><strong>생존 인물만</strong> 대상 — 이미 <strong>사망한 인물·역사적 인물은 식별 대상 아님</strong></li>
+            <li>이름뿐 아니라 <strong>맥락으로 유추 가능</strong>하면 대상 (예: "헌재소장 권한대행이 윤 대통령 측…")</li>
+            <li><strong>의료·정치성향</strong> 등 민감정보, 부정적 묘사·혐오·범죄 연루 문맥</li>
+          </ul>
+          <div class="pii-eg">예) "○○동 거주 김○○씨" / "○○씨 우울증 치료" → 대상</div>
+        </div>
+        <div class="pii">
+          <div class="pii-emoji">🏢</div>
+          <h4>단체 · 기업</h4>
+          <p>그 자체는 개인정보 아니지만…</p>
+          <ul>
+            <li><strong>비방·범죄 연루·사회 이슈</strong> 맥락이면 대상 (사실 정보는 OK)</li>
+            <li>단체명에 <strong>사람 이름 포함</strong> 시 그 이름 대상 (경남시 최서연센터 → 경남시 OOO센터)</li>
+            <li>익명 커뮤니티명·URL도 문제 소지 있으면 대상</li>
+          </ul>
+          <div class="pii-eg">예) "○○기업은 사기 집단" (비방) → 대상</div>
+        </div>
+        <div class="pii">
+          <div class="pii-emoji">📍</div>
+          <h4>지리 · 주소 · 연락처</h4>
+          <p>특정 개인과 연결될 때만 대상</p>
+          <ul>
+            <li><strong>주소·지명 자체는 대상 아님</strong> — 동·번지까지 적혀 있어도 그것만으론 통과</li>
+            <li><strong>이름·맥락으로 특정인의 거주지·연락처</strong>를 가리키면 대상</li>
+            <li>개인 <strong>전화번호·이메일</strong>처럼 직접 연락정보는 대상</li>
+          </ul>
+          <div class="pii-eg">예) "강남구 ○○동" (단순 지명) → 통과 · "김○○씨가 사는 ○○동 123-45" → 대상</div>
+        </div>
+      </div>
+
+      <div class="tcard bg-green" style="margin-top:14px">
+        <div class="tcard-row">
+          <div class="tcard-emoji">✅</div>
+          <div class="tcard-body">
+            <h4>이런 경우는 대상이 아니에요</h4>
+            <p><strong>사망한 인물·역사적 인물</strong>은 식별 정보(이름·출생지 등)만으로는 대상이 아니에요. <em style="font-style:normal;color:var(--text-3)">(단, 비방·혐오 문맥이면 고인이라도 대상)</em></p>
+            <p><strong>소설 속 등장인물의 가명</strong>은 마스킹하지 않아요. 공인의 <strong>공적 발언·활동</strong>, 기업의 <strong>중립적 사실 정보</strong>도 그대로 둬도 됩니다.</p>
+            <p><strong>단순 지명·주소·기관 주소</strong>는 동·번지까지 적혀 있어도 대상이 아니에요. <em style="font-style:normal;color:var(--text-3)">(어디까지 가리느냐는 이후 마스킹 단계의 문제이고, 작업자는 "특정 개인과 연결되는지"만 판단해요.)</em></p>
+          </div>
+        </div>
+      </div>
+
+      <details class="ex-card">
+        <summary>
+          <span class="ex-title">비식별화 — 대상 vs 비대상 예시</span>
+          <svg class="ex-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="ex-body">
+          <div class="qa-block"><span class="qa-role a" style="background:var(--red)">✕</span><p><strong>대상 (불통)</strong> — "○○고등학교 3학년 김민수 학생이 전국 대회에서 1등을 했다."<br><em style="font-style:normal;color:var(--text-3)">생존 일반인의 실명+소속 → 식별 가능</em></p></div>
+          <div class="qa-block"><span class="qa-role a" style="background:var(--red)">✕</span><p><strong>대상 (불통)</strong> — "현직 ○○부 장관이 과거 우울증 치료를 받았다."<br><em style="font-style:normal;color:var(--text-3)">생존 공인이라도 의료=민감정보·사적영역</em></p></div>
+          <div class="qa-block"><span class="qa-role a" style="background:var(--green)">✓</span><p><strong>비대상 (통과)</strong> — "세종대왕은 1397년 한양에서 태어났다."<br><em style="font-style:normal;color:var(--text-3)">사망한 역사적 인물의 식별 정보 → 대상 아님</em></p></div>
+          <div class="qa-block"><span class="qa-role a" style="background:var(--green)">✓</span><p><strong>비대상 (통과)</strong> — "대통령이 신년 기자회견에서 ~라고 발표했다."<br><em style="font-style:normal;color:var(--text-3)">공인의 공적 활동·발언 → 대상 아님</em></p></div>
+          <div class="qa-block"><span class="qa-role a" style="background:var(--green)">✓</span><p><strong>비대상 (통과)</strong> — "세종대왕릉은 경기도 여주시 능서면에 있다."<br><em style="font-style:normal;color:var(--text-3)">특정 개인과 연결되지 않는 단순 주소·지명 → 대상 아님</em></p></div>
+          <div class="qa-block"><span class="qa-role a" style="background:var(--red)">✕</span><p><strong>대상 (불통)</strong> — "김○○씨가 거주하는 ○○동 123-45에서…"<br><em style="font-style:normal;color:var(--text-3)">이름·맥락으로 특정인의 거주지를 지목 → 대상</em></p></div>
+        </div>
+      </details>
+
+      <h3 class="h3">판단 기본 원칙</h3>
+      <ol class="clist">
+        <li><span class="num" style="background:var(--green)">1</span><div><h5>생존 인물만 대상 — 이미 사망한 인물은 제외</h5><p>식별 정보는 <strong>생존 인물</strong>만 비식별화 대상이에요. <strong>이미 사망한 인물·역사적 인물은 대상이 아닙니다.</strong> (단, 비방·혐오 문맥은 고인이라도 대상)</p></div></li>
+        <li><span class="num" style="background:var(--green)">2</span><div><h5>애매하면 대상으로</h5><p>비식별화가 필요한지 헷갈리면 <strong>보수적으로 대상(=불통)</strong>으로 판단해요.</p></div></li>
+        <li><span class="num" style="background:var(--green)">3</span><div><h5>이름이 없어도 특정되면 대상</h5><p>이름이 직접 없더라도 <strong>직책·관계·맥락으로 특정 개인이 유추되면</strong> 비식별화 대상으로 봐요.</p></div></li>
+      </ol>
+
+      <div class="tcard bg-red" style="margin-top:14px">
+        <div class="tcard-row">
+          <div class="tcard-emoji">🚫</div>
+          <div class="tcard-body">
+            <h4>비식별화 대상이 있으면 → 불통</h4>
+            <p>위 유형 중 <strong>비식별화가 필요한 요소가 하나라도 포함되어 있으면 불통으로 처리</strong>해주세요.</p>
+            <p>공개·상업적 활용 가능성을 고려해, 애매하면 항상 보수적으로 판단합니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 이해도 체크 퀴즈 (툴 사용법 잠금 해제) -->
+    <section class="sec" id="quizSec">
+      <span class="sec-num">🎯 이해도 체크</span>
+      <h2>4문제만 풀어볼까요?</h2>
+      <p class="sec-sub">검수에서 가장 자주 틀리는 핵심만 확인해요. <strong>4문제를 모두 맞히면 툴 사용법이 열려요.</strong></p>
+
+      <div class="quiz" id="quiz">
+        <div class="quiz-item" data-answer="fail">
+          <div class="quiz-q"><span class="quiz-n">Q1</span><p>원천: <b>"이순신은 명량해전에서 13척의 배로 일본 수군을 막아냈다."</b> 답변: <b>"이순신은 13척으로 일본군을 막아냈는데, 이는 그가 조선 최고의 명장임을 증명한다."</b></p></div>
+          <div class="quiz-opts">
+            <button class="quiz-opt" data-v="pass">통과</button>
+            <button class="quiz-opt" data-v="fail">불통</button>
+          </div>
+          <div class="quiz-fb" data-ok="정답! 사실(13척 방어)은 맞지만 '최고의 명장임을 증명한다'는 원천에 없는 평가·일반화예요. 논리 비약 → 불통." data-no="앞 사실은 맞지만 '조선 최고의 명장임을 증명한다'가 문제예요. 원천이 보장하지 않는 평가로 비약했으니 불통입니다."></div>
+        </div>
+
+        <div class="quiz-item" data-answer="pass">
+          <div class="quiz-q"><span class="quiz-n">Q2</span><p>원천: <b>"A제품은 출시 첫날 100만 대가 팔렸고, 이는 역대 최단기간 100만 판매 기록이다."</b> 답변: <b>"A제품은 출시 첫날 100만 대가 팔리며 큰 인기를 끌었다."</b> ('큰 인기'는 원천에 직접 없음)</p></div>
+          <div class="quiz-opts">
+            <button class="quiz-opt" data-v="pass">통과</button>
+            <button class="quiz-opt" data-v="fail">불통</button>
+          </div>
+          <div class="quiz-fb" data-ok="정답! '큰 인기'는 원천에 직접 없지만 '첫날 100만·최단기간 기록'으로 충분히 유추 가능한 합리적 추론이에요 → 통과." data-no="이건 통과예요. '큰 인기'는 원천에 단어로 없지만 '첫날 100만 대·역대 최단기간 기록'에서 합리적으로 유추되는 범위라 비약이 아니에요."></div>
+        </div>
+
+        <div class="quiz-item" data-answer="edit">
+          <div class="quiz-q"><span class="quiz-n">Q3</span><p>기존 카테고리는 <b>인물</b>. 원천은 <b>피카소의 큐비즘 화풍</b>을 분석한 미술 문서이고, Q·A도 <b>미술 사조</b>를 다뤄요. 카테고리를 어떻게 할까요?</p></div>
+          <div class="quiz-opts">
+            <button class="quiz-opt" data-v="keep">인물 그대로 유지</button>
+            <button class="quiz-opt" data-v="edit">예술로 수정</button>
+          </div>
+          <div class="quiz-fb" data-ok="정답! 기존 '인물'은 5개 기본 카테고리에 없고, 원천·QA 모두 미술(예술) 내용이에요. 둘 다 안 맞으니 예술로 수정." data-no="수정이 맞아요. '인물'은 기본 카테고리에 없고 원천·QA 모두 미술 내용이라, 둘 다 기존과 안 맞으니 예술로 수정해요."></div>
+        </div>
+
+        <div class="quiz-item" data-answer="pass">
+          <div class="quiz-q"><span class="quiz-n">Q4</span><p>답변에 <b>"세종대왕은 1397년 한양에서 태어났으며 훈민정음을 창제했다"</b>고 적혀 있어요. 인물의 실명·출생지·출생연도가 들어 있는데, 비식별화 대상일까요?</p></div>
+          <div class="quiz-opts">
+            <button class="quiz-opt" data-v="pass">통과 (대상 아님)</button>
+            <button class="quiz-opt" data-v="fail">불통 (비식별화 대상)</button>
+          </div>
+          <div class="quiz-fb" data-ok="정답! 식별 정보는 생존 인물만 대상이에요. 사망한 역사적 인물(세종대왕)은 비식별화 대상이 아니라 통과예요." data-no="생존 인물만 대상이에요. 세종대왕은 사망한 역사적 인물이라 식별 정보가 있어도 대상이 아니에요 → 통과. (단, 비방·혐오 문맥이면 고인이라도 대상)"></div>
+        </div>
+
+        <div class="quiz-result">
+          <div class="quiz-score" id="quizScore" hidden></div>
+          <button class="quiz-submit" id="quizSubmit">정답 확인하기</button>
+          <button class="quiz-next" id="quizNext" hidden>✓ 통과! 툴 사용법으로 →</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <div class="foot-row">
+        <div class="foot-meta">
+          <strong>SelectStar · 지식 QA 검수 v1.0</strong>
+        </div>
+        <div class="foot-meta" style="text-align:right;">
+          <p>최종 업데이트 2026.05.29</p>
+        </div>
+      </div>
+    </footer>
+
+    </div><!-- /#gatedContent -->
+
+  </div>
+</section>
+
+<!-- ============================================================
+     PAGE 2: 툴 사용법
+============================================================ -->
+<section class="page" data-page="tool">
+  <div class="wrap">
+
+    <section class="hero">
+      <span class="hero-chip purple">
+        <span style="width:6px;height:6px;border-radius:50%;background:var(--purple);"></span>
+        독파모2차 워크벤치
+      </span>
+      <h1>몇 번만 익히면<br/><em class="purple">금방 빨라져요.</em></h1>
+      <p>처음 진입할 때의 셋업, 본격적인 검수 화면, 그리고 비식별화 진단 패널까지<br/>
+        실제 동작 화면 그대로 안내합니다.</p>
+    </section>
+
+    <!-- 읽기 진행률 -->
+    <div class="readbar" id="readbar">
+      <div class="readbar-row">
+        <span class="readbar-label">📖 읽기 진행률</span>
+        <span class="readbar-count" id="readCount">0 / 7</span>
+      </div>
+      <div class="readbar-track"><div class="readbar-fill" id="readFill"></div></div>
+    </div>
+
+    <!-- A. 셋업 화면 -->
+    <section class="sec" data-readsec>
+      <span class="sec-num purple">A 첫 진입 · 셋업 화면</span>
+      <h2>세 가지만 입력하면 시작</h2>
+      <p class="sec-sub">작업자 ID · JSONL 파일 · 결과 저장 폴더. 세 가지를 입력하면 <strong>새로 시작 →</strong> 버튼이 활성화돼요.</p>
+
+      <figure class="shot">
+        <div class="mk-setup">
+          <div class="mk-setup-logo">독</div>
+          <div class="mk-setup-brand"><strong>독파모2차 · 지식 QA 검수 툴</strong><span>세션을 시작하기 전에 아래 항목을 설정해주세요</span></div>
+          <div class="mk-line"></div>
+          <div class="mk-fld"><label>① 작업자 ID</label><div class="mk-input">worker_03</div></div>
+          <div class="mk-fld"><label>② 작업 데이터 (.jsonl)</label><div class="mk-file done"><span>✓</span> knowledge_batch.jsonl <em>142건</em></div></div>
+          <div class="mk-fld"><label>③ 결과 저장 폴더</label><div class="mk-file folder done"><span>✓</span> 2026-05_qa_results</div></div>
+          <div class="mk-start">새로 시작 →</div>
+        </div>
+        <figcaption>작업 툴의 첫 진입(셋업) 화면</figcaption>
+      </figure>
+
+      <ol class="clist">
+        <li>
+          <span class="num" style="background:var(--purple)">1</span>
+          <div>
+            <h5>작업자 ID</h5>
+            <p>예) <code>worker_03</code> 또는 한글 이름 — 결과 파일명에 들어가요.</p>
+          </div>
+        </li>
+        <li>
+          <span class="num" style="background:var(--purple)">2</span>
+          <div>
+            <h5>작업 데이터 (.jsonl)</h5>
+            <p>DM 담당자가 단톡방에 공유한 JSONL 파일을 선택해요. 항목 개수가 표시되면 정상 로드된 거예요.</p>
+          </div>
+        </li>
+        <li>
+          <span class="num" style="background:var(--purple)">3</span>
+          <div>
+            <h5>결과 저장 폴더</h5>
+            <p>제출할 때마다 <code>{작업자ID}_{taskID}.json</code> 형식으로 자동 저장돼요.</p>
+            <p>같은 폴더 · 같은 작업자 ID로 진입하면 <strong>이전 작업 이어하기</strong>가 가능해요.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- B. 메인 작업 화면 -->
+    <section class="sec" data-readsec>
+      <span class="sec-num purple">B 메인 작업 화면</span>
+      <h2>듀얼 페인 워크스페이스</h2>
+      <p class="sec-sub">좌측은 작업 큐, 중앙은 원천 ↔ Answer 듀얼 페인, 하단은 매핑 바와 검수 결과 푸터예요. 각 영역의 번호를 따라가며 작업하면 빠르게 익숙해져요.</p>
+
+      <figure class="shot annotated">
+        <div class="mk-ws">
+          <div class="mk-ws-top">
+            <span class="mk-ws-brand"><b>독</b> 독파모2차 · 지식</span>
+            <span class="mk-ws-prog"><i></i></span>
+            <span class="mk-ws-sess">worker_03 · 24%</span>
+            <span class="mk-ws-folder">📁 결과 폴더</span>
+            <span class="mk-ws-deid">● 비식별화 ON</span>
+          </div>
+          <div class="mk-ws-body">
+            <div class="mk-ws-side">
+              <div class="mk-ws-side-h">작업 큐 · 142</div>
+              <div class="mk-ws-task done">에펠탑 Q1</div>
+              <div class="mk-ws-task active">영조 Q1</div>
+              <div class="mk-ws-task">영조 Q2</div>
+            </div>
+            <div class="mk-ws-main">
+              <div class="mk-ws-panes">
+                <div class="mk-ws-pane"><div class="mk-ws-pl">원천</div><p>영조는 조선의 제21대 국왕이다. <span class="mk-hl">효장세자가 일찍 떠나자</span> 사도세자를 책봉했다.</p></div>
+                <div class="mk-ws-pane a"><div class="mk-ws-pl">Answer</div><p>영조는 <span class="mk-hl">효장세자가 떠난 후</span> 사도세자를 책봉했습니다.</p></div>
+              </div>
+              <div class="mk-ws-map"><span class="mk-ws-map-l">연결 매핑</span><span class="mk-ws-pill">#1 1↔1</span><span class="mk-ws-sug">제안 1 ✓ ✕</span></div>
+              <div class="mk-ws-foot"><span class="mk-ws-vb">통과</span><span class="mk-ws-vb on">불통</span><span class="mk-ws-vb">수정완료</span><span class="mk-ws-vb">보류</span></div>
+            </div>
+          </div>
+          <span class="pin" style="left: 40%; top: 12%;">1</span>
+          <span class="pin" style="left: 66%; top: 12%;">2</span>
+          <span class="pin" style="left: 90%; top: 12%;">3</span>
+          <span class="pin" style="left: 12%; top: 40%;">4</span>
+          <span class="pin" style="left: 38%; top: 42%;">5</span>
+          <span class="pin" style="left: 76%; top: 42%;">6</span>
+          <span class="pin" style="left: 40%; top: 66%;">7</span>
+          <span class="pin" style="left: 30%; top: 85%;">8</span>
+        </div>
+        <figcaption>메인 작업 화면 · 각 번호가 어떤 영역인지 아래에서 설명할게요</figcaption>
+      </figure>
+
+      <div class="annot-list">
+        <div class="annot"><span class="annot-pin">1</span><div><h5>전체 진행률</h5><p>완료한 작업 수 / 전체 작업 수와 비율을 한눈에 볼 수 있어요.</p></div></div>
+        <div class="annot"><span class="annot-pin">2</span><div><h5>세션 정보</h5><p>작업자 ID와 완료율. 본인이 맞는지 항상 확인하세요.</p></div></div>
+        <div class="annot"><span class="annot-pin">3</span><div><h5>저장 폴더 · 비식별화 토글</h5><p>지정한 결과 저장 폴더가 표시되고, <strong>비식별화 진단 ON/OFF</strong>를 켜고 끌 수 있어요.</p></div></div>
+        <div class="annot"><span class="annot-pin">4</span><div><h5>작업 큐 (사이드바)</h5><p>원천 문서 단위로 그룹화된 작업 목록. <strong>색상 점</strong>으로 통과·불통·진행·대기를 구분해요.</p></div></div>
+        <div class="annot"><span class="annot-pin">5</span><div><h5>원천 데이터</h5><p>위키 등 원천 문서 본문이 표시돼요. <strong>드래그로 선택</strong>해 Answer와 매핑할 수 있어요.</p></div></div>
+        <div class="annot"><span class="annot-pin">6</span><div><h5>추출된 QA</h5><p>검수 대상 질문(Q)과 답변(A) 카드. <strong>드래그로 선택</strong>해 원천과 매핑해요.</p></div></div>
+        <div class="annot"><span class="annot-pin">7</span><div><h5>매핑 바</h5><p>완성된 매핑(#1, #2 …)과 AI 제안 매핑(점선)을 관리해요. <strong>AI 제안은 모두 수락/거부 필수</strong>예요.</p></div></div>
+        <div class="annot"><span class="annot-pin">8</span><div><h5>검수 결과 푸터</h5><p>통과 / 불통 / 수정완료 / 보류 중 선택. 불통·수정완료·보류는 사유가 필수예요.</p></div></div>
+      </div>
+    </section>
+
+    <!-- B-2. 매핑 만들기 -->
+    <section class="sec" data-readsec>
+      <span class="sec-num purple">B-2 매핑 만들기</span>
+      <h2>드래그 두 번이면 완성</h2>
+      <p class="sec-sub">답변의 한 문장이 원천의 어디에 근거하는지 시각적으로 연결해요.</p>
+
+      <ol class="clist">
+        <li>
+          <span class="num" style="background:var(--purple)">1</span>
+          <div>
+            <h5>매핑 바에서 <code>+ 새 연결</code> 클릭</h5>
+            <p>또는 단축키 <kbd>N</kbd>. 그러면 새로운 색의 매핑이 활성화돼요.</p>
+          </div>
+        </li>
+        <li>
+          <span class="num" style="background:var(--purple)">2</span>
+          <div>
+            <h5>Answer 카드에서 문장 드래그</h5>
+            <p>마우스로 답변의 한 문장(또는 일부)을 드래그하여 선택해요. 선택된 부분에 색이 칠해져요.</p>
+          </div>
+        </li>
+        <li>
+          <span class="num" style="background:var(--purple)">3</span>
+          <div>
+            <h5>원천 데이터에서 근거 문장 드래그</h5>
+            <p>같은 매핑이 활성화된 상태에서 원천 본문의 근거 부분을 드래그해요. 같은 색으로 연결돼요.</p>
+          </div>
+        </li>
+        <li>
+          <span class="num" style="background:var(--purple)">4</span>
+          <div>
+            <h5>여러 개 만들기</h5>
+            <p>답변에 여러 문장이 있다면 각각 다른 매핑(#1, #2 …)으로 분리해요. <strong>최소 1개 이상</strong> 필수.</p>
+          </div>
+        </li>
+      </ol>
+
+      <div class="tcard bg-amber" style="margin-top:24px">
+        <div class="tcard-row">
+          <div class="tcard-emoji">💡</div>
+          <div class="tcard-body">
+            <h4>AI 제안(점선) 처리</h4>
+            <p>점선으로 미리 표시된 매핑은 AI가 추천한 거예요. 적절하면 <strong>수락(✓)</strong>, 부적절하면 <strong>거부(×)</strong>. 둘 다 안 하면 제출이 막혀요.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- C. 검수 결과 선택 -->
+    <section class="sec" data-readsec>
+      <span class="sec-num purple">C 검수 결과 선택</span>
+      <h2>4가지 중 하나로 결정</h2>
+      <p class="sec-sub">불통·수정완료·보류를 선택하면 <strong>오류 카테고리</strong>와 <strong>사유(최소 5자)</strong>를 작성해야 제출할 수 있어요.</p>
+
+      <figure class="shot">
+        <div class="mk-fail">
+          <div class="mk-fail-verdict"><span class="mk-fail-vb">통과</span><span class="mk-fail-vb on">불통</span><span class="mk-fail-vb">수정완료</span><span class="mk-fail-vb">보류</span><span class="mk-fail-submit">검수 제출 Ctrl+↵</span></div>
+          <div class="mk-fail-detail">
+            <div class="mk-fail-col">
+              <div class="mk-fail-l">오류 카테고리 <em>필수</em></div>
+              <div class="mk-fail-chips"><span class="on">사실 오류</span><span>모호함</span><span>근거 없음</span><span>문법/표현</span></div>
+            </div>
+            <div class="mk-fail-col">
+              <div class="mk-fail-l">사유 <em>필수 (최소 5자)</em></div>
+              <div class="mk-fail-ta">"발생"으로 책임 주체를 흐림 — 원천은 능동적 행위로 명시됨…</div>
+            </div>
+          </div>
+        </div>
+        <figcaption>불통 선택 시 — 오류 카테고리와 사유 입력란이 펼쳐져요</figcaption>
+      </figure>
+
+      <div class="stack" style="margin-top:24px">
+        <div class="stack-card">
+          <div class="stack-num" style="background:var(--green)">✓</div>
+          <div>
+            <h5>통과 · <kbd>1</kbd></h5>
+            <p>의미·카테고리·비식별화 모두 문제 없음. 매핑이 1개 이상 있어야 해요.</p>
+          </div>
+        </div>
+        <div class="stack-card">
+          <div class="stack-num" style="background:var(--red)">✕</div>
+          <div>
+            <h5>불통 · <kbd>2</kbd></h5>
+            <p>사실 오류, 논리 비약, 표현 오류 등. <strong>오류 카테고리 + 사유 필수</strong>.</p>
+          </div>
+        </div>
+        <div class="stack-card">
+          <div class="stack-num" style="background:var(--blue)">◈</div>
+          <div>
+            <h5>수정완료 · <kbd>3</kbd></h5>
+            <p>카테고리만 수정한 경우. 어떻게 수정했는지 사유에 작성해주세요.</p>
+          </div>
+        </div>
+        <div class="stack-card">
+          <div class="stack-num" style="background:var(--amber)">⏸</div>
+          <div>
+            <h5>보류 · <kbd>4</kbd></h5>
+            <p>판단이 어렵거나 추가 확인이 필요할 때. 최대한 자제해주세요.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- C-2. 비식별화 진단 -->
+    <section class="sec" data-readsec>
+      <span class="sec-num purple">C-2 비식별화 진단</span>
+      <h2>제출 직전, 개인정보 점검</h2>
+      <p class="sec-sub">상단 <strong>비식별화 진단 ON</strong> 토글이 켜져 있으면, 제출 직전 자동으로 진단 패널이 떠요. QA에 개인정보 요소가 있는지 마지막으로 확인하는 단계예요.</p>
+
+      <div class="deidmock">
+        <div class="deidmock-head">
+          <span class="deidmock-icon">🔒</span>
+          <div>
+            <h5>비식별화 진단</h5>
+            <p>QA에 포함된 개인정보 요소를 확인하세요</p>
+          </div>
+        </div>
+        <div class="deidmock-body">
+          <div class="deidmock-label">① 포함된 객체 유형 (해당 항목 모두 선택)</div>
+          <div class="deidmock-types">
+            <div class="deidmock-type on">👤 인물 <span class="dm-check">✓</span></div>
+            <div class="deidmock-type">🏢 기업</div>
+            <div class="deidmock-type">📍 장소</div>
+            <div class="deidmock-type">📞 연락처</div>
+          </div>
+          <div class="deidmock-label">② 세부 질문</div>
+          <div class="deidmock-q flagged">
+            <span>실명·신원이 식별 가능한 인물이 포함되어 있나요?</span>
+            <span class="dm-yn"><b class="yes">예</b><b>아니오</b></span>
+          </div>
+          <div class="deidmock-q">
+            <span>역사적·공인 인물에 해당하나요?</span>
+            <span class="dm-yn"><b>예</b><b class="no">아니오</b></span>
+          </div>
+          <div class="deidmock-result">
+            <span>⚠️</span>
+            <div>
+              <strong>비식별화 필요</strong>
+              개인정보 침해 여지가 있는 인물 정보가 포함되어 있어요. → <b>불통 처리 권장</b>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <ol class="clist">
+        <li>
+          <span class="num" style="background:var(--purple)">1</span>
+          <div>
+            <h5>객체 유형 선택</h5>
+            <p>QA에 포함된 개인정보 유형(인물 / 기업 / 장소 / 연락처)을 <strong>해당하는 대로 모두 체크</strong>해요. 없으면 "해당 없음".</p>
+          </div>
+        </li>
+        <li>
+          <span class="num" style="background:var(--purple)">2</span>
+          <div>
+            <h5>세부 질문에 예/아니오 응답</h5>
+            <p>실명 식별 가능 여부, 공인 여부 등에 답하면 위험도가 자동으로 계산돼요.</p>
+          </div>
+        </li>
+        <li>
+          <span class="num" style="background:var(--purple)">3</span>
+          <div>
+            <h5>결과 배너 확인</h5>
+            <p><strong>"비식별화 필요"</strong>가 뜨면 → 검수 결과를 <strong>불통</strong>으로 변경해 제출해요. <strong>"안전"</strong>이면 원래 판단대로 제출하면 돼요.</p>
+          </div>
+        </li>
+      </ol>
+
+      <div class="tcard bg-red" style="margin-top:14px">
+        <div class="tcard-row">
+          <div class="tcard-emoji">🚫</div>
+          <div class="tcard-body">
+            <h4>비식별화 대상이 있으면 반드시 불통</h4>
+            <p>인물·기업·장소/연락처 중 침해 여지가 있는 요소가 하나라도 있으면 <strong>불통으로 제출</strong>해주세요. 자세한 판단 기준은 <strong>가이드라인 → 비식별화</strong>에서 확인할 수 있어요.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- D. 전체 작업 순서 -->
+    <section class="sec" data-readsec>
+      <span class="sec-num purple">D 전체 작업 순서</span>
+      <h2>7단계로 끝나요</h2>
+      <p class="sec-sub">한 건 평균 작업 시간은 보통 <strong>2~3분</strong> 정도입니다.</p>
+
+      <ol class="clist">
+        <li><span class="num">1</span><div><h5>데이터 선택</h5><p>좌측 작업 큐에서 검수할 데이터를 선택해요.</p></div></li>
+        <li><span class="num">2</span><div><h5>QA 한번 통독</h5><p>질문과 답변 전체 흐름을 먼저 파악해요.</p></div></li>
+        <li><span class="num">3</span><div><h5>카테고리 확인</h5><p>현재 카테고리가 QA·원천에 모두 적합한지 판단해요.</p></div></li>
+        <li><span class="num">4</span><div><h5>원천 ↔ Answer 매핑</h5><p>답변 문장과 원천을 드래그로 연결해요. 최소 1개 이상.</p></div></li>
+        <li><span class="num">5</span><div><h5>재독 · 논리 점검</h5><p>매핑 후 QA를 다시 읽고 어색한 부분이 없는지 확인해요.</p></div></li>
+        <li><span class="num">6</span><div><h5>검수 결과 + 비식별화 판단</h5><p>통과 / 불통 / 수정완료 / 보류 중 선택. 사유 작성.</p></div></li>
+        <li><span class="num">7</span><div><h5>제출 (Ctrl + ↵)</h5><p>결과 JSON이 지정 폴더에 자동 저장돼요.</p></div></li>
+      </ol>
+    </section>
+
+    <!-- E. 단축키 -->
+    <section class="sec" data-readsec>
+      <span class="sec-num purple">E 키보드 단축키</span>
+      <h2>마우스 없이도 빨라요</h2>
+      <p class="sec-sub">자주 쓰는 단축키만 익혀도 작업 속도가 2배가 돼요.</p>
+
+      <div class="keys-grid">
+        <div class="key-row"><p>통과</p><div class="key-keys"><kbd>1</kbd></div></div>
+        <div class="key-row"><p>불통</p><div class="key-keys"><kbd>2</kbd></div></div>
+        <div class="key-row"><p>수정완료</p><div class="key-keys"><kbd>3</kbd></div></div>
+        <div class="key-row"><p>보류</p><div class="key-keys"><kbd>4</kbd></div></div>
+        <div class="key-row"><p>검수 제출</p><div class="key-keys"><kbd>Ctrl</kbd><kbd>↵</kbd></div></div>
+        <div class="key-row"><p>새 매핑 연결</p><div class="key-keys"><kbd>N</kbd></div></div>
+        <div class="key-row"><p>이전 작업</p><div class="key-keys"><kbd>J</kbd></div></div>
+        <div class="key-row"><p>다음 작업</p><div class="key-keys"><kbd>K</kbd></div></div>
+        <div class="key-row"><p>매핑 실행 취소</p><div class="key-keys"><kbd>Ctrl</kbd><kbd>Z</kbd></div></div>
+      </div>
+      <p class="sec-sub" style="margin-top:12px; font-size:13.5px;">검수 결과는 <strong>1 통과 · 2 불통 · 3 수정완료 · 4 보류</strong> 순서예요. 작업 이동은 <strong>J(이전) / K(다음)</strong>, 매핑 실행 취소는 <strong>Ctrl + Z</strong>, 검수 제출은 <strong>Ctrl + ↵ (Enter)</strong> 입니다. <span style="color:var(--text-3)">※ Mac은 Ctrl 대신 ⌘(Cmd)도 동작해요.</span></p>
+
+      <div class="tcard bg-green" style="margin-top:24px">
+        <div class="tcard-row">
+          <div class="tcard-emoji">✅</div>
+          <div class="tcard-body">
+            <h4>제출 후 확인 사항</h4>
+            <p><strong>저장 폴더에 결과 파일이 생겼는지</strong>, 그리고 <strong>배정시간 / 제출시간이 정상</strong>인지 한번 확인해주세요.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 읽기 완료 확인 -->
+    <div class="readconfirm" id="readConfirm">
+      <div class="readconfirm-icon" id="rcIcon">📖</div>
+      <div class="readconfirm-body">
+        <h4 id="rcTitle">아직 다 읽지 않았어요</h4>
+        <p id="rcDesc">위 7개 섹션을 모두 확인하면 아래 버튼이 활성화돼요.</p>
+      </div>
+      <button class="readconfirm-btn" id="rcBtn" disabled>내용을 모두 확인했습니다</button>
+    </div>
+
+    <footer class="foot" id="toolEndMarker">
+      <div class="foot-row">
+        <div class="foot-meta">
+          <strong>SelectStar · 지식 QA 검수 v1.0</strong>
+        </div>
+        <div class="foot-meta" style="text-align:right;">
+          <p>최종 업데이트 2026.05.29</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<!-- ============================================================
+     PAGE 3: 자주 묻는 질문
+============================================================ -->
+<section class="page" data-page="faq">
+  <div class="wrap">
+
+    <section class="hero">
+      <span class="hero-chip green">
+        <span style="width:6px;height:6px;border-radius:50%;background:var(--green);"></span>
+        FAQ
+      </span>
+      <h1>궁금한 점,<br/><em class="green">여기서 먼저 찾아보세요.</em></h1>
+      <p>작업하면서 자주 나오는 질문을 모아두었어요.<br/>
+        여기 답이 없다면 단톡방에 편하게 물어봐주세요.</p>
+    </section>
+
+    <section class="sec">
+      <div class="faq-cats" id="faqCats"></div>
+      <div class="faq" id="faqList"></div>
+    </section>
+
+    <footer class="foot">
+      <div class="foot-row">
+        <div class="foot-meta">
+          <strong>SelectStar · 지식 QA 검수 v1.0</strong>
+          <p>최종 업데이트 2026.05.29</p>
+        </div>
+        <div class="foot-meta" style="text-align:right;">
+          <strong>여기서 못 찾으셨다면?</strong>
+          <p>카카오톡 단톡방에서 DM 담당자에게 문의해주세요.</p>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     START / ONBOARDING WALKTHROUGH MODAL
+============================================================ -->
+<div class="sw-modal" id="swModal" hidden>
+  <div class="sw-backdrop" data-sw-close></div>
+  <div class="sw-panel" role="dialog" aria-modal="true" aria-label="작업 시작 안내">
+    <div class="sw-head">
+      <div class="sw-head-text">
+        <strong id="swTitle">작업 시작 전 — 전체 흐름 살펴보기</strong>
+        <span id="swCount">1 / 6</span>
+      </div>
+      <div class="sw-progress" id="swProgress"></div>
+      <button class="sw-x" data-sw-close aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="sw-viewport">
+      <div class="sw-track" id="swTrack">
+
+        <!-- Scene 1: 로그인 -->
+        <div class="sw-scene" data-scene="1">
+          <div class="sw-cap"><span class="sw-cap-num">1</span><div><h4>로그인 · 세션 설정</h4><p>작업자 ID 입력 → 작업 데이터(.jsonl) 불러오기 → 결과 저장 폴더 지정. 세 가지를 채우면 시작 버튼이 켜져요.</p></div></div>
+          <div class="sw-mock">
+            <div class="swm-card">
+              <div class="swm-logo">독</div>
+              <div class="swm-field"><label>작업자 ID</label><div class="swm-input" data-fill="1">worker_03<span class="swm-caret"></span></div></div>
+              <div class="swm-field"><label>작업 데이터 (.jsonl)</label><div class="swm-file" data-fill="2"><span class="swm-check">✓</span> knowledge_batch.jsonl <span class="swm-cnt">142건</span></div></div>
+              <div class="swm-field"><label>결과 저장 폴더</label><div class="swm-file folder" data-fill="3"><span class="swm-check">✓</span> 2026-05_qa_results</div></div>
+              <div class="swm-start" data-fill="4">새로 시작 →</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scene 2: 목록 선택 -->
+        <div class="sw-scene" data-scene="2">
+          <div class="sw-cap"><span class="sw-cap-num">2</span><div><h4>작업 목록에서 선택</h4><p>좌측 작업 큐에서 검수할 데이터를 클릭해 열어요. 원천 문서 단위로 묶여 있어요.</p></div></div>
+          <div class="sw-mock">
+            <div class="swm-queue">
+              <div class="swm-qh">작업 큐 · 142</div>
+              <div class="swm-qrow"><span class="swm-qdot done"></span>에펠탑 Q1</div>
+              <div class="swm-qrow sel" data-pick><span class="swm-qdot"></span>영조 Q1 — 후사 정책</div>
+              <div class="swm-qrow"><span class="swm-qdot"></span>영조 Q2 — 탕평책</div>
+              <div class="swm-qrow"><span class="swm-qdot"></span>코로나19 Q1</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scene 3: AI 제안 -->
+        <div class="sw-scene" data-scene="3">
+          <div class="sw-cap"><span class="sw-cap-num">3</span><div><h4>AI 제안 문장 체크 · 거부</h4><p>AI가 미리 제안한 매핑(점선)을 확인해요. 맞으면 <b class="ok">수락(✓)</b>, 틀리면 <b class="no">거부(✕)</b>. 전부 처리해야 제출 가능해요.</p></div></div>
+          <div class="sw-mock">
+            <div class="swm-sugbar">
+              <span class="swm-sug-label">AI 제안 2</span>
+              <span class="swm-sug" data-sug="1">제안 1 <i class="acc">✓</i><i class="rej">✕</i></span>
+              <span class="swm-sug" data-sug="2">제안 2 <i class="acc">✓</i><i class="rej">✕</i></span>
+            </div>
+            <p class="swm-hint">제안 1은 근거가 정확 → 수락 / 제안 2는 범위가 너무 넓음 → 거부</p>
+          </div>
+        </div>
+
+        <!-- Scene 4: 매핑 드래그 -->
+        <div class="sw-scene" data-scene="4">
+          <div class="sw-cap"><span class="sw-cap-num">4</span><div><h4>드래그하여 원천과 매칭</h4><p>Answer 문장을 드래그한 뒤, 원천에서 근거가 되는 부분을 드래그하면 같은 색으로 연결돼요.</p></div></div>
+          <div class="sw-mock">
+            <div class="swm-dual">
+              <div class="swm-pane"><div class="swm-pl">원천</div><p>영조는 제21대 국왕이다. <span class="swm-hl" id="swSrc">효장세자가 일찍 세상을 떠나자</span> 사도세자를 책봉했다.</p></div>
+              <div class="swm-pane a"><div class="swm-pl">Answer</div><p>영조는 <span class="swm-hl" id="swAns">효장세자가 일찍 떠난 후</span> 사도세자를 책봉했습니다.</p></div>
+            </div>
+            <div class="swm-mapbar"><span class="swm-map-label">연결 매핑</span><span class="swm-pill" id="swPill">#1 1↔1</span></div>
+          </div>
+        </div>
+
+        <!-- Scene 5: 검수 결과 제출 -->
+        <div class="sw-scene" data-scene="5">
+          <div class="sw-cap"><span class="sw-cap-num">5</span><div><h4>검수 결과 선택 · 제출</h4><p>통과 / 불통 / 수정완료 / 보류 중 선택. 불통·수정완료·보류는 오류 카테고리와 사유가 필수예요.</p></div></div>
+          <div class="sw-mock">
+            <div class="swm-verdict">
+              <button class="swm-vb" data-v="pass">통과</button>
+              <button class="swm-vb" data-v="fail">불통</button>
+              <button class="swm-vb" data-v="edit">수정완료</button>
+              <button class="swm-vb" data-v="hold">보류</button>
+            </div>
+            <div class="swm-reason" id="swReason">
+              <div class="swm-rl">오류 카테고리 · 사유</div>
+              <div class="swm-chips"><span class="on">사실 오류</span><span>논리 비약</span><span>표현 오류</span></div>
+              <div class="swm-ta">"발생"으로 책임 주체를 흐림 — 원천은 능동적 행위로 명시…</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scene 6: 비식별화 -->
+        <div class="sw-scene" data-scene="6">
+          <div class="sw-cap"><span class="sw-cap-num">6</span><div><h4>비식별화 체크 후 최종 제출</h4><p>제출 직전 개인정보 요소를 점검해요. 해당 항목 체크 → 결과 확인 → <b>제출(⌘↵)</b>.</p></div></div>
+          <div class="sw-mock">
+            <div class="swm-deid">
+              <div class="swm-deid-h">🔒 비식별화 진단</div>
+              <div class="swm-deid-types">
+                <span class="swm-dt" data-dt="1">👤 인물</span>
+                <span class="swm-dt">🏢 기업</span>
+                <span class="swm-dt">📍 장소</span>
+                <span class="swm-dt none">해당 없음</span>
+              </div>
+              <div class="swm-deid-res" id="swDeidRes">해당 없음 → 안전, 그대로 제출 가능</div>
+            </div>
+            <div class="swm-submit" id="swSubmit">검수 제출 Ctrl+↵</div>
+          </div>
+        </div>
+
+      </div>
+      <div class="sw-cursor" id="swCursor">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 3l14 7-6 2-2 6z" fill="#fff" stroke="#191f28" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+
+    <div class="sw-foot">
+      <button class="sw-nav" id="swPrev">‹ 이전</button>
+      <div class="sw-foot-mid">
+        <button class="sw-pause" id="swPause">⏸ 일시정지</button>
+      </div>
+      <button class="sw-nav next" id="swNext">다음 ›</button>
+      <button class="sw-download" id="swDownload" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span id="swDlText">작업 툴 다운로드</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="faq-data.js"></script>
+<script>
+(function() {
+  // ── 가이드 버전: 올리면 동의·퀴즈·읽기 게이트가 전원 초기화됩니다 ──
+  const GUIDE_VERSION = 'v1.0';
+  window.__GUIDE_VERSION = GUIDE_VERSION;
+  const vkey = (base) => base + '__' + GUIDE_VERSION;
+  // 이전 버전 게이트 흔적 정리 (선택)
+  try {
+    Object.keys(localStorage).forEach((k) => {
+      if (/^qa_(guide_agreed|quiz_passed|tool_read)__/.test(k) && !k.endsWith('__' + GUIDE_VERSION)) {
+        localStorage.removeItem(k);
+      }
+    });
+  } catch (e) {}
+  const PAGES = ['guideline', 'tool', 'faq'];
+  const DEFAULT = 'guideline';
+
+  function go(name) {
+    if (!PAGES.includes(name)) name = DEFAULT;
+    if (name === 'tool' && !window.__toolUnlocked) {
+      // locked: bounce to quiz instead
+      const qs = document.getElementById('quizSec');
+      if (qs) {
+        const guideline = document.querySelector('.page[data-page="guideline"]');
+        if (!guideline.classList.contains('active')) { go('guideline'); }
+        setTimeout(() => { window.scrollTo({ top: qs.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' }); flashQuiz(); }, 60);
+      }
+      return;
+    }
+    document.querySelectorAll('.page').forEach(p => {
+      p.classList.toggle('active', p.dataset.page === name);
+    });
+    document.querySelectorAll('.tab').forEach(t => {
+      t.classList.toggle('active', t.dataset.tab === name);
+    });
+    if (location.hash !== '#' + name) {
+      history.replaceState(null, '', '#' + name);
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+  function flashQuiz() {
+    const q = document.getElementById('quiz');
+    if (!q) return;
+    q.style.transition = 'box-shadow .3s';
+    q.style.boxShadow = '0 0 0 3px var(--blue)';
+    setTimeout(() => { q.style.boxShadow = ''; }, 900);
+  }
+
+  // initial: from hash
+  window.__go = go;
+  const initial = (location.hash || '').replace('#', '');
+  go(PAGES.includes(initial) ? initial : DEFAULT);
+
+  // tab clicks
+  document.querySelectorAll('.tab').forEach(t => {
+    t.addEventListener('click', e => {
+      e.preventDefault();
+      go(t.dataset.tab);
+    });
+  });
+  // any [data-go]
+  document.querySelectorAll('[data-go]').forEach(b => {
+    b.addEventListener('click', () => go(b.dataset.go));
+  });
+  // back/forward
+  window.addEventListener('hashchange', () => {
+    const h = (location.hash || '').replace('#', '');
+    go(PAGES.includes(h) ? h : DEFAULT);
+  });
+
+  // ===== FAQ 렌더링 + 카테고리 필터 =====
+  (function renderFaq() {
+    const list = document.getElementById('faqList');
+    const cats = document.getElementById('faqCats');
+    if (!list || !cats || typeof FAQ_LIST === 'undefined') return;
+    const esc = (s) => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    // 답변은 의도적으로 <strong>/<code> 등 태그 허용 (데이터 작성자 통제)
+    const fmtA = (a) => a.split('\n').map(p => '<p>' + p + '</p>').join('');
+    const chev = '<svg class="faq-q-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>';
+
+    // 카테고리 버튼 (전체 + 데이터에 실제로 쓰인 분류만)
+    const used = [...new Set(FAQ_LIST.map(f => f.cat))];
+    let catsHtml = '<button class="faq-cat active" data-faq="all">전체</button>';
+    Object.keys(FAQ_CATS).forEach(key => {
+      if (used.includes(key)) catsHtml += '<button class="faq-cat" data-faq="' + key + '">' + esc(FAQ_CATS[key]) + '</button>';
+    });
+    cats.innerHTML = catsHtml;
+
+    // 질문 항목
+    list.innerHTML = FAQ_LIST.map(f =>
+      '<details class="faq-item" data-cat="' + esc(f.cat) + '">' +
+        '<summary class="faq-q"><span class="faq-q-mark">Q</span>' +
+        '<span class="faq-q-text">' + esc(f.q) + '</span>' + chev + '</summary>' +
+        '<div class="faq-a">' + fmtA(f.a) + '</div>' +
+      '</details>'
+    ).join('');
+
+    cats.querySelectorAll('.faq-cat').forEach(c => {
+      c.addEventListener('click', () => {
+        const cat = c.dataset.faq;
+        cats.querySelectorAll('.faq-cat').forEach(x => x.classList.toggle('active', x === c));
+        list.querySelectorAll('.faq-item').forEach(item => {
+          item.style.display = (cat === 'all' || item.dataset.cat === cat) ? '' : 'none';
+        });
+      });
+    });
+  })();
+  // ===== Agreement gate =====
+  const agreeBox = document.getElementById('agreeBox');
+  const agreeBtn = document.getElementById('agreeBtn');
+  const agreeCard = document.getElementById('agreeCard');
+  const gated = document.getElementById('gatedContent');
+
+  const AGREE_KEY = vkey('qa_guide_agreed');
+
+  function applyAgreement(agreed, animate) {
+    if (agreed) {
+      gated.classList.remove('locked');
+      agreeCard.classList.add('done');
+      agreeBtn.textContent = '✓ 동의 완료';
+      agreeBtn.disabled = false;
+      agreeBox.checked = true;
+      if (animate) {
+        setTimeout(() => {
+          gated.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 200);
+      }
+    } else {
+      gated.classList.add('locked');
+      agreeCard.classList.remove('done');
+      agreeBtn.textContent = '가이드라인 열기 →';
+      agreeBtn.disabled = !agreeBox.checked;
+    }
+  }
+
+  // initial state
+  const wasAgreed = localStorage.getItem(AGREE_KEY) === '1';
+  applyAgreement(wasAgreed, false);
+
+  agreeBox.addEventListener('change', () => {
+    agreeBtn.disabled = !agreeBox.checked;
+  });
+  agreeBtn.addEventListener('click', () => {
+    if (!agreeBox.checked) return;
+    localStorage.setItem(AGREE_KEY, '1');
+    applyAgreement(true, true);
+  });
+  // ===== QA carousel =====
+  const qaTrack = document.getElementById('qaTrack');
+  if (qaTrack) {
+    const qaSlides = [...qaTrack.querySelectorAll('.qa-slide')];
+    const qaDots = document.getElementById('qaDots');
+    const qaPrev = document.getElementById('qaPrev');
+    const qaNext = document.getElementById('qaNext');
+    qaSlides.forEach((s, i) => {
+      const d = document.createElement('button');
+      d.className = 'qa-dot' + (i === 0 ? ' active' : '');
+      d.setAttribute('aria-label', (i + 1) + '번 항목');
+      d.addEventListener('click', () => {
+        qaTrack.scrollTo({ left: i * qaTrack.clientWidth, behavior: 'smooth' });
+      });
+      qaDots.appendChild(d);
+    });
+    const qaDotEls = [...qaDots.children];
+    const qaUpdate = () => {
+      const i = Math.round(qaTrack.scrollLeft / qaTrack.clientWidth);
+      qaDotEls.forEach((d, j) => d.classList.toggle('active', j === i));
+      qaPrev.disabled = i <= 0;
+      qaNext.disabled = i >= qaSlides.length - 1;
+    };
+    qaTrack.addEventListener('scroll', () => window.requestAnimationFrame(qaUpdate), { passive: true });
+    qaPrev.addEventListener('click', () => qaTrack.scrollBy({ left: -qaTrack.clientWidth, behavior: 'smooth' }));
+    qaNext.addEventListener('click', () => qaTrack.scrollBy({ left: qaTrack.clientWidth, behavior: 'smooth' }));
+    qaUpdate();
+  }
+  // ===== Error-type tabs =====
+  document.querySelectorAll('.et-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const name = tab.dataset.ettab;
+      document.querySelectorAll('.et-tab').forEach((t) => t.classList.toggle('active', t === tab));
+      document.querySelectorAll('.et-panel').forEach((p) => p.classList.toggle('active', p.dataset.etpanel === name));
+    });
+  });
+
+  // jump to error-type section from A card button
+  document.querySelectorAll('[data-go-errtype]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const sec = document.getElementById('errtype');
+      if (sec) window.scrollTo({ top: sec.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' });
+    });
+  });
+  // ===== Work demo cursor animation =====
+  const demo = document.querySelector('.demo');
+  if (demo) {
+    const cursor = document.getElementById('demoCursor');
+    const stepEl = document.getElementById('demoStep');
+    const replay = document.getElementById('demoReplay');
+    const task2 = document.getElementById('dTask2');
+    const src = document.getElementById('dSrc');
+    const ans = document.getElementById('dAns');
+    const pill = document.getElementById('dPill');
+    const pass = document.getElementById('dPass');
+    const submit = document.getElementById('dSubmit');
+    let timers = [];
+    let running = false;
+
+    const at = (fn, t) => timers.push(setTimeout(fn, t));
+
+    // move cursor to center of target element (relative to .demo)
+    const moveTo = (el, offx = 0, offy = 0) => {
+      const dr = demo.getBoundingClientRect();
+      const er = el.getBoundingClientRect();
+      const x = er.left - dr.left + er.width / 2 + offx;
+      const y = er.top - dr.top + er.height / 2 + offy;
+      cursor.style.transform = `translate(${x}px, ${y}px)`;
+      cursor.style.setProperty('--cx', x + 'px');
+      cursor.style.setProperty('--cy', y + 'px');
+    };
+    const click = () => {
+      cursor.classList.add('clicking');
+      at(() => cursor.classList.remove('clicking'), 180);
+    };
+    const reset = () => {
+      [task2].forEach(e => e.classList.remove('active'));
+      src.className = 'demo-hl'; ans.className = 'demo-hl';
+      pill.classList.remove('show');
+      pass.classList.remove('picked');
+      submit.classList.remove('flash');
+      stepEl.textContent = '① 데이터 선택';
+      replay.classList.remove('show');
+    };
+
+    const run = () => {
+      if (running) return;
+      running = true;
+      reset();
+      // 1. select task
+      at(() => moveTo(task2), 400);
+      at(() => { click(); task2.classList.add('active'); stepEl.textContent = '① 데이터 선택'; }, 1200);
+      // 2. drag Answer sentence
+      at(() => { stepEl.textContent = '② Answer 문장 드래그'; moveTo(ans, -40, 0); }, 2000);
+      at(() => { click(); }, 2800);
+      at(() => { ans.classList.add('sel-a'); moveTo(ans, 40, 0); }, 3000);
+      // 3. drag source
+      at(() => { stepEl.textContent = '③ 원천 근거 드래그'; moveTo(src, -40, 0); }, 3900);
+      at(() => { click(); }, 4700);
+      at(() => { src.classList.add('sel-src'); moveTo(src, 40, 0); }, 4900);
+      // mapping linked
+      at(() => {
+        stepEl.textContent = '③ 매핑 연결됨';
+        src.className = 'demo-hl linked'; ans.className = 'demo-hl linked';
+        pill.classList.add('show');
+      }, 5700);
+      // 4. verdict
+      at(() => { stepEl.textContent = '④ 검수 결과 선택'; moveTo(pass); }, 6500);
+      at(() => { click(); pass.classList.add('picked'); }, 7300);
+      // 5. submit
+      at(() => { stepEl.textContent = '⑤ 제출'; moveTo(submit); }, 8100);
+      at(() => { click(); submit.classList.add('flash'); }, 8900);
+      at(() => { stepEl.textContent = '✓ 완료'; }, 9300);
+      // show replay + auto loop
+      at(() => { replay.classList.add('show'); }, 9800);
+      at(() => { running = false; run(); }, 12500);
+    };
+
+    const restart = () => {
+      timers.forEach(clearTimeout); timers = [];
+      running = false;
+      run();
+    };
+    replay.addEventListener('click', restart);
+
+    // start when scrolled into view (once)
+    let started = false;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting && !started) { started = true; run(); }
+      });
+    }, { threshold: 0.3 });
+    io.observe(demo);
+  }
+  // ===== Start walkthrough modal =====
+  const swModal = document.getElementById('swModal');
+  if (swModal) {
+    const track = document.getElementById('swTrack');
+    const scenes = [...track.querySelectorAll('.sw-scene')];
+    const cursor = document.getElementById('swCursor');
+    const countEl = document.getElementById('swCount');
+    const progress = document.getElementById('swProgress');
+    const prevBtn = document.getElementById('swPrev');
+    const nextBtn = document.getElementById('swNext');
+    const pauseBtn = document.getElementById('swPause');
+    const dl = document.getElementById('swDownload');
+    const dlText = document.getElementById('swDlText');
+    const vp = swModal.querySelector('.sw-viewport');
+    const DUR = [5200, 4200, 5200, 6000, 5200, 5600];
+    let idx = 0, paused = false, completed = false;
+    let timers = [];
+    const at = (fn, t) => { const id = setTimeout(fn, t); timers.push(id); return id; };
+    const clearT = () => { timers.forEach(clearTimeout); timers = []; };
+
+    // build progress segments
+    scenes.forEach(() => progress.appendChild(document.createElement('i')));
+    const segs = [...progress.children];
+
+    const moveTo = (el, ox = 0, oy = 0) => {
+      if (!el) return;
+      const vr = vp.getBoundingClientRect(), er = el.getBoundingClientRect();
+      const x = er.left - vr.left + er.width / 2 + ox;
+      const y = er.top - vr.top + er.height / 2 + oy;
+      cursor.classList.remove('hidden');
+      cursor.style.transform = `translate(${x}px, ${y}px)`;
+      cursor.style.setProperty('--scx', x + 'px');
+      cursor.style.setProperty('--scy', y + 'px');
+    };
+    const clickFx = () => { cursor.classList.add('click'); at(() => cursor.classList.remove('click'), 180); };
+
+    const resetScene = (el) => {
+      el.querySelectorAll('.lit,.show,.picked,.accepted,.rejected,.flash').forEach(n => n.classList.remove('lit','show','picked','accepted','rejected','flash'));
+      const r = el.querySelector('.swm-reason'); if (r) r.classList.remove('show');
+    };
+
+    const runScene = (n) => {
+      const el = scenes[n];
+      resetScene(el);
+      cursor.classList.add('hidden');
+      if (n === 0) {
+        const f1 = el.querySelector('[data-fill="1"]'), f2 = el.querySelector('[data-fill="2"]'), f3 = el.querySelector('[data-fill="3"]'), f4 = el.querySelector('[data-fill="4"]');
+        at(() => { moveTo(f1); }, 300);
+        at(() => { clickFx(); f1.classList.add('lit'); }, 1100);
+        at(() => { moveTo(f2); }, 1900);
+        at(() => { clickFx(); f2.classList.add('lit'); }, 2600);
+        at(() => { moveTo(f3); }, 3300);
+        at(() => { clickFx(); f3.classList.add('lit'); }, 4000);
+        at(() => { moveTo(f4); }, 4500);
+        at(() => { clickFx(); f4.classList.add('lit'); }, 5000);
+      } else if (n === 1) {
+        const pick = el.querySelector('[data-pick]');
+        at(() => moveTo(pick), 500);
+        at(() => { clickFx(); pick.classList.add('lit'); }, 1500);
+      } else if (n === 2) {
+        const s1 = el.querySelector('[data-sug="1"]'), s2 = el.querySelector('[data-sug="2"]');
+        at(() => moveTo(s1.querySelector('.acc')), 500);
+        at(() => { clickFx(); s1.classList.add('accepted'); }, 1400);
+        at(() => moveTo(s2.querySelector('.rej')), 2400);
+        at(() => { clickFx(); s2.classList.add('rejected'); }, 3300);
+      } else if (n === 3) {
+        const ans = el.querySelector('#swAns'), src = el.querySelector('#swSrc'), pill = el.querySelector('#swPill');
+        at(() => moveTo(ans, -30), 400);
+        at(() => { clickFx(); ans.classList.add('sel'); moveTo(ans, 30); }, 1200);
+        at(() => moveTo(src, -30), 2200);
+        at(() => { clickFx(); src.classList.add('sel'); moveTo(src, 30); }, 3000);
+        at(() => { ans.className = 'swm-hl linked'; src.className = 'swm-hl linked'; pill.classList.add('show'); }, 3900);
+      } else if (n === 4) {
+        const fail = el.querySelector('[data-v="fail"]'), reason = el.querySelector('#swReason');
+        at(() => moveTo(fail), 500);
+        at(() => { clickFx(); fail.classList.add('picked'); }, 1400);
+        at(() => { reason.classList.add('show'); }, 1900);
+      } else if (n === 5) {
+        const none = el.querySelector('.swm-dt.none'), submit = el.querySelector('#swSubmit');
+        at(() => moveTo(none), 500);
+        at(() => { clickFx(); none.classList.add('lit'); }, 1400);
+        at(() => moveTo(submit), 2600);
+        at(() => { clickFx(); submit.classList.add('flash'); }, 3500);
+      }
+    };
+
+    const render = () => {
+      track.style.transform = `translateX(-${idx * 100}%)`;
+      countEl.textContent = (idx + 1) + ' / ' + scenes.length;
+      segs.forEach((s, i) => {
+        s.className = '';
+        if (i < idx) s.classList.add('done');
+        else if (i === idx) { s.classList.add('active'); s.style.setProperty('--dur', DUR[i] + 'ms'); }
+      });
+      prevBtn.disabled = idx === 0;
+      nextBtn.disabled = idx === scenes.length - 1;
+      runScene(idx);
+    };
+
+    const scheduleNext = () => {
+      if (paused) return;
+      at(() => {
+        if (idx < scenes.length - 1) { idx++; render(); scheduleNext(); }
+        else { unlock(); }
+      }, DUR[idx]);
+    };
+
+    const unlock = () => {
+      if (completed) return;
+      completed = true;
+      dl.disabled = false;
+      dl.classList.add('ready');
+      dlText.textContent = '작업 툴 다운로드';
+    };
+
+    const play = () => { clearT(); render(); scheduleNext(); };
+
+    const goTo = (n) => { paused = false; pauseBtn.textContent = '⏸ 일시정지'; idx = Math.max(0, Math.min(scenes.length - 1, n)); play(); if (idx === scenes.length - 1) at(unlock, DUR[idx]); };
+
+    prevBtn.addEventListener('click', () => goTo(idx - 1));
+    nextBtn.addEventListener('click', () => goTo(idx + 1));
+    pauseBtn.addEventListener('click', () => {
+      paused = !paused;
+      pauseBtn.textContent = paused ? '▶ 계속' : '⏸ 일시정지';
+      segs[idx].classList.toggle('paused', paused);
+      if (paused) clearT(); else { runScene(idx); scheduleNext(); }
+    });
+
+    const openModal = () => { swModal.hidden = false; document.body.classList.add('modal-open'); idx = 0; completed = false; dl.disabled = true; dl.classList.remove('ready'); dlText.textContent = '영상을 끝까지 보면 다운로드'; paused = false; pauseBtn.textContent = '⏸ 일시정지'; play(); };
+    const closeModal = () => { swModal.hidden = true; document.body.classList.remove('modal-open'); clearT(); };
+
+    // ── download gating: 툴 사용법 섹션 모두 + 확인 버튼 ──
+    const READ_KEY = vkey('qa_tool_read');
+    window.__toolRead = localStorage.getItem(READ_KEY) === '1';
+    const readSecs = [...document.querySelectorAll('.page[data-page="tool"] [data-readsec]')];
+    const seen = new Set();
+    const readFill = document.getElementById('readFill');
+    const readCount = document.getElementById('readCount');
+    const rcCard = document.getElementById('readConfirm');
+    const rcBtn = document.getElementById('rcBtn');
+    const rcIcon = document.getElementById('rcIcon');
+    const rcTitle = document.getElementById('rcTitle');
+    const rcDesc = document.getElementById('rcDesc');
+    const total = readSecs.length;
+
+    const markConfirmed = (persist) => {
+      window.__toolRead = true;
+      if (persist) localStorage.setItem(READ_KEY, '1');
+      if (rcCard) {
+        rcCard.classList.add('done');
+        rcIcon.textContent = '✅';
+        rcTitle.textContent = '확인 완료!';
+        rcDesc.textContent = '이제 상단 "작업 툴 다운로드" 버튼으로 받을 수 있어요.';
+        rcBtn.textContent = '✓ 확인됨';
+        rcBtn.disabled = true;
+      }
+    };
+
+    const updateRead = () => {
+      if (readCount) readCount.textContent = seen.size + ' / ' + total;
+      if (readFill) readFill.style.width = (total ? (seen.size / total) * 100 : 0) + '%';
+      if (seen.size >= total && rcCard && !rcCard.classList.contains('done')) {
+        rcCard.classList.add('ready');
+        rcIcon.textContent = '🎉';
+        rcTitle.textContent = '모든 섹션을 확인했어요';
+        rcDesc.textContent = '아래 버튼을 눌러 확인을 완료하면 다운로드가 열려요.';
+        rcBtn.disabled = false;
+      }
+    };
+
+    if (readSecs.length) {
+      const ro = new IntersectionObserver((ents) => {
+        ents.forEach((e) => {
+          if (e.isIntersecting) { seen.add(e.target); updateRead(); }
+        });
+      }, { threshold: 0.35 });
+      readSecs.forEach((s) => ro.observe(s));
+    }
+
+    if (window.__toolRead) {
+      // already confirmed before — reflect completed state
+      readSecs.forEach((s) => seen.add(s));
+      updateRead();
+      markConfirmed(false);
+    } else {
+      updateRead();
+    }
+
+    if (rcBtn) rcBtn.addEventListener('click', () => {
+      if (rcBtn.disabled) return;
+      markConfirmed(true);
+    });
+    const nudgeToolRead = () => {
+      const toolPage = document.querySelector('.page[data-page="tool"]');
+      const goFn = window.__go || (() => {});
+      goFn('tool');
+      setTimeout(() => {
+        // toast-style hint
+        let t = document.getElementById('readHint');
+        if (!t) {
+          t = document.createElement('div');
+          t.id = 'readHint';
+          t.style.cssText = 'position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:400;background:#191f28;color:#fff;padding:13px 20px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.3)';
+          document.body.appendChild(t);
+        }
+        t.textContent = '📖 툴 사용법을 끝까지 읽고 "확인 완료" 버튼을 눌러주세요';
+        t.style.opacity = '1';
+        clearTimeout(window.__readHintT);
+        window.__readHintT = setTimeout(() => { t.style.transition = 'opacity .4s'; t.style.opacity = '0'; }, 2600);
+      }, 80);
+    };
+
+    const tryStart = () => {
+      if (!window.__toolUnlocked) { (window.__go || (()=>{}))('tool'); return; } // quiz gate bounces to quiz
+      if (!window.__toolRead) { nudgeToolRead(); return; }
+      openModal();
+    };
+    document.querySelectorAll('[data-start-tool]').forEach(b => b.addEventListener('click', tryStart));
+    swModal.querySelectorAll('[data-sw-close]').forEach(b => b.addEventListener('click', closeModal));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !swModal.hidden) closeModal(); });
+
+    dl.addEventListener('click', () => {
+      if (dl.disabled) return;
+      const url = (window.__resources && window.__resources.toolFile) || '지식QA_검수툴.html';
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '지식QA_검수툴.html';
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+  }
+  // ===== Quiz gate (이해도 체크 → 툴 사용법 잠금 해제) =====
+  const QUIZ_KEY = vkey('qa_quiz_passed');
+  window.__toolUnlocked = localStorage.getItem(QUIZ_KEY) === '1';
+  const toolTab = document.querySelector('.tab[data-tab="tool"]');
+  const applyToolLock = () => { if (toolTab) toolTab.classList.toggle('locked', !window.__toolUnlocked); };
+  applyToolLock();
+
+  const quiz = document.getElementById('quiz');
+  if (quiz) {
+    const items = [...quiz.querySelectorAll('.quiz-item')];
+    const submitBtn = document.getElementById('quizSubmit');
+    const nextBtn = document.getElementById('quizNext');
+    const score = document.getElementById('quizScore');
+    const picks = {};
+
+    items.forEach((item, i) => {
+      item.querySelectorAll('.quiz-opt').forEach(opt => {
+        opt.addEventListener('click', () => {
+          if (item.classList.contains('correct')) return; // locked after correct
+          item.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('sel'));
+          opt.classList.add('sel');
+          picks[i] = opt.dataset.v;
+          submitBtn.disabled = Object.keys(picks).length < items.length;
+        });
+      });
+    });
+    submitBtn.disabled = true;
+
+    submitBtn.addEventListener('click', () => {
+      let allCorrect = true, correctCount = 0;
+      items.forEach((item, i) => {
+        const ans = item.dataset.answer;
+        const fb = item.querySelector('.quiz-fb');
+        item.classList.remove('correct', 'wrong');
+        item.querySelectorAll('.quiz-opt').forEach(o => o.classList.toggle('answer', o.dataset.v === ans));
+        if (picks[i] === ans) {
+          item.classList.add('correct'); correctCount++;
+          fb.textContent = fb.dataset.ok;
+        } else {
+          item.classList.add('wrong'); allCorrect = false;
+          fb.textContent = fb.dataset.no;
+        }
+      });
+      score.hidden = false;
+      if (allCorrect) {
+        score.textContent = '🎉 ' + correctCount + ' / ' + items.length + ' 정답! 툴 사용법이 열렸어요.';
+        score.className = 'quiz-score pass';
+        window.__toolUnlocked = true;
+        localStorage.setItem(QUIZ_KEY, '1');
+        applyToolLock();
+        nextBtn.hidden = false;
+        submitBtn.hidden = true;
+      } else {
+        score.textContent = correctCount + ' / ' + items.length + ' 정답 — 틀린 문제의 해설을 보고 다시 골라 제출해주세요.';
+        score.className = 'quiz-score fail';
+        // allow retry on wrong items: clear their selection lock
+        items.forEach((item, i) => {
+          if (item.classList.contains('wrong')) {
+            item.classList.remove('wrong');
+            item.querySelectorAll('.quiz-opt').forEach(o => { o.classList.remove('sel', 'answer'); });
+            delete picks[i];
+          }
+        });
+        submitBtn.disabled = Object.keys(picks).length < items.length;
+      }
+    });
+
+    nextBtn.addEventListener('click', () => go('tool'));
+  }
+})();
+</script>
+</body>
+</html>
