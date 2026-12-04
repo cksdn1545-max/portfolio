@@ -1,0 +1,4195 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>타임라인 뷰어 v2.0.1</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    :root{
+      --accent:#8fb7ff;
+      --accent-strong:#b5ccff;
+      --accent-soft:rgba(143,183,255,.16);
+      --accent-ring:rgba(143,183,255,.32);
+      --bg0:#0a0c10;
+      --bg1:#0f1318;
+      --bg2:#141922;
+      --bg3:#1a202b;
+      --bg4:#202734;
+      --glass-1:rgba(255,255,255,.035);
+      --glass-2:rgba(255,255,255,.055);
+      --glass-3:rgba(255,255,255,.075);
+      --line:rgba(255,255,255,.08);
+      --line-strong:rgba(255,255,255,.14);
+      --line-soft:rgba(255,255,255,.05);
+      --ink:#eef2f7;
+      --ink-2:#c3ccd8;
+      --ink-3:#8f99aa;
+      --ink-4:#687386;
+      --ok:#58c58d;
+      --warn:#f0b35f;
+      --err:#f07f7f;
+      --now:#b9d4ff;
+      --shadow-xs:0 1px 2px rgba(0,0,0,.18);
+      --shadow-sm:0 8px 24px rgba(0,0,0,.22);
+      --shadow-md:0 18px 48px rgba(0,0,0,.28);
+      --r-xs:8px; --r-sm:10px; --r-md:14px; --r-lg:18px; --r-xl:22px;
+      --lane1:#8fb7ff; --lane2:#aab4ff; --lane3:#7bc4c4; --lane4:#c4b5fd;
+      --lane5:#8fbec9; --lane6:#a4b0c7; --lane7:#b8c0d6; --lane8:#94a3b8;
+      /* compat aliases */
+      --pri:#8fb7ff; --border:rgba(255,255,255,.08); --border2:rgba(255,255,255,.14);
+      --pri-light:rgba(143,183,255,.16); --pri-hover:rgba(143,183,255,.24);
+      --bg:var(--bg2); --grid:rgba(255,255,255,.08); --dim:var(--ink-3);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0}
+    html{color-scheme:dark;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;}
+    body{
+      font-family:Inter,"Pretendard Variable","Pretendard","Segoe UI",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+      background:
+        radial-gradient(1200px 700px at 15% -10%, rgba(143,183,255,.10), transparent 50%),
+        radial-gradient(900px 560px at 100% 0%, rgba(255,255,255,.05), transparent 36%),
+        linear-gradient(180deg, #0a0c10 0%, #0d1117 45%, #0a0c10 100%);
+      color:var(--ink);overflow:hidden;letter-spacing:-0.01em;
+    }
+    body::before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(rgba(255,255,255,.012),rgba(255,255,255,0)),radial-gradient(circle at 50% 0%,rgba(255,255,255,.035),transparent 40%);mix-blend-mode:screen;opacity:.45;}
+    button,input,select,textarea{font:inherit;}
+    button{-webkit-tap-highlight-color:transparent;}
+    button:focus{outline:none;}
+    button:focus-visible{outline:none;}
+    :focus-visible{outline:none;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 0 0 4px var(--accent-ring);}
+
+    .header,.nav-bar,.upload,.timeline-container,.subtitle,.modal-content,.tag-modal-box,.worker-modal-box,.toast,.sub-dropdown,#emotionPopup{backdrop-filter:blur(18px) saturate(135%);-webkit-backdrop-filter:blur(18px) saturate(135%);}
+
+    .header{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 18px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.025));border-bottom:1px solid var(--line);box-shadow:var(--shadow-xs);}
+    .title{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;color:var(--ink);letter-spacing:-0.02em;}
+    .title-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0;}
+    .badge{display:flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.04);color:var(--ink-2);font-size:12px;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.03);}
+    .worker-badge{display:inline-flex;align-items:center;gap:6px;margin-left:2px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.035);color:var(--ink-2);font-size:12px;font-weight:600;cursor:pointer;transition:all .18s ease;}
+    .worker-badge:hover{background:rgba(255,255,255,.06);border-color:var(--line-strong);color:var(--ink);transform:translateY(-1px);}
+
+    .container{display:flex;flex-direction:column;height:calc(100% - 58px - 42px)}
+    .nav-bar ~ .container{height:calc(100% - 58px - 42px)}
+
+    .nav-bar{display:flex;align-items:center;gap:10px;padding:8px 16px!important;background:rgba(255,255,255,.03)!important;border-bottom:1px solid var(--line)!important;flex-wrap:wrap;}
+    .nav-bar .nav-info{flex:1;text-align:center;font-size:13px;font-weight:700;color:var(--ink);letter-spacing:-0.02em;}
+    .nav-bar .nav-progress{font-size:12px;color:var(--ink-3);}
+    .nav-done{color:var(--ok);font-size:12px;margin-left:6px;font-weight:700;}
+    #navBarHint{padding:8px 16px!important;background:rgba(255,255,255,.025)!important;border-bottom:1px solid var(--line)!important;}
+
+    .btn,.nav-btn,.folder-btn,.main-tag-btn{appearance:none;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.045);color:var(--ink);height:34px;padding:0 12px;cursor:pointer;font-size:13px;font-weight:600;letter-spacing:-0.01em;transition:background .18s ease,border-color .18s ease,transform .16s ease,color .18s ease,box-shadow .18s ease;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 1px 2px rgba(0,0,0,.12);}
+    .btn:hover,.nav-btn:hover,.folder-btn:hover,.main-tag-btn:hover{background:rgba(255,255,255,.075);border-color:var(--line-strong);transform:translateY(-1px);}
+    .btn:active,.nav-btn:active,.folder-btn:active,.main-tag-btn:active{transform:translateY(0);background:rgba(255,255,255,.06);}
+    .nav-btn:disabled{opacity:.38;cursor:not-allowed;transform:none;}
+    .btn-sm{height:28px;padding:0 8px;font-size:12px;border-radius:8px;}
+    .b1{background:linear-gradient(180deg,rgba(143,183,255,.22),rgba(143,183,255,.14));border-color:rgba(143,183,255,.28);color:#eef4ff;}
+    .b1:hover{background:linear-gradient(180deg,rgba(143,183,255,.28),rgba(143,183,255,.18));border-color:rgba(143,183,255,.42);}
+    .b2{background:rgba(255,255,255,.045);color:var(--ink);}
+    .b-danger{background:linear-gradient(180deg,rgba(240,127,127,.14),rgba(240,127,127,.08))!important;border:1px solid rgba(240,127,127,.20)!important;color:#ffeaea!important;}
+    .b-danger:hover{background:linear-gradient(180deg,rgba(240,127,127,.22),rgba(240,127,127,.12))!important;border-color:rgba(240,127,127,.32)!important;}
+    #saveJsonBtn,#shiftApplyBtn{background:linear-gradient(180deg,rgba(88,197,141,.14),rgba(88,197,141,.08))!important;border-color:rgba(88,197,141,.22)!important;color:#e9fff2!important;}
+    #saveJsonBtn:hover,#shiftApplyBtn:hover{background:linear-gradient(180deg,rgba(88,197,141,.22),rgba(88,197,141,.12))!important;}
+    #undoBtn{background:linear-gradient(180deg,rgba(196,181,253,.15),rgba(196,181,253,.08))!important;border-color:rgba(196,181,253,.22)!important;color:#f3efff!important;}
+    #play{background:linear-gradient(180deg,rgba(143,183,255,.22),rgba(143,183,255,.12));border-color:rgba(143,183,255,.28);color:#eef4ff;}
+    #play.playing{background:linear-gradient(180deg,rgba(88,197,141,.28),rgba(88,197,141,.16))!important;border-color:rgba(88,197,141,.45)!important;color:#e9fff2!important;box-shadow:0 0 10px rgba(88,197,141,.2);}
+
+    .upload{display:flex;gap:14px;align-items:center;padding:14px 16px;background:rgba(255,255,255,.025);border-bottom:1px solid var(--line);flex-shrink:0;}
+    .zone{display:flex;align-items:center;justify-content:center;min-width:168px;height:54px;padding:0 16px;border:1px dashed rgba(255,255,255,.18);border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.025));color:var(--ink-2);text-align:center;cursor:pointer;transition:all .18s ease;box-shadow:inset 0 1px 0 rgba(255,255,255,.04);}
+    .zone:hover{border-color:rgba(143,183,255,.34);background:linear-gradient(180deg,rgba(143,183,255,.10),rgba(255,255,255,.035));color:var(--ink);transform:translateY(-1px);}
+    .fileinfo{flex:1;min-width:0;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.035);box-shadow:inset 0 1px 0 rgba(255,255,255,.03);}
+    .fileinfo .name{color:var(--ink);font-size:13px;font-weight:700;letter-spacing:-0.02em;}
+    .small{font-size:12px;color:var(--ink-3);}
+    #fileIdInput{height:40px!important;padding:0 12px!important;border:1px solid var(--line)!important;border-radius:12px!important;background:rgba(255,255,255,.04)!important;color:var(--ink)!important;min-width:220px;}
+
+    .timeline-container{display:flex;flex-direction:column;padding:14px 16px 10px;background:rgba(255,255,255,.02);border-bottom:none;overflow:visible;flex-shrink:0;gap:6px;}
+
+    .waveform,.timeline{position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.03),var(--shadow-xs);}
+    .waveform{height:120px;background:#06080c;}
+    .waveform::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,0) 26%);}
+    canvas{width:100%;height:100%;position:absolute;inset:0;}
+    #canvas{z-index:1}#overlayCanvas{z-index:2;pointer-events:none}
+    .timeline{min-height:60px;background:#07090e;}
+    .timeline-lanes{position:relative;width:100%;height:100%;}
+    .lane{position:relative;height:34px;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.012);}
+    .lane:nth-child(odd){background:rgba(255,255,255,.022);}
+    .lane:hover{background:rgba(143,183,255,.05);}
+
+    /* 세그먼트: 레인 색상 기반, 어두운 배경에 선명하게 */
+    .segment{
+      position:absolute;top:4px;height:26px;
+      border-radius:6px;
+      border:1px solid rgba(255,255,255,.2);
+      color:#fff;
+      cursor:move;overflow:hidden;white-space:nowrap;
+      padding:0 8px;font-size:12px;line-height:24px;
+      font-weight:700;letter-spacing:-0.01em;min-width:4px;
+      transition:transform .14s ease,box-shadow .18s ease,filter .18s ease;
+      box-shadow:0 2px 8px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18);
+      text-shadow:0 1px 3px rgba(0,0,0,.6);
+    }
+    .segment:hover{transform:translateY(-1px);filter:brightness(1.18);box-shadow:0 4px 16px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.2);z-index:10;}
+    .segment.active{border-color:rgba(255,255,255,.5)!important;filter:brightness(1.22);box-shadow:0 0 0 2px rgba(255,255,255,.25),0 4px 18px rgba(0,0,0,.6)!important;z-index:11;}
+    .seg-handle{position:absolute;top:0;height:100%;width:7px;cursor:ew-resize;background:rgba(255,255,255,.3);opacity:0;transition:opacity .15s ease;}
+    .seg-handle.left{left:0;border-radius:6px 0 0 6px}.seg-handle.right{right:0;border-radius:0 6px 6px 0}
+    .segment:hover .seg-handle{opacity:1}
+    .playhead{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.9);box-shadow:0 0 8px rgba(255,255,255,.4);z-index:100;pointer-events:none;}
+
+    .resizer{height:10px;background:transparent;cursor:row-resize;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:.15s;}
+    .resizer::after{content:"";display:block;width:56px;height:4px;border-radius:999px;background:rgba(255,255,255,.10);transition:.15s;}
+    .resizer:hover::after,.resizer.dragging::after{background:rgba(255,255,255,.18);}
+
+    #timelineScrollbar{width:100%;height:14px!important;margin-top:6px!important;position:relative;cursor:pointer;overflow:hidden;border:1px solid var(--line)!important;border-radius:999px!important;background:rgba(255,255,255,.035)!important;}
+    #timelineScrollThumb{position:absolute;top:1px!important;height:10px!important;min-width:24px;border-radius:999px!important;cursor:grab!important;background:linear-gradient(180deg,rgba(143,183,255,.28),rgba(143,183,255,.16))!important;border:1px solid rgba(143,183,255,.22)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.10);}
+
+    .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);}
+    .time{margin-left:auto;color:var(--accent);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;background:rgba(143,183,255,.08);border:1px solid rgba(143,183,255,.2);border-radius:8px;padding:4px 12px;text-shadow:0 0 12px rgba(143,183,255,.5);transition:all .2s ease;}
+    .time.playing{color:#fff;background:rgba(143,183,255,.18);border-color:rgba(143,183,255,.45);text-shadow:0 0 16px rgba(143,183,255,.8),0 0 32px rgba(143,183,255,.4);box-shadow:0 0 12px rgba(143,183,255,.2);}
+    label.small{display:inline-flex;align-items:center;gap:8px;color:var(--ink-3);}
+    input[type="range"]{appearance:none;width:100px;height:4px;border-radius:999px;background:rgba(255,255,255,.10);outline:none;accent-color:var(--accent);}
+    input[type="range"]::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border-radius:50%;background:#eaf0fb;border:2px solid rgba(143,183,255,.6);box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;}
+
+    #shiftAmount,#shiftScope{height:34px!important;padding:0 10px!important;border:1px solid var(--line)!important;border-radius:10px!important;background:rgba(255,255,255,.045)!important;color:var(--ink)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.03);}
+    select option{background:#1a202b;color:#eef2f7;}
+    #fileMetaInfo{margin-left:auto;display:flex;align-items:center;gap:10px!important;flex-wrap:wrap;color:var(--ink-3);}
+
+    .subtitle{display:flex;flex-direction:column;min-height:0;flex:1 1 0;overflow:hidden;background:rgba(255,255,255,.02);border-top:1px solid var(--line-soft);}
+    .thead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);flex:0 0 auto;background:rgba(255,255,255,.025);}
+    .tt{color:var(--ink);font-size:14px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap;flex-shrink:0;}
+    .opts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-left:auto;}
+    #saveFolderStatus{margin-top:4px;color:var(--ink-3)!important;}
+    .tablewrap{flex:1 1 auto;overflow:auto;padding:10px 16px 16px;min-height:0;}
+    table{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025);}
+    th,td{border-bottom:1px solid rgba(255,255,255,.055);padding:10px;vertical-align:top;font-size:13px;}
+    th{position:sticky;top:0;z-index:5;text-align:left;background:rgba(16,20,27,.84);backdrop-filter:blur(14px) saturate(120%);color:var(--ink-2);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;}
+    tbody tr{transition:background .14s ease;}
+    tbody tr:hover{background:rgba(255,255,255,.028);}
+    .timecell{font-variant-numeric:tabular-nums;width:104px;white-space:nowrap;color:var(--ink-2);}
+    .textcell{max-width:320px;color:var(--ink);line-height:1.55;}
+    .timeinp,.modal-input,.modal-textarea,.sel,.tag-editor-area{width:100%;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.045);color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.03);}
+    .timeinp{height:34px;padding:0 8px;text-align:center;color:var(--ink);font-size:12px;font-variant-numeric:tabular-nums;}
+    .timeinp:focus,.modal-input:focus,.modal-textarea:focus,.tag-editor-area:focus{outline:none;border-color:rgba(143,183,255,.4);background:rgba(143,183,255,.06);}
+    .status{width:130px;text-align:center;vertical-align:middle;}
+    .chip{display:inline-flex;align-items:center;justify-content:center;min-height:24px;padding:0 9px;border:1px solid var(--line);border-radius:999px;font-size:11px;font-weight:700;letter-spacing:-0.01em;background:rgba(255,255,255,.04);color:var(--ink-2);}
+    .ok{background:rgba(88,197,141,.10);color:#9ce7bb;border-color:rgba(88,197,141,.20);}
+    .changed{background:rgba(240,179,95,.10);color:#ffd48d;border-color:rgba(240,179,95,.20);}
+    .violation{background:rgba(240,80,80,.12);color:#ff9999;border-color:rgba(240,80,80,.28);}
+    .new{background:rgba(143,183,255,.12);color:#d6e3ff;border-color:rgba(143,183,255,.22);}
+    .now{background:linear-gradient(90deg,rgba(143,183,255,.10),rgba(143,183,255,.025));}
+    tr.now td:first-child{border-left:3px solid rgba(143,183,255,.45);}
+    .actions{width:120px;text-align:center;}
+
+    .toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.92);opacity:0;background:rgba(18,22,30,.92);border:1px solid var(--line);border-radius:14px;padding:14px 22px;color:var(--ink);font-size:14px;font-weight:600;box-shadow:var(--shadow-md);transition:transform .22s ease,opacity .22s ease;z-index:9999;pointer-events:none;white-space:nowrap;}
+    .toast.show{transform:translate(-50%,-50%) scale(1);opacity:1;}
+
+    .modal,.tag-modal,.worker-modal{position:fixed;inset:0;background:rgba(5,7,10,.58);align-items:center;justify-content:center;}
+    .modal{display:none;z-index:2000}.modal.show{display:flex}
+    .tag-modal{display:none;z-index:3000}.tag-modal.show{display:flex}
+    .worker-modal{display:none;z-index:3000}
+    .modal-content,.tag-modal-box,.worker-modal-box{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.045));border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-md);overflow:hidden;}
+    .modal-content{padding:22px;min-width:420px;max-width:640px;}
+    .modal-title{color:var(--ink);font-size:18px;font-weight:700;margin-bottom:16px;letter-spacing:-0.02em;}
+    .modal-body{display:flex;flex-direction:column;gap:12px;}
+    .modal-label{display:block;margin-bottom:6px;color:var(--ink-2);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;}
+    .modal-input{height:40px;padding:0 12px;}
+    .modal-textarea{min-height:100px;padding:10px 12px;resize:vertical;line-height:1.55;}
+    .modal-actions{display:flex;gap:8px;margin-top:18px;justify-content:flex-end;}
+
+    .tag-modal-box{padding:22px;min-width:520px;max-width:760px;width:92%;}
+    .tag-modal-box h3{margin:0 0 8px;color:var(--ink);font-size:17px;letter-spacing:-0.02em;}
+    .tag-modal-box .tag-hint{color:var(--ink-3);font-size:12px;margin:0 0 14px;line-height:1.55;}
+    .tag-editor-area{min-height:100px;padding:12px 14px;resize:vertical;line-height:1.65;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;}
+    .tag-preview{margin-top:12px;padding:10px 12px;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;font-size:12px;color:var(--ink-3);}
+    .tag-preview span{color:var(--ink-2)}
+
+    .worker-modal-box{padding:26px 24px;min-width:360px;text-align:center;}
+    .worker-modal-box h2{color:var(--ink);margin:0 0 8px;font-size:18px;letter-spacing:-0.02em;}
+    .worker-modal-box p{color:var(--ink-3);font-size:13px;line-height:1.6;margin:0 0 16px;}
+    .worker-modal-box input{width:100%;height:42px;padding:0 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.045);color:var(--ink);}
+    .worker-modal-box input:focus{outline:none;border-color:rgba(143,183,255,.4);}
+    .worker-modal-box button{width:100%;height:40px;border:1px solid rgba(143,183,255,.24);border-radius:12px;background:linear-gradient(180deg,rgba(143,183,255,.22),rgba(143,183,255,.12));color:#eef4ff;font-weight:700;cursor:pointer;font:inherit;transition:.18s ease;}
+    .worker-modal-box button:hover{transform:translateY(-1px);background:linear-gradient(180deg,rgba(143,183,255,.28),rgba(143,183,255,.16));}
+
+    .main-tag-cell{position:relative;text-align:center;}
+    .main-tag-btn{width:100%;justify-content:center;text-align:center;font-size:12px;}
+    .main-tag-dropdown,#fileListDropdown{background:rgba(14,18,26,.97)!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:14px!important;box-shadow:0 8px 32px rgba(0,0,0,.6)!important;}
+    .main-tag-dropdown{display:none;position:absolute;right:0;top:100%;margin-top:6px;min-width:140px;z-index:200;padding:6px 0;}
+    .main-tag-dropdown.open{display:block}
+    .main-tag-option,.sub-option{padding:8px 12px;cursor:pointer;font-size:12px;color:var(--ink-2);white-space:nowrap;transition:background .14s ease,color .14s ease;}
+    .main-tag-option:hover,.sub-option:hover{background:rgba(255,255,255,.05);color:var(--ink);}
+    .main-tag-option.active,.sub-option.active{color:#eef4ff;background:rgba(143,183,255,.12);}
+    .tag-separator,.sub-sep{border:none;border-top:1px solid var(--line-soft);margin:4px 0;}
+    .sub-dropdown{display:none;position:fixed;min-width:170px;z-index:2000;padding:6px 0;background:rgba(18,22,30,.88);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-sm);}
+    .sub-dropdown.show{display:block}
+    .sub-group-label{padding:6px 12px 4px;font-size:11px;color:var(--ink-4);font-weight:800;text-transform:uppercase;letter-spacing:.05em;}
+
+    #emotionPopup{display:none;position:fixed;z-index:1000;flex-wrap:wrap;gap:6px;max-width:340px;padding:8px;background:rgba(18,22,30,.88);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-sm);}
+    #emotionPopup.show{display:flex}
+
+    /* 온보딩 강조 버튼 */
+    .btn-urgent{
+      background:linear-gradient(180deg,rgba(220,50,50,.7),rgba(180,30,30,.55))!important;
+      border-color:rgba(255,100,100,.8)!important;
+      color:#fff!important;
+      animation:blink-red .4s step-start infinite;
+    }
+    @keyframes blink-red{
+      0%,100%{opacity:1;}
+      50%{opacity:.35;}
+    }
+    .emo-btn{padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.04);color:var(--ink-2);cursor:pointer;font-size:12px;font-weight:600;white-space:nowrap;transition:.14s ease;font-family:inherit;}
+    .emo-btn:hover{background:rgba(255,255,255,.08);color:var(--ink);border-color:var(--line-strong);}
+    .emo-btn.remove-tag{border-color:rgba(240,127,127,.18);color:#ffc8c8;}
+    .emo-btn.remove-tag:hover{background:rgba(240,127,127,.10);border-color:rgba(240,127,127,.28);}
+
+    #fileListDropdown{min-width:300px!important;max-height:360px!important;overflow-y:auto!important;}
+
+    input[type="text"],input[type="number"],select,textarea{transition:border-color .16s ease,background .16s ease;}
+    input[type="text"]:hover,input[type="number"]:hover,select:hover,textarea:hover{border-color:var(--line-strong);}
+    input::placeholder,textarea::placeholder{color:var(--ink-4);}
+
+    ::-webkit-scrollbar{width:10px;height:10px;}
+    ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:999px;border:2px solid transparent;background-clip:padding-box;}
+    ::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.22);background-clip:padding-box;}
+    ::-webkit-scrollbar-track{background:transparent;}
+
+    #audMeta,#xlsMeta,#navProgress,#saveFolderStatus,.small{color:var(--ink-3);}
+    #statSegs,#statLanes,#statOverlaps,#statNew{color:var(--ink-2);}
+
+    @media(max-width:1200px){.upload{flex-wrap:wrap;align-items:stretch;}.zone{min-width:unset;flex:0 0 auto;}.fileinfo{min-width:240px;}.controls{padding:10px;}.time{width:100%;margin-left:0;text-align:right;}}
+    @media(max-width:860px){.header{padding:12px 14px;}.badge{display:none;}.modal-content,.tag-modal-box{min-width:unset;width:92%;}.thead{align-items:flex-start;flex-direction:column;}.opts{width:100%;}}
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="title"><div class="title-dot"></div>타임라인 뷰어<span class="worker-badge" id="workerBadge" onclick="openWorkerModal()" title="클릭하여 작업자 변경">👤 -</span></div>
+    <div style="display:flex;align-items:center;gap:8px;margin-left:auto;">
+      <button tabindex="-1" class="btn b2" id="pickSaveFolderBtn" style="height:30px;font-size:12px;">📁 저장 폴더</button>
+      <button tabindex="-1" class="btn b1" id="saveJsonBtn" style="height:30px;font-size:12px;">💾 저장</button>
+      <div class="badge"><span id="statSegs">총 0구간</span> · <span id="statLanes">0 레인</span> · <span id="statOverlaps">변경 0</span> · <span id="statNew">신규 0</span> · <span id="statViolation" style="color:#ff9999;">위반 0</span></div>
+    </div>
+  </div>
+
+  <!-- Navigation bar (폴더 모드일 때) -->
+  <div class="nav-bar" id="navBar" style="display:none;">
+    <button tabindex="-1" class="folder-btn" id="folderPickBtn">📁 폴더 변경</button>
+    <button tabindex="-1" class="nav-btn" id="prevFileBtn" disabled>◀ 이전</button>
+    <div class="nav-info">
+      <span id="navFileName">-</span>
+      <span class="nav-done" id="navDoneMark" style="display:none;">✓ 완료</span>
+    </div>
+    <span class="nav-progress" id="navProgress"></span>
+    <button tabindex="-1" class="nav-btn" id="nextFileBtn" disabled>다음 ▶</button>
+    <div style="position:relative;">
+      <button tabindex="-1" class="folder-btn" id="fileListToggleBtn">☰ 목록</button>
+    </div>
+    <button tabindex="-1" class="folder-btn" id="batchFixBtn" style="margin-left:4px;">🔧 작업 전 처리</button>
+    <button tabindex="-1" class="folder-btn" id="reportBtn" style="margin-left:4px;">📊 리포트</button>
+  </div>
+
+  <!-- 초기 폴더 선택 힌트 (폴더 미선택 시) -->
+  <div style="padding:6px 16px;background:var(--bg2);border-bottom:1px solid var(--grid);display:flex;align-items:center;gap:10px;" id="navBarHint">
+    <button tabindex="-1" class="folder-btn" id="folderPickBtn2">📁 폴더에서 불러오기 (JSON + 오디오 자동 매칭)</button>
+    <span class="small" style="color:var(--dim);">또는 아래에서 개별 파일 업로드</span>
+  </div>
+
+  <!-- File list dropdown - body level to avoid stacking context issues -->
+  <div id="fileListDropdown" style="display:none;position:fixed;z-index:9999;background:rgba(14,18,26,.97);border:1px solid rgba(255,255,255,.14);border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.7);min-width:300px;max-height:360px;overflow-y:auto;">
+    <ul id="fileListUl" style="list-style:none;margin:0;padding:6px 0;"></ul>
+  </div>
+
+  <div class="container">
+    <div class="upload">
+      <div class="zone" id="audioZone">🎵 오디오 업로드</div>
+      <div class="fileinfo">
+        <div class="name" id="audName">오디오 미선택</div>
+        <div class="small" id="audMeta">WAV/MP3/M4A/OGG/FLAC 지원</div>
+      </div>
+      <div class="zone" id="excelZone">📋 JSON 업로드</div>
+      <div class="fileinfo">
+        <div class="name" id="xlsName">타이밍 데이터 미선택</div>
+        <div class="small" id="xlsMeta">LMM JSON 형식 (speaker timestamp 포함)</div>
+      </div>
+      <input type="text" id="fileIdInput" placeholder="파일 ID (예: lmm-casual-0000001)" style="padding:8px 12px;border:1px solid var(--grid);border-radius:6px;background:rgba(30,30,30,.7);color:var(--ink);font-size:.9em;min-width:200px"/>
+    </div>
+
+    <!-- Timeline -->
+    <div class="timeline-container">
+      <div class="waveform" id="waveform">
+        <canvas id="canvas"></canvas>
+        <canvas id="overlayCanvas"></canvas>
+      </div>
+      <div class="timeline" id="timeline">
+        <div class="timeline-lanes" id="lanes"></div>
+      </div>
+      <!-- 가로 스크롤바 -->
+      <div id="timelineScrollbar" style="width:100%;height:14px;background:#1a1a1a;border:1px solid var(--grid);border-radius:4px;margin-top:4px;position:relative;cursor:pointer;overflow:hidden;">
+        <div id="timelineScrollThumb" style="position:absolute;top:2px;height:10px;background:rgba(79,195,247,.4);border-radius:3px;cursor:grab;min-width:20px;border:1px solid rgba(79,195,247,.6);"></div>
+      </div>
+      <div class="controls">
+        <button tabindex="-1" class="btn b1" id="play">▶ 재생</button>
+        <button tabindex="-1" class="btn b2" id="stop">⏹ 정지</button>
+        <button tabindex="-1" class="btn b2" id="addSegBtn">＋ 새 구간</button>
+        <button tabindex="-1" class="btn b2" id="undoBtn">↶ 되돌리기</button>
+        <button tabindex="-1" class="btn b-danger" id="deleteAllNewBtn">🗑 신규 전체 삭제</button>
+        <button tabindex="-1" class="btn b-danger" id="deleteSelBtn">✕ 선택 삭제</button>
+        <label class="small">줌
+          <input type="range" id="zoom" min="1" max="20" value="1" step="0.5" style="width:100px;vertical-align:middle"/>
+          <span id="zoomLabel">1.0x</span>
+        </label>
+        <label class="small" style="gap:6px;">배속
+          <button tabindex="-1" class="btn btn-sm b2" id="speedDownBtn" style="min-width:28px;padding:0 7px;font-size:13px;line-height:1;">−</button>
+          <input type="range" id="playbackSpeed" min="0.5" max="2.5" value="1.0" step="0.1" style="width:90px;vertical-align:middle"/>
+          <button tabindex="-1" class="btn btn-sm b2" id="speedUpBtn" style="min-width:28px;padding:0 7px;font-size:13px;line-height:1;">＋</button>
+          <span id="speedLabel" style="min-width:36px;display:inline-block;text-align:center;">1.0x</span>
+          <span id="speedWarnBadge" style="display:none;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:rgba(240,127,127,.14);border:1px solid rgba(240,127,127,.30);color:#ffb3b3;font-size:11px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;">⚠ 1.5배속 초과 — 음성 오류 놓칠 수 있음</span>
+        </label>
+        <span class="time" id="clock">00:00 / 00:00</span>
+      </div>
+
+      <!-- 일괄 시간 조정 + 파일 정보 -->
+      <div style="display:flex;gap:8px;align-items:center;padding:6px 0;flex-wrap:wrap;border-top:1px solid var(--grid);margin-top:4px;">
+        <span class="small" style="color:var(--pri);font-weight:700;">⏱ 시간 일괄 조정</span>
+        <input type="number" id="shiftAmount" step="0.001" value="0" placeholder="초 (예: +0.5, -0.2)"
+          style="width:130px;padding:4px 8px;background:rgba(30,30,30,.8);border:1px solid var(--grid);border-radius:6px;color:var(--ink);font-family:Consolas,monospace;font-size:.9em;"/>
+        <select id="shiftScope">
+          <option value="all">전체 구간</option>
+          <option value="after">현재 재생 위치 이후</option>
+          <option value="selected">선택된 구간만</option>
+        </select>
+        <button tabindex="-1" class="btn b1" id="shiftApplyBtn">적용</button>
+        <!-- 파일 메타 + 태그 비율 -->
+        <div id="fileMetaInfo" style="margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;"></div>
+      </div>
+    </div>
+
+    <!-- Resizer -->
+    <div class="resizer" id="resizer" title="드래그하여 높이 조절"></div>
+
+    <!-- Table -->
+    <div class="subtitle">
+      <div class="thead">
+        <div class="tt">📝 구간 목록</div>
+        <div class="opts">
+          <span class="small">타임라인 드래그로 새 구간 추가 · 클릭하여 재생</span>
+          <span id="saveFolderStatus" class="small" style="margin-left:auto;color:var(--ink-3);"></span>
+        </div>
+      </div>
+      <div class="tablewrap" id="tablewrap">
+        <table id="tbl">
+          <thead>
+            <tr>
+              <th style="width:48px">#</th>
+              <th class="timecell">현재 시작</th>
+              <th class="timecell">현재 종료</th>
+              <th class="timecell">원본 시작</th>
+              <th class="timecell">원본 종료</th>
+              <th class="timecell">길이</th>
+              <th style="width:90px;text-align:center">상태</th>
+              <th class="textcell">텍스트</th>
+              <th style="width:110px;text-align:center">메인 태그</th>
+            </tr>
+          </thead>
+          <tbody id="tbody">
+            <tr><td colspan="9" style="text-align:center;padding:28px;color:#888">JSON 업로드 시 표시됩니다</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- 고속 재생 경고 모달 -->
+  <div class="modal" id="speedWarnModal" style="z-index:4000;">
+    <div class="modal-content" style="max-width:480px;border:1px solid rgba(240,127,127,.28);background:linear-gradient(180deg,rgba(30,14,14,.92),rgba(20,10,10,.88));">
+      <div class="modal-title" style="display:flex;align-items:center;gap:10px;color:#ffb3b3;">
+        <span style="font-size:22px;line-height:1;">⚠</span>
+        <span>고속 재생 경고</span>
+      </div>
+      <div class="modal-body">
+        <p style="color:var(--ink-2);font-size:14px;line-height:1.7;margin:0;">
+          현재 설정된 속도(<strong id="speedWarnCurrentVal" style="color:#ffb3b3;"></strong>)는 음성 품질 검수에 <strong style="color:#ffb3b3;">권장되지 않습니다.</strong>
+        </p>
+        <p style="color:var(--ink-3);font-size:13px;line-height:1.7;margin:0;">
+          오류 탐지율이 저하될 수 있으며, 검수 결과의 정확도에 영향을 줄 수 있습니다.
+        </p>
+        <p style="color:#ffd580;font-size:13px;line-height:1.7;margin:0;background:rgba(240,180,80,.08);border:1px solid rgba(240,180,80,.22);border-radius:8px;padding:8px 12px;">
+          ⚠ 1.6배속 이상으로 청취 후 수정 건수가 <strong>3건 이상</strong>이면 저장 시 <strong>전수 재검수 요청</strong> 대상이 됩니다.
+        </p>
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:4px 0;">
+          <input type="checkbox" id="speedWarnAgreeChk" style="width:16px;height:16px;accent-color:#ffb3b3;cursor:pointer;"/>
+          <span style="color:var(--ink-2);font-size:13px;font-weight:600;">위 내용을 확인했습니다</span>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn b2" id="speedWarnCancelBtn" style="min-width:100px;">취소 (속도 되돌리기)</button>
+        <button class="btn" id="speedWarnConfirmBtn" disabled style="min-width:100px;background:linear-gradient(180deg,rgba(240,127,127,.22),rgba(240,127,127,.12))!important;border-color:rgba(240,127,127,.30)!important;color:#ffcccc!important;opacity:.4;cursor:not-allowed;">계속 진행</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal for adding new segment -->
+  <div class="modal" id="addSegModal">
+    <div class="modal-content">
+      <div class="modal-title">➕ 새 구간 추가</div>
+      <div class="modal-body">
+        <div>
+          <label class="modal-label">시작 시간 (초)</label>
+          <input type="number" id="newSegStart" class="modal-input" step="0.01" min="0" placeholder="0.00">
+        </div>
+        <div>
+          <label class="modal-label">종료 시간 (초)</label>
+          <input type="number" id="newSegEnd" class="modal-input" step="0.01" min="0" placeholder="0.00">
+        </div>
+        <div>
+          <label class="modal-label">전사 텍스트</label>
+          <textarea id="newSegText" class="modal-textarea" placeholder="전사 내용을 입력하세요"></textarea>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button tabindex="-1" class="btn b2" id="cancelAddSeg">취소</button>
+        <button tabindex="-1" class="btn b1" id="confirmAddSeg">추가</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subcategory dropdown -->
+  <div class="sub-dropdown" id="subDropdown"></div>
+
+  <!-- Emotion tag popup (text drag) -->
+  <div id="emotionPopup"></div>
+
+  <!-- Tag editor modal -->
+  <div class="tag-modal" id="tagModal">
+    <div class="tag-modal-box">
+      <h3>🏷️ 태그 편집</h3>
+      <p class="tag-hint">speaker 태그 내부의 태그 구조를 직접 편집하세요. 텍스트와 태그 위치를 자유롭게 수정할 수 있습니다.</p>
+      <textarea class="tag-editor-area" id="tagEditorArea" spellcheck="false"></textarea>
+      <div class="tag-preview">미리보기: <span id="tagPreviewText"></span></div>
+      <div class="modal-actions">
+        <button tabindex="-1" class="btn b2" id="tagCancelBtn">취소</button>
+        <button tabindex="-1" class="btn b1" id="tagConfirmBtn">적용</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Worker modal -->
+  <div class="worker-modal" id="workerModal" style="display:none;">
+    <div class="worker-modal-box">
+      <h2>👤 작업자 이름 입력</h2>
+      <p>이름은 저장 파일의 로그에 기록됩니다.<br>다음부터는 자동으로 불러옵니다.</p>
+      <input type="text" id="workerInput" placeholder="이름 또는 작업자 ID" maxlength="40"/>
+      <button tabindex="-1" id="workerConfirmBtn">확인</button>
+    </div>
+  </div>
+
+  <input type="file" id="audIn" accept=".wav,.mp3,.m4a,.ogg,.flac,audio/*" hidden/>
+  <input type="file" id="xlsIn" accept=".json,application/json" hidden/>
+  <input type="file" id="folderInput" accept=".json" webkitdirectory hidden/>
+  <audio id="aud" preload="auto" hidden></audio>
+
+  <script>
+    // ===== State =====
+    let audioBuffer=null, audio=null, canvas=null, gctx=null;
+    let overlayCanvas=null, octx=null;
+    let segments=[], selected=-1, nowIdx=-1;
+    let zoom=1.0, view0=0, view1=0, dur=0;
+    let playbackRate=1.0;
+    let raf=null;
+    let laneColors = ['var(--lane1)','var(--lane2)','var(--lane3)','var(--lane4)','var(--lane5)','var(--lane6)','var(--lane7)','var(--lane8)'];
+
+    // Segment editing state
+    let segEditMode = null; // 'move', 'resize-left', 'resize-right'
+    let segEditIdx = -1;
+    let segEditStartX = 0;
+    let segEditOriginal = null;
+    let segEditDelayTimeout = null;
+
+    // New segment creation state
+    let isCreatingSegment = false;
+    let newSegStartX = 0;
+    let newSegPreview = null;
+
+    // File ID for export
+    let fileId = '';
+
+    // Undo history
+    let history = [];
+    let historyIndex = -1;
+
+    // 파형 선택 구간 재그리기 (전역 - drawWave에서 호출)
+    function redrawWfSelection(){
+      if(!octx) return;
+      if(!wfSelection){ 
+        const w = parseFloat(overlayCanvas.style.width) || overlayCanvas.width;
+        const h = parseFloat(overlayCanvas.style.height) || overlayCanvas.height;
+        octx.clearRect(0, 0, w, h);
+        return;
+      }
+      const w = parseFloat(overlayCanvas.style.width) || overlayCanvas.width;
+      const vd = view1 - view0;
+      const x0 = ((wfSelection.t0 - view0) / vd) * w;
+      const x1 = ((wfSelection.t1 - view0) / vd) * w;
+      // drawWfOverlay는 bindControls 내부라 직접 못 씀 → 인라인으로 그리기
+      const h = parseFloat(overlayCanvas.style.height) || overlayCanvas.height;
+      octx.clearRect(0, 0, w, h);
+      const left = Math.min(x0, x1), right = Math.max(x0, x1);
+      octx.fillStyle = 'rgba(210,160,100,0.30)';
+      octx.fillRect(left, 0, right - left, h - 18);
+      octx.strokeStyle = 'rgba(200,140,80,0.9)';
+      octx.lineWidth = 1.5;
+      octx.beginPath(); octx.moveTo(left,  0); octx.lineTo(left,  h - 18); octx.stroke();
+      octx.beginPath(); octx.moveTo(right, 0); octx.lineTo(right, h - 18); octx.stroke();
+      const labelText = `${wfSelection.t0.toFixed(3)}  ~  ${wfSelection.t1.toFixed(3)}  (${(wfSelection.t1 - wfSelection.t0).toFixed(3)}s)`;
+      octx.font = 'bold 11px Consolas, monospace';
+      const tw = octx.measureText(labelText).width + 20;
+      const lx = Math.min(w - tw/2 - 4, Math.max(tw/2 + 4, (left+right)/2));
+      octx.fillStyle = 'rgba(0,0,0,0.82)';
+      octx.beginPath(); octx.roundRect(lx - tw/2, 6, tw, 20, 4); octx.fill();
+      octx.strokeStyle = 'rgba(200,140,80,0.8)'; octx.lineWidth = 1; octx.stroke();
+      octx.fillStyle = '#f5c98a'; octx.textAlign = 'center';
+      octx.fillText(labelText, lx, 21);
+    }
+
+    // 타임라인 overlay: 선택 구간 반투명 표시
+    // ===== Worker & Log State =====
+    const WORKER_KEY = 'timelineWorkerName';
+    let workerName = '';
+
+    // 활성 작업 시간 측정
+    let sessionStartedAt = null;
+    let activeSeconds = 0;
+    let activeTickStart = null;
+    const MAX_HISTORY = 50;
+
+    // 재생 시간 측정
+    let playbackSeconds = 0;        // 벽시계 기준 누적 재생 시간 (초)
+    let playbackTickStart = null;
+    // 배속별 누적 재생 시간 { "1.0": 초, "1.5": 초, ... }
+    let playbackBySpeed = {};
+
+    // 체크섬 시크릿
+    const LOG_SECRET = 'lmm-timeline-v1-secret-2025';
+
+    // 저장 폴더 핸들
+    let outputDirHandle = null;
+
+    // 파형 선택 구간 상태
+    let wfSelection = null;
+
+    // 폴더 네비게이션 상태
+    let jsonFileList = [];
+    let jsonFileIndex = -1;
+    let tagEditIdx = -1;
+    let activeTextEditIdx = -1;
+
+    // 태그 고정 목록
+    const STYLE_TAGS  = ['cartoon','saguk','horror','robot','dialect'];
+    const EMOTION_TAGS = ['normal','shouting','whisper','crying','fatigued','inquisitive','laughter'];
+
+    // 파일에서 추출된 태그 (로드 시 갱신)
+    let fileStyleTags  = [];
+    let fileEmotionTags = [];
+
+    // ===== 가이드라인 위반 감지 =====
+    // 반환값: null(정상) | 'A'(normal 제거 필요) | 'B'(normal 추가 필요)
+    function checkViolation(rawInner, fileType){
+      if(!rawInner || !fileType) return null;
+      const mainTag = getMainTag(rawInner);
+
+      if(fileType === 'emotion'){
+        // A형: <normal>안에 딱 하나의 감정 태그가 전체를 감싸는 경우 → normal 제거 필요
+        // (같은 태그가 여러 개 나열된 경우는 제외 — 그건 정상)
+        if(mainTag === 'normal'){
+          const innerMatch = rawInner.match(/^<normal>([\s\S]*)<\/normal>$/);
+          if(innerMatch){
+            const inner = innerMatch[1].trim();
+            const firstTagM = inner.match(/^<([a-zA-Z]+)>/);
+            if(firstTagM){
+              const tag = firstTagM[1];
+              if(EMOTION_TAGS.includes(tag) && tag !== 'normal'){
+                const closeCount = (inner.match(new RegExp(`<\\/${tag}>`, 'g')) || []).length;
+                const fullMatch  = new RegExp(`^<${tag}>[\\s\\S]*<\\/${tag}>$`).test(inner);
+                const innerContent = inner.replace(new RegExp(`^<${tag}>`), '').replace(new RegExp(`<\\/${tag}>$`), '');
+                const hasNestedEmotion = EMOTION_TAGS.some(t => t !== tag && t !== 'normal' && new RegExp(`<${t}>`).test(innerContent));
+                if(fullMatch && closeCount === 1 && !hasNestedEmotion) return 'A';
+              }
+            }
+          }
+        }
+        // B형: 복합 감정인데 normal 없이 나열 → normal 추가 필요
+        if(mainTag !== 'normal' && EMOTION_TAGS.includes(mainTag)){
+          const closeIdx = rawInner.indexOf(`</${mainTag}>`);
+          if(closeIdx >= 0){
+            const after = rawInner.slice(closeIdx + mainTag.length + 3).trim();
+            if(after && /<[a-zA-Z]/.test(after)) return 'B';
+          }
+          // C형: normal이 아닌 감정태그 안에 다른 감정 서브태그가 중첩된 경우 → normal 추가 필요
+          const innerMatch = rawInner.match(new RegExp(`^<${mainTag}>([\\s\\S]*)<\\/${mainTag}>$`));
+          if(innerMatch){
+            const inner = innerMatch[1];
+            const hasNestedEmotion = EMOTION_TAGS.some(t => t !== mainTag && new RegExp(`<${t}>`).test(inner));
+            if(hasNestedEmotion) return 'C';
+          }
+        }
+      }
+      return null;
+    }
+
+    function getViolationLabel(type){
+      if(type === 'A') return '⚠ normal 제거 필요';
+      if(type === 'B') return '⚠ normal 추가 필요';
+      if(type === 'C') return '⚠ normal 추가 필요 (중첩)';
+      return '';
+    }
+
+    // 깨진 태그 자동 복원
+    function fixBrokenTags(raw){
+      if(!raw) return raw;
+      let r = raw;
+
+      // 1. <<tag> → <tag> (이중 꺾쇠)
+      r = r.replace(/<<([a-zA-Z]+)>/g, '<$1>');
+
+      // 2. </!tag> → </tag> 또는 <!tag> → <tag> (느낌표 삽입)
+      r = r.replace(/<\/!([a-zA-Z]+)>/g, '</$1>');
+      r = r.replace(/<!([a-zA-Z]+)>/g, '<$1>');
+
+      // 3. </tag>> → </tag> (여분 >)
+      r = r.replace(/(<\/[a-zA-Z]+>)>/g, '$1');
+
+      // 4. /tag> → </tag> (< 누락 — 앞에 < 또는 문자 없는 경우)
+      r = r.replace(/(?<![<a-zA-Z])\/([a-zA-Z]+)>/g, '</$1>');
+
+      // 5. 잘린 닫는 태그: </xxx(> 없음) → EMOTION_TAGS prefix 매칭으로 복원
+      r = r.replace(/<\/([a-zA-Z]+)(?![>a-zA-Z])/g, (match, partial) => {
+        const hits = EMOTION_TAGS.filter(t => t.startsWith(partial));
+        return hits.length === 1 ? `</${hits[0]}>` : match;
+      });
+
+      // 6. 잘못된 중첩 순서: </normal></tag> → </tag></normal>
+      const innerTagPat = EMOTION_TAGS.filter(t => t !== 'normal').join('|');
+      r = r.replace(
+        new RegExp(`<\\/normal>(<\\/(${innerTagPat})>)`, 'g'),
+        '$1</normal>'
+      );
+
+      // 7. </normal> 완전 누락: <normal> 있지만 </normal> 없을 때 → 끝에 추가
+      if(/<normal>/.test(r) && !/<\/normal>/.test(r)){
+        r = r + '</normal>';
+      }
+
+      // 8. 고아 태그: </normal> 뒤에 태그 내용이 남아있는 경우 → normal 안으로 흡수
+      r = r.replace(/^(<normal>[\s\S]*<\/normal>)([\s\S]+)$/, (m, head, tail) => {
+        if(/<[a-zA-Z]/.test(tail.trim())){
+          // head에서 <normal> 열기/닫기 제거 후 tail과 합쳐 재감싸기
+          const inner = head.replace(/^<normal>/, '').replace(/<\/normal>$/, '');
+          return `<normal>${inner}${tail}</normal>`;
+        }
+        return m;
+      });
+
+      return r;
+    }
+
+    // 연속된 동일 태그 병합: <tag>A</tag> <tag>B</tag> → <tag>A B</tag>
+    function mergeConsecutiveTags(raw){
+      if(!raw) return raw;
+      let result = raw;
+      for(const tag of EMOTION_TAGS){
+        if(tag === 'normal') continue;
+        const re = new RegExp(`<\\/${tag}>(\\s*)<${tag}>`, 'g');
+        result = result.replace(re, (_, space) => space.trim() ? ' ' : '');
+      }
+      return result;
+    }
+
+    // 위반 자동 수정 — _oRawInner는 유지(diff 추적용), _rawInner/text만 수정
+    function fixViolations(segs, fileType){
+      if(!fileType) return 0;
+      let count = 0;
+      segs.forEach(s => {
+        // 깨진 태그 복원 먼저
+        const repaired = fixBrokenTags(s._rawInner);
+        if(repaired !== s._rawInner){
+          s._rawInner = repaired;
+          s.text = extractPlainText(repaired);
+          count++;
+        }
+        // 연속 태그 병합
+        const merged = mergeConsecutiveTags(s._rawInner);
+        if(merged !== s._rawInner){
+          s._rawInner = merged;
+          s.text = extractPlainText(merged);
+          count++;
+        }
+        const v = checkViolation(s._rawInner, fileType);
+        if(!v) return;
+        let fixed = s._rawInner;
+        if(v === 'A'){
+          // <normal><emotion>전체</emotion></normal> → <emotion>전체</emotion>
+          fixed = fixed.replace(/^<normal>([\s\S]*)<\/normal>$/, '$1').trim();
+        } else if(v === 'B'){
+          // <emotion>X</emotion><emotion>Y</emotion> → <normal>...</normal>
+          fixed = `<normal>${fixed}</normal>`;
+        } else if(v === 'C'){
+          const mainTag = getMainTag(fixed);
+          const outerMatch = fixed.match(new RegExp(`^<${mainTag}>([\\s\\S]*)<\\/${mainTag}>$`));
+          if(outerMatch){
+            const inner = outerMatch[1].trim();
+            // 내부 태그 하나가 전체 내용을 감싸는 경우 → 외부 태그 유지, 내부 태그 제거
+            const singleFullWrap = inner.match(/^<([a-zA-Z]+)>([\s\S]*)<\/\1>$/);
+            if(singleFullWrap && EMOTION_TAGS.includes(singleFullWrap[1])){
+              fixed = `<${mainTag}>${singleFullWrap[2]}</${mainTag}>`;
+            } else {
+              // 부분 감싸기 → normal 추가
+              fixed = `<normal>${fixed}</normal>`;
+            }
+          } else {
+            fixed = `<normal>${fixed}</normal>`;
+          }
+        }
+        if(fixed !== s._rawInner){
+          s._rawInner = fixed;
+          s.text = extractPlainText(fixed);
+          count++;
+        }
+      });
+      return count;
+    }
+
+    // 감정 팝업 상태
+    let emoPopupIdx = -1;
+    let emoPopupSel = null; // { start, end, selText }
+
+    // ===== Init =====
+    window.addEventListener('DOMContentLoaded', ()=>{
+      audio=document.getElementById('aud');
+      canvas=document.getElementById('canvas');
+      gctx=canvas.getContext('2d');
+      overlayCanvas=document.getElementById('overlayCanvas');
+      octx=overlayCanvas.getContext('2d');
+
+      // 모든 버튼 클릭 후 포커스 해제 (스페이스바 오동작 방지)
+      document.addEventListener('click', (e)=>{
+        if(e.target.tagName === 'BUTTON') e.target.blur();
+      });
+
+      bindUploads();
+      bindControls();
+      onResize();
+      drawEmpty();
+      window.addEventListener('resize', onResize);
+
+      // 작업자 초기화
+      initWorker();
+
+      // 온보딩 강조: 폴더 미선택 시 빨간 강조
+      document.getElementById('folderPickBtn2').classList.add('btn-urgent');
+
+      // 리사이저 초기화
+      initResizer();
+
+      // 스크롤바 초기화
+      initScrollbar();
+
+      // 활성 시간 측정: visibilitychange / focus / blur
+      document.addEventListener('visibilitychange', ()=>{
+        if(document.hidden) pauseActiveTimer();
+        else resumeActiveTimer();
+      });
+      window.addEventListener('blur', pauseActiveTimer);
+      window.addEventListener('focus', resumeActiveTimer);
+    });
+
+    // ===== Resizer =====
+    function initResizer(){
+      const resizer = document.getElementById('resizer');
+      const tlEl = document.getElementById('timeline'); // 세그먼트 바만
+      if(!resizer || !tlEl) return;
+
+      // 초기 높이
+      tlEl.style.height = '150px';
+      tlEl.style.minHeight = '30px';
+      tlEl.style.overflow = 'hidden';
+
+      let startY = 0, startH = 0, isDragging = false;
+
+      resizer.addEventListener('mousedown', (e)=>{
+        isDragging = true;
+        startY = e.clientY;
+        startH = tlEl.offsetHeight;
+        resizer.classList.add('dragging');
+        document.body.style.cursor = 'row-resize';
+        document.body.style.userSelect = 'none';
+        e.preventDefault();
+      });
+
+      document.addEventListener('mousemove', (e)=>{
+        if(!isDragging) return;
+        const delta = e.clientY - startY;
+        const newH = Math.max(30, Math.min(window.innerHeight * 0.5, startH + delta));
+        tlEl.style.height = newH + 'px';
+      });
+
+      document.addEventListener('mouseup', ()=>{
+        if(!isDragging) return;
+        isDragging = false;
+        resizer.classList.remove('dragging');
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
+      });
+    }
+
+    // ===== Timeline Scrollbar =====
+    function initScrollbar(){
+      const bar   = document.getElementById('timelineScrollbar');
+      const thumb = document.getElementById('timelineScrollThumb');
+      if(!bar || !thumb) return;
+
+      let isDragging = false;
+      let dragStartX = 0;
+      let dragStartView0 = 0;
+
+      function updateThumb(){
+        if(!dur || zoom <= 1){ bar.style.display = 'none'; return; }
+        bar.style.display = 'block';
+        const ratio = (view1 - view0) / dur;   // 보이는 비율
+        const thumbW = Math.max(20, bar.clientWidth * ratio);
+        const thumbLeft = (view0 / dur) * bar.clientWidth;
+        thumb.style.width  = thumbW + 'px';
+        thumb.style.left   = Math.min(bar.clientWidth - thumbW, thumbLeft) + 'px';
+      }
+
+      // 썸 드래그
+      thumb.addEventListener('mousedown', (e)=>{
+        isDragging = true;
+        dragStartX = e.clientX;
+        dragStartView0 = view0;
+        thumb.style.cursor = 'grabbing';
+        document.body.style.userSelect = 'none';
+        e.stopPropagation();
+        e.preventDefault();
+      });
+
+      document.addEventListener('mousemove', (e)=>{
+        if(!isDragging) return;
+        const dx = e.clientX - dragStartX;
+        const barW = bar.clientWidth;
+        const delta = (dx / barW) * dur;
+        const viewDur = view1 - view0;
+        view0 = Math.max(0, Math.min(dur - viewDur, dragStartView0 + delta));
+        view1 = view0 + viewDur;
+        drawWave(); drawTimeline();
+        updateThumb();
+      });
+
+      document.addEventListener('mouseup', ()=>{
+        if(!isDragging) return;
+        isDragging = false;
+        thumb.style.cursor = 'grab';
+        document.body.style.userSelect = '';
+      });
+
+      // 스크롤바 트랙 클릭 → 해당 위치로 이동
+      bar.addEventListener('click', (e)=>{
+        if(e.target === thumb) return;
+        const rect = bar.getBoundingClientRect();
+        const clickRatio = (e.clientX - rect.left) / bar.clientWidth;
+        const viewDur = view1 - view0;
+        view0 = Math.max(0, Math.min(dur - viewDur, clickRatio * dur - viewDur / 2));
+        view1 = view0 + viewDur;
+        drawWave(); drawTimeline();
+        updateThumb();
+      });
+
+      // 외부에서 호출 가능하도록 전역 등록
+      window._updateScrollThumb = updateThumb;
+    }
+
+    // ===== Worker =====
+    function initWorker(){
+      const saved = localStorage.getItem(WORKER_KEY);
+      if(saved && saved.trim()){
+        workerName = saved.trim();
+        updateWorkerBadge();
+      } else {
+        openWorkerModal();
+      }
+    }
+
+    function openWorkerModal(){
+      const modal = document.getElementById('workerModal');
+      const input = document.getElementById('workerInput');
+      modal.style.display = 'flex';
+      input.value = workerName || '';
+      setTimeout(()=>input.focus(), 50);
+    }
+
+    function closeWorkerModal(){
+      document.getElementById('workerModal').style.display = 'none';
+    }
+
+    function confirmWorker(){
+      const val = document.getElementById('workerInput').value.trim();
+      if(!val){ toast('이름을 입력해주세요'); return; }
+      workerName = val;
+      localStorage.setItem(WORKER_KEY, workerName);
+      updateWorkerBadge();
+      closeWorkerModal();
+    }
+
+    function updateWorkerBadge(){
+      const badge = document.getElementById('workerBadge');
+      if(badge) badge.textContent = `👤 ${workerName}`;
+    }
+
+    // ===== Active Time Tracking =====
+    function startSession(){
+      sessionStartedAt = new Date();
+      activeSeconds = 0;
+      activeTickStart = document.hidden ? null : new Date();
+      playbackSeconds = 0;
+      playbackTickStart = null;
+      playbackBySpeed = {};
+    }
+
+    function flushPlayback(){
+      if(playbackTickStart){
+        const elapsed = (new Date() - playbackTickStart) / 1000;
+        playbackSeconds += elapsed;
+        // 배속별 누적
+        const speedKey = playbackRate.toFixed(1);
+        playbackBySpeed[speedKey] = (playbackBySpeed[speedKey] || 0) + elapsed;
+        playbackTickStart = null;
+      }
+    }
+
+    function getTotalPlaybackSeconds(){
+      let total = playbackSeconds;
+      if(playbackTickStart) total += (new Date() - playbackTickStart) / 1000;
+      return Math.round(total);
+    }
+
+    // 배속 가중 실제 청취 시간 (벽시계×배속 = 실제 오디오 청취량)
+    function getWeightedPlaybackSeconds(){
+      let weighted = 0;
+      for(const [speed, sec] of Object.entries(playbackBySpeed)){
+        weighted += sec * parseFloat(speed);
+      }
+      if(playbackTickStart){
+        weighted += (new Date() - playbackTickStart) / 1000 * playbackRate;
+      }
+      return Math.round(weighted);
+    }
+
+    // 평균 배속 계산
+    function getAvgPlaybackSpeed(){
+      const totalSec = Object.values(playbackBySpeed).reduce((a,b)=>a+b, 0);
+      if(totalSec === 0) return null;
+      let weighted = 0;
+      for(const [speed, sec] of Object.entries(playbackBySpeed)){
+        weighted += parseFloat(speed) * sec;
+      }
+      return Math.round(weighted / totalSec * 10) / 10;
+    }
+
+    async function calcChecksum(logObj){
+      const str = JSON.stringify(logObj) + LOG_SECRET;
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+    }
+
+    async function verifyChecksum(logObj){
+      const { checksum, ...rest } = logObj;
+      if(!checksum) return null; // 체크섬 없음 (구버전)
+      const expected = await calcChecksum(rest);
+      return checksum === expected;
+    }
+
+    function pauseActiveTimer(){
+      if(activeTickStart){
+        activeSeconds += (new Date() - activeTickStart) / 1000;
+        activeTickStart = null;
+      }
+    }
+
+    function resumeActiveTimer(){
+      if(sessionStartedAt && !activeTickStart){
+        activeTickStart = new Date();
+      }
+    }
+
+    function getActiveSeconds(){
+      let total = activeSeconds;
+      if(activeTickStart) total += (new Date() - activeTickStart) / 1000;
+      return Math.round(total);
+    }
+
+    function checkFolderLoaded(){
+      if(jsonFileList.length > 0) return true;
+      // 강조 버튼 흔들기 효과
+      const btn = document.getElementById('folderPickBtn2');
+      btn.style.transform = 'scale(1.06)';
+      setTimeout(()=> btn.style.transform = '', 200);
+      toast('⚠️ 먼저 📁 폴더에서 불러오기를 눌러 파일을 불러와 주세요', 2400);
+      return false;
+    }
+
+    function checkSaveFolderSet(){
+      if(outputDirHandle) return true;
+      const btn = document.getElementById('pickSaveFolderBtn');
+      btn.style.transform = 'scale(1.06)';
+      setTimeout(()=> btn.style.transform = '', 200);
+      toast('⚠️ 먼저 📁 저장 폴더를 설정해 주세요', 2400);
+      return false;
+    }
+
+    function toast(msg,ms=1600){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), ms); }
+
+    function bindUploads(){
+      const az=document.getElementById('audioZone'), ai=document.getElementById('audIn');
+      const ez=document.getElementById('excelZone'), xi=document.getElementById('xlsIn');
+      az.addEventListener('click',()=>ai.click());
+      ez.addEventListener('click',()=>xi.click());
+      ai.addEventListener('change', e=>{
+        if(!ai.files[0]) return;
+        const audioBase = ai.files[0].name.replace(/\.(wav|mp3|m4a|ogg|flac)$/i, '');
+        // JSON이 이미 로드된 경우 파일명 일치 확인
+        if(fileId && fileId !== audioBase){
+          toast(`⚠️ 파일명 불일치: 오디오(${audioBase}) ≠ JSON(${fileId})`);
+          ai.value = '';
+          return;
+        }
+        loadAudioFile(ai.files[0]);
+      });
+
+      xi.addEventListener('change', e=>{
+        if(!xi.files[0]) return;
+        const jsonBase = xi.files[0].name.replace('_eval.json','').replace('.json','');
+        // 오디오가 이미 로드된 경우 파일명 일치 확인
+        const currentAudioBase = document.getElementById('audName').textContent.replace(/\.(wav|mp3|m4a|ogg|flac)$/i,'');
+        if(currentAudioBase && currentAudioBase !== '오디오 미선택' && currentAudioBase !== jsonBase){
+          toast(`⚠️ 파일명 불일치: JSON(${jsonBase}) ≠ 오디오(${currentAudioBase})`);
+          xi.value = '';
+          return;
+        }
+        loadSheet(xi.files[0]);
+      });
+    }
+
+    function bindControls(){
+      document.getElementById('play').addEventListener('click', ()=>{
+        if(!checkFolderLoaded()) return;
+        togglePlay();
+      });
+      document.getElementById('stop').addEventListener('click', stopAudio);
+      document.getElementById('addSegBtn').addEventListener('click', ()=>{
+        if(!checkFolderLoaded()) return;
+        openAddSegmentModal();
+      });
+      document.getElementById('saveJsonBtn').addEventListener('click', ()=>{
+        if(!checkFolderLoaded()) return;
+        if(!checkSaveFolderSet()) return;
+        saveJson();
+      });
+      document.getElementById('cancelAddSeg').addEventListener('click', closeAddSegmentModal);
+      document.getElementById('confirmAddSeg').addEventListener('click', confirmAddSegment);
+      document.getElementById('fileIdInput').addEventListener('change', (e)=>{ fileId = e.target.value.trim(); });
+      document.getElementById('undoBtn').addEventListener('click', ()=>{ if(!checkFolderLoaded()) return; undo(); });
+      document.getElementById('deleteAllNewBtn').addEventListener('click', ()=>{ if(!checkFolderLoaded()) return; deleteAllNewSegments(); });
+      document.getElementById('deleteSelBtn').addEventListener('click', ()=>{ if(!checkFolderLoaded()) return; deleteSelectedSegment(); });
+      document.getElementById('workerConfirmBtn').addEventListener('click', confirmWorker);
+      document.getElementById('workerInput').addEventListener('keydown', (e)=>{ if(e.key==='Enter') confirmWorker(); });
+      document.getElementById('shiftApplyBtn').addEventListener('click', ()=>{ if(!checkFolderLoaded()) return; applyTimeShift(); });
+      document.getElementById('pickSaveFolderBtn').addEventListener('click', pickSaveFolder);
+      document.getElementById('reportBtn')?.addEventListener('click', generateReport);
+      document.getElementById('batchFixBtn')?.addEventListener('click', batchFixViolations);
+
+      // 감정 팝업 외부 클릭 시 닫기
+      document.addEventListener('mousedown', (e)=>{
+        if(!e.target.closest('#emotionPopup') && !e.target.closest('textarea')) closeEmotionPopup();
+      });
+
+      // 폴더 네비게이션
+      const folderInput = document.getElementById('folderInput');
+      document.getElementById('folderPickBtn').addEventListener('click', ()=> folderInput.click());
+      document.getElementById('folderPickBtn2').addEventListener('click', ()=> folderInput.click());
+      folderInput.addEventListener('change', onFolderSelected);
+      document.getElementById('prevFileBtn').addEventListener('click', ()=> navigateFile(-1));
+      document.getElementById('nextFileBtn').addEventListener('click', ()=> navigateFile(1));
+
+      // 파일 목록 드롭다운 토글
+      document.getElementById('fileListToggleBtn').addEventListener('click', (e)=>{
+        e.stopPropagation();
+        const dd = document.getElementById('fileListDropdown');
+        if(dd.style.display !== 'none'){
+          dd.style.display = 'none';
+          return;
+        }
+        const rect = e.currentTarget.getBoundingClientRect();
+        dd.style.display = 'block';
+        // 위치: 버튼 아래, 오른쪽 정렬
+        const ddW = Math.max(300, dd.offsetWidth);
+        const left = Math.min(rect.right - ddW, window.innerWidth - ddW - 8);
+        dd.style.left = Math.max(8, left) + 'px';
+        dd.style.top  = (rect.bottom + 6) + 'px';
+      });
+      document.addEventListener('click', ()=>{
+        document.getElementById('fileListDropdown').style.display = 'none';
+      });
+
+      // 태그 편집 모달
+      document.getElementById('tagCancelBtn').addEventListener('click', closeTagModal);
+      document.getElementById('tagConfirmBtn').addEventListener('click', confirmTagEdit);
+      document.getElementById('tagEditorArea').addEventListener('input', updateTagPreview);
+      document.getElementById('tagEditorArea').addEventListener('keydown', (e)=>{
+        if((e.ctrlKey||e.metaKey) && e.key==='Enter') confirmTagEdit();
+        if(e.key==='Escape') closeTagModal();
+      });
+
+      // Keyboard shortcuts
+      document.addEventListener('keydown', (e)=>{
+        if((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey){
+          e.preventDefault();
+          undo();
+        }
+        // 스페이스바 → 재생/일시정지 (textarea/input 포커스 시 제외)
+        if(e.key === ' ' && !e.ctrlKey && !e.metaKey){
+          const tag = document.activeElement?.tagName;
+          if(tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'BUTTON' || tag === 'SELECT') return;
+          e.preventDefault();
+          togglePlay();
+        }
+        // Delete/Backspace → 선택된 신규 구간 삭제 (textarea/input 포커스 시 제외)
+        if((e.key === 'Delete' || e.key === 'Backspace') && !e.ctrlKey && !e.metaKey){
+          const tag = document.activeElement?.tagName;
+          if(tag === 'TEXTAREA' || tag === 'INPUT') return;
+          if(selected >= 0 && segments[selected]?.isNew){
+            e.preventDefault();
+            deleteSelectedSegment();
+          }
+        }
+      });
+      document.getElementById('zoom').addEventListener('input', (e)=>{
+        zoom = parseFloat(e.target.value);
+        document.getElementById('zoomLabel').textContent = zoom.toFixed(1) + 'x';
+        const center = (view0 + view1) / 2;
+        const newViewDur = dur / zoom;
+        view0 = Math.max(0, center - newViewDur / 2);
+        view1 = Math.min(dur, view0 + newViewDur);
+        if(view1 === dur) view0 = Math.max(0, dur - newViewDur);
+        drawWave(); drawTimeline();
+      });
+
+      let prevPlaybackRate = 1.0; // 모달 취소 시 롤백용
+
+      function applyPlaybackRate(rate, skipWarning){
+        const newRate = Math.round(Math.min(2.5, Math.max(0.5, rate)) * 10) / 10;
+
+        // 1.6x 이상 최초 진입 시 경고 모달 (skipWarning=true이면 모달 없이 바로 적용)
+        if(!skipWarning && newRate >= 1.6 && playbackRate < 1.6){
+          // 슬라이더는 일단 시각적으로 새 값 반영하되, 실제 audio는 아직 변경 안 함
+          document.getElementById('playbackSpeed').value = newRate;
+          document.getElementById('speedLabel').textContent = newRate.toFixed(1) + 'x';
+          document.getElementById('speedWarnCurrentVal').textContent = newRate.toFixed(1) + 'x';
+          document.getElementById('speedWarnModal').classList.add('show');
+          // pendingRate에 저장
+          document.getElementById('speedWarnModal').dataset.pendingRate = newRate;
+          return;
+        }
+
+        prevPlaybackRate = playbackRate;
+        playbackRate = newRate;
+        document.getElementById('playbackSpeed').value = playbackRate;
+        document.getElementById('speedLabel').textContent = playbackRate.toFixed(1) + 'x';
+        if(audio) audio.playbackRate = playbackRate;
+        const warn = document.getElementById('speedWarnBadge');
+        warn.style.display = playbackRate > 1.5 ? 'inline-flex' : 'none';
+      }
+
+      // 체크박스 → 계속 진행 버튼 활성화
+      document.getElementById('speedWarnAgreeChk').addEventListener('change', (e)=>{
+        const btn = document.getElementById('speedWarnConfirmBtn');
+        btn.disabled = !e.target.checked;
+        btn.style.opacity = e.target.checked ? '1' : '.4';
+        btn.style.cursor  = e.target.checked ? 'pointer' : 'not-allowed';
+      });
+
+      // 모달 확인
+      document.getElementById('speedWarnConfirmBtn').addEventListener('click', ()=>{
+        const modal = document.getElementById('speedWarnModal');
+        const pending = parseFloat(modal.dataset.pendingRate);
+        modal.classList.remove('show');
+        const chk = document.getElementById('speedWarnAgreeChk');
+        chk.checked = false;
+        const btn = document.getElementById('speedWarnConfirmBtn');
+        btn.disabled = true; btn.style.opacity = '.4'; btn.style.cursor = 'not-allowed';
+        applyPlaybackRate(pending, true);
+      });
+
+      // 모달 취소 → 이전 속도로 롤백
+      document.getElementById('speedWarnCancelBtn').addEventListener('click', ()=>{
+        const modal = document.getElementById('speedWarnModal');
+        modal.classList.remove('show');
+        const chk = document.getElementById('speedWarnAgreeChk');
+        chk.checked = false;
+        const btn = document.getElementById('speedWarnConfirmBtn');
+        btn.disabled = true; btn.style.opacity = '.4'; btn.style.cursor = 'not-allowed';
+        // 슬라이더/라벨 원복
+        document.getElementById('playbackSpeed').value = playbackRate;
+        document.getElementById('speedLabel').textContent = playbackRate.toFixed(1) + 'x';
+      });
+
+      document.getElementById('playbackSpeed').addEventListener('input', (e)=>{
+        applyPlaybackRate(parseFloat(e.target.value));
+      });
+
+      document.getElementById('speedDownBtn').addEventListener('click', ()=>{
+        applyPlaybackRate(playbackRate - 0.1);
+      });
+
+      document.getElementById('speedUpBtn').addEventListener('click', ()=>{
+        applyPlaybackRate(playbackRate + 0.1);
+      });
+
+      audio.addEventListener('timeupdate', ()=>{ drawPlayhead(); updateClock(); updateNowPlaying(); });
+      audio.addEventListener('play',  ()=>{ playbackTickStart = new Date(); });
+      audio.addEventListener('pause', ()=>{ flushPlayback(); });
+      audio.addEventListener('ended', ()=>{ flushPlayback(); cancelRAF(); updateNowPlaying(); updatePlayBtn(); });
+
+      // Timeline interactions for creating new segments
+      const timeline = document.getElementById('timeline');
+      const waveform = document.getElementById('waveform');
+
+      timeline.addEventListener('mousedown', (e)=>{
+        if(e.target.classList.contains('segment') || e.target.classList.contains('seg-handle')) return;
+        if(!audioBuffer) return;
+
+        // Start creating new segment
+        isCreatingSegment = true;
+        newSegStartX = e.clientX;
+
+        const rect = timeline.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const startTime = view0 + (x / rect.width) * (view1 - view0);
+
+        // Create preview element
+        newSegPreview = document.createElement('div');
+        newSegPreview.className = 'segment';
+        newSegPreview.style.position = 'absolute';
+        newSegPreview.style.left = x + 'px';
+        newSegPreview.style.width = '2px';
+        newSegPreview.style.top = '2px';
+        newSegPreview.style.height = '26px';
+        newSegPreview.style.borderColor = '#ff9800';
+        newSegPreview.style.backgroundColor = 'rgba(255,152,0,.35)';
+        newSegPreview.style.zIndex = '50';
+        newSegPreview.style.opacity = '0.7';
+        document.getElementById('lanes').appendChild(newSegPreview);
+
+        e.preventDefault();
+      });
+
+      timeline.addEventListener('mousemove', (e)=>{
+        if(!isCreatingSegment || !newSegPreview) return;
+
+        const rect = timeline.getBoundingClientRect();
+        const currentX = e.clientX - rect.left;
+        const startX = newSegStartX - rect.left;
+
+        const left = Math.min(startX, currentX);
+        const width = Math.abs(currentX - startX);
+
+        newSegPreview.style.left = left + 'px';
+        newSegPreview.style.width = Math.max(2, width) + 'px';
+      });
+
+      timeline.addEventListener('mouseup', (e)=>{
+        if(!isCreatingSegment) return;
+
+        isCreatingSegment = false;
+
+        const rect = timeline.getBoundingClientRect();
+        const startX = newSegStartX - rect.left;
+        const endX = e.clientX - rect.left;
+
+        const startTime = view0 + (Math.min(startX, endX) / rect.width) * (view1 - view0);
+        const endTime = view0 + (Math.max(startX, endX) / rect.width) * (view1 - view0);
+
+        // Remove preview
+        if(newSegPreview){
+          newSegPreview.remove();
+          newSegPreview = null;
+        }
+
+        // Check if it's just a click (minimal drag)
+        if(Math.abs(endX - startX) < 5){
+          // Just seek
+          audio.currentTime = Math.max(0, Math.min(dur, startTime));
+          updateClock();
+          updateNowPlaying();
+          return;
+        }
+
+        // Add new segment if drag was significant
+        if(endTime - startTime >= 0.1){
+          addNewSegmentDirect(startTime, endTime);
+        }
+      });
+
+      // Waveform drag-to-play
+      let wfDragStart = null;
+
+      function drawWfOverlay(x0, x1){
+        const w = parseFloat(overlayCanvas.style.width) || overlayCanvas.width;
+        const h = parseFloat(overlayCanvas.style.height) || overlayCanvas.height;
+        octx.clearRect(0, 0, w, h);
+        const left  = Math.min(x0, x1);
+        const right = Math.max(x0, x1);
+
+        // 레퍼런스 스타일: 베이지/주황 반투명
+        octx.fillStyle = 'rgba(210,160,100,0.30)';
+        octx.fillRect(left, 0, right - left, h - 18);
+
+        // 좌우 경계선
+        octx.strokeStyle = 'rgba(200,140,80,0.9)';
+        octx.lineWidth = 1.5;
+        octx.beginPath(); octx.moveTo(left,  0); octx.lineTo(left,  h - 18); octx.stroke();
+        octx.beginPath(); octx.moveTo(right, 0); octx.lineTo(right, h - 18); octx.stroke();
+
+        // 시간 레이블 (상단 중앙)
+        const vd = view1 - view0;
+        const t0 = view0 + (left  / w) * vd;
+        const t1 = view0 + (right / w) * vd;
+        const labelText = `${t0.toFixed(3)}  ~  ${t1.toFixed(3)}  (${(t1 - t0).toFixed(3)}s)`;
+
+        octx.font = 'bold 11px Consolas, monospace';
+        const tw = octx.measureText(labelText).width + 20;
+        const lx = Math.min(w - tw / 2 - 4, Math.max(tw / 2 + 4, (left + right) / 2));
+
+        octx.fillStyle = 'rgba(0,0,0,0.82)';
+        octx.beginPath();
+        octx.roundRect(lx - tw / 2, 6, tw, 20, 4);
+        octx.fill();
+        octx.strokeStyle = 'rgba(200,140,80,0.8)';
+        octx.lineWidth = 1;
+        octx.stroke();
+
+        octx.fillStyle = '#f5c98a';
+        octx.textAlign = 'center';
+        octx.fillText(labelText, lx, 21);
+      }
+
+      // 시간 기준으로 선택 구간 그리기 (wfSelection 상태 반영)
+      function clearWfOverlay(){
+        const w = parseFloat(overlayCanvas.style.width) || overlayCanvas.width;
+        const h = parseFloat(overlayCanvas.style.height) || overlayCanvas.height;
+        octx.clearRect(0, 0, w, h);
+      }
+
+      waveform.addEventListener('mousedown', (e)=>{
+        if(!audioBuffer) return;
+        e.preventDefault();
+        const rect = waveform.getBoundingClientRect();
+        wfDragStart = e.clientX - rect.left;
+        // 드래그 시작 시 기존 선택 초기화
+        wfSelection = null;
+        clearWfOverlay();
+      });
+
+      waveform.addEventListener('mousemove', (e)=>{
+        if(wfDragStart === null) return;
+        const rect = waveform.getBoundingClientRect();
+        const cur = e.clientX - rect.left;
+        drawWfOverlay(wfDragStart, cur);
+      });
+
+      waveform.addEventListener('mouseup', (e)=>{
+        if(wfDragStart === null) return;
+        const rect = waveform.getBoundingClientRect();
+        const cur = e.clientX - rect.left;
+
+        const vd = view1 - view0;
+        const cssW = parseFloat(overlayCanvas.style.width) || overlayCanvas.width;
+        const t0 = view0 + (Math.min(wfDragStart, cur) / cssW) * vd;
+        const t1 = view0 + (Math.max(wfDragStart, cur) / cssW) * vd;
+        wfDragStart = null;
+
+        if(Math.abs(t1 - t0) < 0.05){
+          // 클릭 → 재생 위치 이동, 선택 해제
+          audio.currentTime = Math.max(0, Math.min(dur, t0));
+          wfSelection = null;
+          clearWfOverlay();
+          updateClock();
+        } else {
+          // 드래그 → 선택 구간 저장 후 재생
+          wfSelection = { t0, t1 };
+          redrawWfSelection();
+          playRange(t0, t1);
+        }
+      });
+
+      waveform.addEventListener('mouseleave', ()=>{
+        if(wfDragStart !== null){
+          // 드래그 중 이탈 → 선택 구간 복원
+          wfDragStart = null;
+          redrawWfSelection();
+        }
+      });
+
+      // Scroll to pan, Ctrl/Cmd + wheel to zoom for both waveform and timeline
+      [waveform, timeline].forEach(element => {
+        element.addEventListener('wheel', (e)=>{
+          if(!audioBuffer || dur===0) return;
+          e.preventDefault();
+          const deltaX = e.deltaX || 0;
+          const deltaY = e.deltaY || 0;
+          if(e.ctrlKey || e.metaKey){
+            // zoom
+            const factor = (deltaY>0? 1/1.2 : 1.2);
+            const oldZoom = zoom;
+            zoom = Math.min(20, Math.max(1, zoom*factor));
+            document.getElementById('zoom').value = zoom;
+            document.getElementById('zoomLabel').textContent = zoom.toFixed(1) + 'x';
+            const rect = element.getBoundingClientRect();
+            const cx = view0 + ((e.clientX - rect.left) / rect.width) * (view1 - view0); // keep cursor time
+            const newViewDur = dur/zoom;
+            view0 = Math.max(0, cx - ((e.clientX - rect.left) / rect.width)*newViewDur);
+            view1 = Math.min(dur, view0 + newViewDur);
+            if(view1===dur) view0=Math.max(0, dur-newViewDur);
+          }else{
+            // pan horizontally by wheel/trackpad
+            const viewDur = view1 - view0;
+            const pan = viewDur * ((deltaX!==0? deltaX : deltaY) / 500); // tune speed
+            view0 = Math.max(0, view0 + pan);
+            view1 = Math.min(dur, view0 + viewDur);
+            if(view1===dur) view0=Math.max(0, dur-viewDur);
+          }
+          drawWave(); drawTimeline();
+        }, {passive:false});
+      });
+    }
+
+    function onResize(){
+      // 네비바 높이에 맞게 container 높이 동적 조정
+      const headerH = document.querySelector('.header')?.offsetHeight || 54;
+      const navBarH = document.getElementById('navBar')?.offsetHeight || 0;
+      const hintH   = document.getElementById('navBarHint')?.offsetHeight || 0;
+      const usedH   = headerH + (navBarH > 0 ? navBarH : hintH);
+      const container = document.querySelector('.container');
+      if(container) container.style.height = `calc(100vh - ${usedH}px)`;
+
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const cssW = rect.width > 0 ? rect.width : 800;
+      const cssH = 120;
+
+      // 실제 픽셀 해상도 = CSS 크기 × DPR
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width  = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      gctx.scale(dpr, dpr); // 이후 좌표는 CSS px 기준
+
+      overlayCanvas.width  = Math.round(cssW * dpr);
+      overlayCanvas.height = Math.round(cssH * dpr);
+      overlayCanvas.style.width  = cssW + 'px';
+      overlayCanvas.style.height = cssH + 'px';
+      octx.scale(dpr, dpr);
+
+      if(audioBuffer) { drawWave(); drawTimeline(); } else { drawEmpty(); }
+    }
+
+    // ===== Audio & Waveform =====
+    async function loadAudioFile(file){
+      document.getElementById('audName').textContent = file.name;
+      document.getElementById('audMeta').textContent = `${(file.size/1024/1024).toFixed(1)}MB`;
+
+      // Extract file ID from filename (remove .wav extension)
+      const fileName = file.name;
+      const fileIdExtracted = fileName.replace(/\.(wav|mp3|m4a|ogg|flac)$/i, '');
+      fileId = fileIdExtracted;
+      document.getElementById('fileIdInput').value = fileIdExtracted;
+
+      const url=URL.createObjectURL(file);
+      audio.src=url;
+      audio.onloadedmetadata = ()=>{
+        dur = audio.duration || 0;
+        zoom=1.0; view0=0; view1=dur;
+        document.getElementById('zoom').value = zoom;
+        document.getElementById('zoomLabel').textContent = zoom.toFixed(1) + 'x';
+        audio.playbackRate = playbackRate;
+        updateClock();
+      };
+      try{
+        const AC = window.AudioContext||window.webkitAudioContext;
+        const ac = new AC();
+        const buf = await fetch(url).then(r=>r.arrayBuffer());
+        audioBuffer = await ac.decodeAudioData(buf);
+        dur = audioBuffer.duration;
+        zoom=1.0; view0=0; view1=dur;
+        drawWave(); drawTimeline(); updateClock();
+        
+      }catch(e){
+        console.error(e); audioBuffer=null; drawEmpty(); toast('오디오 디코딩 실패');
+      }
+    }
+
+    function drawEmpty(){
+      const w = parseFloat(canvas.style.width) || canvas.width;
+      const h = parseFloat(canvas.style.height) || canvas.height;
+      gctx.clearRect(0,0,w,h);
+      gctx.fillStyle='#111'; gctx.fillRect(0,0,w,h);
+      gctx.strokeStyle=varCSS('--pri'); gctx.lineWidth=2;
+      gctx.beginPath(); gctx.moveTo(0,h/2); gctx.lineTo(w,h/2); gctx.stroke();
+      gctx.fillStyle=varCSS('--pri'); gctx.font='14px Arial'; gctx.textAlign='center';
+      gctx.fillText('오디오를 업로드하세요', w/2, h/2-6);
+    }
+
+    function drawWave(){
+      if(!audioBuffer){ drawEmpty(); return; }
+      const ch = audioBuffer.getChannelData(0);
+      const w = parseFloat(canvas.style.width) || canvas.width;
+      const h = parseFloat(canvas.style.height) || canvas.height;
+      gctx.clearRect(0,0,w,h);
+      gctx.fillStyle='#111'; gctx.fillRect(0,0,w,h);
+
+      const totalSamples = ch.length;
+      const sps = totalSamples/dur;
+      const s0 = Math.max(0, Math.floor(view0*sps));
+      const s1 = Math.min(totalSamples, Math.floor(view1*sps));
+      const span = Math.max(1, s1-s0);
+      const step = Math.max(1, Math.ceil(span/w));
+      const amp = h/2;
+
+      gctx.strokeStyle=varCSS('--pri'); gctx.lineWidth=1;
+      gctx.beginPath();
+      for(let x=0;x<w;x++){
+        let min=1,max=-1;
+        const a = s0 + x*step;
+        const b = Math.min(s1, a+step);
+        for(let i=a;i<b;i++){ const v=ch[i]; if(v<min)min=v; if(v>max)max=v; }
+        const y1=(1+min)*amp, y2=(1+max)*amp;
+        gctx.moveTo(x,y1); gctx.lineTo(x,y2);
+      }
+      gctx.stroke();
+      drawTicks();
+      redrawWfSelection();
+      if(window._updateScrollThumb) window._updateScrollThumb();
+    }
+
+    function drawTicks(){
+      const w = parseFloat(canvas.style.width) || canvas.width;
+      const h = parseFloat(canvas.style.height) || canvas.height;
+      const vd = view1 - view0;
+
+      // 뷰 범위에 맞게 눈금 간격 자동 결정 (최소 70px 간격)
+      const candidates = [0.001, 0.005, 0.01, 0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 30, 60, 120, 300];
+      let tickStep = candidates[candidates.length - 1];
+      for(const c of candidates){
+        if((c / vd) * w >= 70){ tickStep = c; break; }
+      }
+
+      const firstTick = Math.ceil(view0 / tickStep) * tickStep;
+
+      // 눈금 아래 배경띠
+      gctx.fillStyle = '#181818';
+      gctx.fillRect(0, h - 18, w, 18);
+
+      gctx.font = '10px Consolas, monospace';
+      gctx.textAlign = 'center';
+
+      for(let t = firstTick; t <= view1 + 1e-9; t += tickStep){
+        // 부동소수점 오차 보정
+        t = Math.round(t / tickStep) * tickStep;
+        const x = ((t - view0) / vd) * w;
+        if(x < 0 || x > w) continue;
+
+        // 눈금선
+        gctx.strokeStyle = '#555';
+        gctx.lineWidth = 1;
+        gctx.beginPath(); gctx.moveTo(x, 0); gctx.lineTo(x, h - 18); gctx.stroke();
+
+        // 항상 소수점 3자리 (ocenaudio 스타일)
+        const label = t.toFixed(3);
+        gctx.fillStyle = '#aaa';
+        gctx.fillText(label, x, h - 5);
+      }
+    }
+
+    function drawPlayhead(){
+      const oldWave = document.querySelector('#waveform .playhead');
+      const oldTimeline = document.querySelector('#timeline .playhead');
+      if(oldWave) oldWave.remove();
+      if(oldTimeline) oldTimeline.remove();
+
+      if(!audio || !audioBuffer) return;
+      const t = audio.currentTime;
+
+      // Auto-scroll: if playhead is out of view, move view to follow it
+      if(t < view0 || t > view1){
+        const viewDur = view1 - view0;
+        // Center the playhead in the view
+        view0 = Math.max(0, t - viewDur / 2);
+        view1 = Math.min(dur, view0 + viewDur);
+        // Adjust if hit the end
+        if(view1 === dur) view0 = Math.max(0, dur - viewDur);
+        drawWave();
+        drawTimeline();
+      }
+
+      const vd=view1-view0;
+
+      // Waveform playhead
+      const waveRect = document.getElementById('waveform').getBoundingClientRect();
+      const xWave = ((t - view0)/vd)*waveRect.width;
+      const phWave=document.createElement('div');
+      phWave.className='playhead'; phWave.style.left = xWave+'px';
+      document.getElementById('waveform').appendChild(phWave);
+
+      // Timeline playhead
+      const timelineRect = document.getElementById('timeline').getBoundingClientRect();
+      const xTimeline = ((t - view0)/vd)*timelineRect.width;
+      const phTimeline=document.createElement('div');
+      phTimeline.className='playhead'; phTimeline.style.left = xTimeline+'px';
+      document.getElementById('timeline').appendChild(phTimeline);
+    }
+
+    function cancelRAF(){ if(raf){ cancelAnimationFrame(raf); raf=null; }}
+
+    // ===== Playback =====
+    function updatePlayBtn(){
+      const btn = document.getElementById('play');
+      if(!audio || audio.paused){
+        btn.textContent = '▶ 재생';
+        btn.classList.remove('playing');
+      } else {
+        btn.textContent = '⏸ 일시정지';
+        btn.classList.add('playing');
+      }
+    }
+    function togglePlay(){
+      if(!audioBuffer || !audio) return toast('오디오가 필요합니다');
+      if(audio.paused){
+        audio.playbackRate = playbackRate;
+        audio.play().then(()=>{ loop(); document.getElementById('clock').classList.add('playing'); updatePlayBtn(); }).catch(()=>{});
+      }else{
+        audio.pause(); cancelRAF();
+        document.getElementById('clock').classList.remove('playing');
+        updatePlayBtn();
+      }
+    }
+    function loop(){ cancelRAF(); const step=()=>{ drawPlayhead(); raf=requestAnimationFrame(step) }; raf=requestAnimationFrame(step); }
+    function stopAudio(){ 
+      if(audio){ audio.pause(); audio.currentTime=0; cancelRAF(); drawPlayhead(); updateClock(); updateNowPlaying(); }
+      document.getElementById('clock').classList.remove('playing');
+      updatePlayBtn();
+      wfSelection = null;
+      redrawWfSelection();
+    }
+    function playRange(a,b){
+      if(!audio) return;
+      audio.currentTime=a;
+      audio.playbackRate = playbackRate;
+      const h=()=>{ if(audio.currentTime>=b){ audio.pause(); audio.removeEventListener('timeupdate',h); cancelRAF(); } };
+      audio.addEventListener('timeupdate',h);
+      audio.play().then(()=> loop()).catch(()=>{});
+    }
+    function playSelected(){
+      if(selected<0){ toast('구간을 선택하세요'); return;}
+      const s=segments[selected];
+      playRange(s.start,s.end);
+    }
+
+    // ===== Now-playing indicator =====
+    function updateNowPlaying(){
+      if(!segments.length || !audio) return;
+      const t = audio.currentTime;
+      let i = -1;
+      for(let k=0;k<segments.length;k++){
+        if(t >= segments[k].start && t < segments[k].end){ i=k; break; }
+      }
+      if(i !== nowIdx){
+        nowIdx = i;
+        updateNowRowHighlight();
+        if(nowIdx>=0){
+          selected = nowIdx;
+          highlightSegment(nowIdx);
+          ensureRowVisible(nowIdx);
+        }
+      }
+    }
+
+    function updateNowRowHighlight(){
+      const rows = document.querySelectorAll('#tbody tr');
+      rows.forEach((tr,idx)=>{
+        if(idx===nowIdx) tr.classList.add('now'); else tr.classList.remove('now');
+      });
+    }
+
+    function ensureRowVisible(idx){
+      const tr = document.querySelector(`#tbody tr[data-idx="${idx}"]`);
+      const wrap = document.getElementById('tablewrap');
+      if(!tr || !wrap) return;
+      const r = tr.getBoundingClientRect();
+      const w = wrap.getBoundingClientRect();
+      if(r.top < w.top || r.bottom > w.bottom){
+        tr.scrollIntoView({behavior:'smooth', block:'center'});
+      }
+    }
+
+    // ===== State for original JSON =====
+    let originalJson = null; // 원본 JSON 객체 보관
+
+    // ===== Sheet / Table =====
+    async function loadSheet(file){
+      document.getElementById('xlsName').textContent=file.name;
+      document.getElementById('xlsMeta').textContent=`${(file.size/1024).toFixed(1)}KB`;
+
+      const text = await file.text();
+      let json;
+      try { json = JSON.parse(text); } catch(e) { toast('JSON 파싱 실패: ' + e.message); return; }
+
+      originalJson = JSON.parse(text); // 원본 보관 (깊은 복사)
+      const parsed = parseJsonLmm(json);
+
+      if(!parsed.length){ toast('구간 데이터를 찾을 수 없습니다'); return; }
+
+      segments = parsed;
+      const fixedCount1 = fixViolations(segments, detectFileType(fileId));
+      history = [JSON.parse(JSON.stringify(segments))];
+      historyIndex = 0;
+      subcategoryHistory = []; subcategoryHistoryIdx = -1;
+
+      // 작업 세션 시작
+      startSession();
+
+      assignLanes();
+      renderTable();
+      drawTimeline();
+      updateStats();
+      toast(`${segments.length}개 구간 로드 (JSON)${fixedCount1 ? ` · 위반 ${fixedCount1}개 자동수정됨` : ''}`);
+    }
+
+    /**
+     * LMM JSON → segments 변환
+     * assistant role의 content[].value 에서 <speaker timestamp=s,e>...</speaker> 추출
+     */
+    function parseJsonLmm(json){
+      const out = [];
+      const foundStyleTags = new Set();
+      const foundEmotionTags = new Set();
+
+      const messages = json.messages || [];
+      messages.forEach((msg, msgIdx) => {
+        if(msg.role !== 'assistant') return;
+        const contents = msg.content || [];
+        contents.forEach((c, contentIdx) => {
+          if(c.type !== 'text' || !c.value) return;
+          const re = /<speaker\s+timestamp=([0-9.]+),([0-9.]+)>([\s\S]*?)<\/speaker>/g;
+          let m;
+          while((m = re.exec(c.value)) !== null){
+            const s = parseFloat(m[1]);
+            const e = parseFloat(m[2]);
+            const rawInner = m[3];
+
+            // 메인 태그(첫 번째 여는 태그) 추출
+            const firstTagMatch = rawInner.match(/^<([a-zA-Z_가-힣]+)/);
+            if(firstTagMatch) foundStyleTags.add(firstTagMatch[1]);
+
+            // 내부 감정 태그 추출
+            const innerTagRe = /<([a-zA-Z_]+)>/g;
+            let it;
+            while((it = innerTagRe.exec(rawInner)) !== null){
+              if(EMOTION_TAGS.includes(it[1])) foundEmotionTags.add(it[1]);
+            }
+
+            const textVal = rawInner
+              .replace(/<\/[^>]+>/g, ' ')
+              .replace(/<[^>]+>/g, '')
+              .replace(/\s+/g, ' ')
+              .trim();
+            if(isFinite(s) && isFinite(e) && e > s){
+              // _msgIdx, _contentIdx: 원본 JSON에서의 위치를 기억 (saveJson에서 정확한 교체에 사용)
+              out.push({ start:s, end:e, ostart:s, oend:e, text:textVal, otext:textVal, lane:0, isNew:false, _rawInner:rawInner, _oRawInner:rawInner, _msgIdx:msgIdx, _contentIdx:contentIdx });
+            }
+          }
+        });
+      });
+
+      // 파일 내 태그 목록 갱신 (고정 목록과 합치되 중복 제거)
+      fileStyleTags  = [...new Set([...foundStyleTags,  ...STYLE_TAGS])];
+      fileEmotionTags = [...new Set([...foundEmotionTags, ...EMOTION_TAGS])];
+
+      out.sort((a,b)=>a.start-b.start);
+      return out;
+    }
+
+    function parseTime(v){
+      if(v===null || v===undefined) return NaN;
+      if(typeof v === 'number') return v;
+      let s = v.toString().trim();
+      if(!s) return NaN;
+      s = s.replace(',', '.');
+      if(/^\d+(\.\d+)?$/.test(s)) return parseFloat(s);
+      const m = s.match(/(?:(\d{1,2}):)?(\d{1,2}):(\d{2})(?:[.,](\d{1,3}))?/);
+      if(m){
+        const hh=+m[1]||0, mm=+m[2]||0, ss=+m[3]||0, ms=+(m[4]||0);
+        return hh*3600 + mm*60 + ss + ms/1000;
+      }
+      return NaN;
+    }
+
+    // ===== Lane Assignment =====
+    function assignLanes(){
+      // Separate existing and new segments
+      const existingSegs = segments.filter(s => !s.isNew);
+      const newSegs = segments.filter(s => s.isNew);
+
+      // Greedy algorithm with gap: assign each segment to the first available lane
+      const minGap = 0.2; // 최소 0.2초 간격
+      const lanes = [];
+
+      // First, assign existing segments (including modified ones)
+      existingSegs.forEach(seg => {
+        let assigned = false;
+        for(let i=0; i<lanes.length; i++){
+          const lastInLane = lanes[i][lanes[i].length - 1];
+          if(lastInLane.end + minGap <= seg.start){
+            // No overlap with gap, can use this lane
+            lanes[i].push(seg);
+            seg.lane = i;
+            assigned = true;
+            break;
+          }
+        }
+        if(!assigned){
+          // Create new lane for existing segments
+          seg.lane = lanes.length;
+          lanes.push([seg]);
+        }
+      });
+
+      // Reserve lanes for new segments - always at the bottom
+      const newLanesStart = lanes.length;
+      const newLanes = [];
+
+      newSegs.forEach(seg => {
+        let assigned = false;
+        // Try to fit in existing new lanes
+        for(let i=0; i<newLanes.length; i++){
+          const lastInLane = newLanes[i][newLanes[i].length - 1];
+          if(lastInLane.end + minGap <= seg.start){
+            // No overlap with gap, can use this lane
+            newLanes[i].push(seg);
+            seg.lane = newLanesStart + i;
+            assigned = true;
+            break;
+          }
+        }
+        if(!assigned){
+          // Create new lane at the bottom
+          seg.lane = newLanesStart + newLanes.length;
+          newLanes.push([seg]);
+        }
+      });
+
+      // Merge lanes
+      lanes.push(...newLanes);
+
+      document.getElementById('statLanes').textContent = `${lanes.length} 레인`;
+    }
+
+    function drawTimeline(){
+      const lanesContainer = document.getElementById('lanes');
+      lanesContainer.innerHTML = '';
+
+      if(!segments.length || !audioBuffer){
+        lanesContainer.style.height = '150px';
+        return;
+      }
+
+      const maxLane = Math.max(...segments.map(s => s.lane));
+      const laneHeight = 30;
+      const totalHeight = (maxLane + 1) * laneHeight;
+      lanesContainer.style.height = totalHeight + 'px';
+
+      // Create lane divs
+      for(let i=0; i<=maxLane; i++){
+        const laneDiv = document.createElement('div');
+        laneDiv.className = 'lane';
+        laneDiv.style.top = (i * laneHeight) + 'px';
+        lanesContainer.appendChild(laneDiv);
+      }
+
+      // Draw segments
+      const containerWidth = document.getElementById('timeline').clientWidth;
+      const vd = view1 - view0;
+
+      segments.forEach((seg, idx) => {
+        if(seg.end <= view0 || seg.start >= view1) return;
+
+        const left = Math.max(0, ((seg.start - view0) / vd) * containerWidth);
+        const right = Math.min(containerWidth, ((seg.end - view0) / vd) * containerWidth);
+        const width = Math.max(2, right - left);
+
+        const segEl = document.createElement('div');
+        segEl.className = 'segment';
+        segEl.dataset.idx = idx;
+        segEl.style.left = left + 'px';
+        segEl.style.width = width + 'px';
+        segEl.style.top = (seg.lane * laneHeight + 2) + 'px';
+
+        const changed = isRowChanged(seg);
+
+        // 레인별 실제 색상값 — 채도 높게, 어두운 배경에 잘 보이도록
+        const laneColorMap = [
+          '#3b7dd8','#7355c8','#27908a','#8357ce',
+          '#2e86a0','#5568b0','#4f7abf','#4e6890'
+        ];
+        const solidColor = laneColorMap[seg.lane % laneColorMap.length];
+
+        if(seg.isNew){
+          segEl.style.background = 'linear-gradient(180deg,#e07820,#c05810)';
+          segEl.style.borderColor = 'rgba(255,170,70,.7)';
+        }else if(changed){
+          segEl.style.background = 'linear-gradient(180deg,#c89020,#a87010)';
+          segEl.style.borderColor = 'rgba(240,190,80,.7)';
+        }else{
+          segEl.style.background = `linear-gradient(180deg,${solidColor}ee,${solidColor}aa)`;
+          segEl.style.borderColor = `${solidColor}`;
+        }
+
+        // No text inside segment, only tooltip
+        const speakerLabel = getSpeakerLabel(seg.lane);
+        segEl.title = `${speakerLabel}: ${formatTime(seg.start)} ~ ${formatTime(seg.end)}\n${seg.text}`;
+
+        if(idx === selected) segEl.classList.add('active');
+
+        // Add resize handles
+        const leftHandle = document.createElement('div');
+        leftHandle.className = 'seg-handle left';
+        leftHandle.addEventListener('mousedown', (e) => startSegmentEdit(e, idx, 'resize-left'));
+        segEl.appendChild(leftHandle);
+
+        const rightHandle = document.createElement('div');
+        rightHandle.className = 'seg-handle right';
+        rightHandle.addEventListener('mousedown', (e) => startSegmentEdit(e, idx, 'resize-right'));
+        segEl.appendChild(rightHandle);
+
+        // Main segment click and drag
+        segEl.addEventListener('mousedown', (e) => {
+          if (e.target.classList.contains('seg-handle')) return;
+          e.stopPropagation();
+          if (e.detail === 1) { // Single click - start drag after a delay
+            segEditDelayTimeout = setTimeout(() => {
+              if (!segEditMode) {
+                startSegmentEdit(e, idx, 'move');
+              }
+            }, 150);
+          }
+        });
+
+        segEl.addEventListener('click', (e) => {
+          e.stopPropagation();
+          clearTimeout(segEditDelayTimeout);
+          if(!segEditMode){
+            selectSegment(idx);
+            playRange(seg.start, seg.end);
+          }
+        });
+
+        lanesContainer.appendChild(segEl);
+      });
+    }
+
+    function selectSegment(idx){
+      selected = idx;
+      highlightSegment(idx);
+      ensureRowVisible(idx);
+      if(idx >= 0 && idx < segments.length){
+        const seg = segments[idx];
+        wfSelection = { t0: seg.start, t1: seg.end };
+        redrawWfSelection();
+      }
+    }
+
+    function highlightSegment(idx){
+      document.querySelectorAll('.segment').forEach(el => el.classList.remove('active'));
+      const segEl = document.querySelector(`.segment[data-idx="${idx}"]`);
+      if(segEl) segEl.classList.add('active');
+    }
+
+    function getSpeakerLabel(lane){
+      const speakers = ['화자 A', '화자 B', '화자 C', '화자 D', '화자 E', '화자 F', '화자 G', '화자 H'];
+      return speakers[lane % speakers.length];
+    }
+
+    function isRowChanged(s){
+      const timeChanged = Math.abs(s.start - s.ostart) > 0.01 || Math.abs(s.end - s.oend) > 0.01;
+      const textChanged = s.text !== s.otext;
+      const rawChanged  = (s._rawInner || '') !== (s._oRawInner || '');
+      const mainTagChanged = getMainTag(s._rawInner) !== getMainTag(s._oRawInner);
+      return timeChanged || textChanged || rawChanged || mainTagChanged;
+    }
+
+    function isTextChanged(s){
+      return s.text !== s.otext;
+    }
+
+    function isTimeChanged(s){
+      return Math.abs(s.start - s.ostart) > 0.01 || Math.abs(s.end - s.oend) > 0.01;
+    }
+
+    function renderTable(){
+      const tb=document.getElementById('tbody'); tb.innerHTML='';
+      if(!segments.length){
+        tb.innerHTML='<tr><td colspan="9" style="text-align:center;padding:28px;color:#888">JSON 파일 업로드 시 표시됩니다</td></tr>';
+        return;
+      }
+      segments.forEach((s,i)=>{
+        const tr=document.createElement('tr'); tr.dataset.idx=i;
+
+        const laneColorMap = [
+          '#4a7fd4','#7c6fc9','#3d9e9e','#8c6fd4',
+          '#4a8fa0','#6a7ea8','#7a88b0','#607080'
+        ];
+        const duration = s.end - s.start;
+        const changed = isRowChanged(s);
+        const violation = checkViolation(s._rawInner, detectFileType(fileId));
+        let stat;
+        if(s.isNew){
+          stat = '<span class="chip new">신규</span>';
+        }else if(changed){
+          stat = '<span class="chip changed">변경됨</span>';
+        }else{
+          stat = '<span class="chip ok">원본</span>';
+        }
+        if(violation) stat += `<br><span class="chip violation" title="${getViolationLabel(violation)}">${getViolationLabel(violation)}</span>`;
+
+        const borderColor = s.isNew ? '#ff9800' : laneColorMap[s.lane % laneColorMap.length];
+        tr.style.borderLeft = `3px solid ${borderColor}`;
+
+        tr.innerHTML = `
+          <td style="text-align:center;color:#81c784;font-weight:600">${i+1}</td>
+          <td class="timecell"><input class="timeinp" value="${s.start.toFixed(2)}" data-idx="${i}" data-which="start"></td>
+          <td class="timecell"><input class="timeinp" value="${s.end.toFixed(2)}" data-idx="${i}" data-which="end"></td>
+          <td class="timecell small">${s.ostart.toFixed(2)}</td>
+          <td class="timecell small">${s.oend.toFixed(2)}</td>
+          <td class="timecell small">${duration.toFixed(2)}s</td>
+          <td class="status">${stat}</td>
+          <td class="textcell"><textarea class="modal-textarea" style="min-height:44px;font-size:13px;font-family:Consolas,monospace;line-height:1.6;" data-idx="${i}">${escapeHtml(s._rawInner || s.text)}</textarea></td>
+          <td class="main-tag-cell">
+            <button tabindex="-1" class="main-tag-btn" data-idx="${i}">${getMainTag(s._rawInner)}</button>
+            <div class="main-tag-dropdown" data-idx="${i}"></div>
+            <button tabindex="-1" class="btn btn-sm b-danger clear-inner-tags-btn" data-idx="${i}" style="width:100%;margin-top:4px;" title="내부 태그 전체 제거">🗑 태그 삭제</button>
+            ${s.isNew ? `<button tabindex="-1" class="btn btn-sm b-danger seg-delete-btn" data-idx="${i}" style="width:100%;margin-top:3px;" title="이 구간 삭제">✕ 구간 삭제</button>` : ''}
+          </td>
+        `;
+
+        tr.querySelectorAll('.timeinp').forEach(inp=> inp.addEventListener('change', onTimeEdit));
+        tr.querySelectorAll('textarea').forEach(ta => {
+          ta.addEventListener('input', onTextInputSync);
+          ta.addEventListener('change', onTextEdit);
+          ta.addEventListener('keydown', (e) => {
+            if(e.key === 'Enter'){
+              e.preventDefault();
+              e.stopPropagation();
+              ta.blur();
+              // Trigger the change event
+              const changeEvent = new Event('change', { bubbles: true });
+              ta.dispatchEvent(changeEvent);
+            }
+          });
+        });
+
+        tr.addEventListener('click', (e)=>{
+          if(e.target.closest('button') || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+          selectSegment(i);
+          playRange(s.start,s.end);
+        });
+
+        tr.querySelectorAll('button[data-act]').forEach(b=> b.addEventListener('click', (e)=>{
+          const act = e.target.dataset.act;
+          const idx=+e.target.dataset.idx;
+          const seg=segments[idx];
+          if(act === 'delete'){
+            if(confirm('이 구간을 삭제하시겠습니까?')){
+              saveHistory();
+              segments.splice(idx, 1);
+              assignLanes(); renderTable(); drawTimeline(); updateStats();
+              toast('구간 삭제됨');
+            }
+          }
+        }));
+
+        // 메인 태그 드롭다운
+        const mainTagBtn = tr.querySelector('.main-tag-btn');
+        const mainTagDd  = tr.querySelector('.main-tag-dropdown');
+        if(mainTagBtn && mainTagDd){
+          buildMainTagDropdown(mainTagDd, i);
+          mainTagBtn.addEventListener('click', (e)=>{
+            e.stopPropagation();
+            // 다른 드롭다운 닫기
+            document.querySelectorAll('.main-tag-dropdown.open').forEach(d=>{ if(d!==mainTagDd) d.classList.remove('open'); });
+            mainTagDd.classList.toggle('open');
+          });
+          document.addEventListener('click', ()=> mainTagDd.classList.remove('open'), {once:false});
+        }
+
+        // 내부 태그 삭제 버튼
+        const clearBtn = tr.querySelector('.clear-inner-tags-btn');
+        if(clearBtn){
+          clearBtn.addEventListener('click', (e)=>{
+            e.stopPropagation();
+            clearInnerTags(i);
+          });
+        }
+
+        // 신규 구간 삭제 버튼
+        const segDelBtn = tr.querySelector('.seg-delete-btn');
+        if(segDelBtn){
+          segDelBtn.addEventListener('click', (e)=>{
+            e.stopPropagation();
+            saveHistory();
+            segments.splice(i, 1);
+            assignLanes(); renderTable(); drawTimeline(); updateStats();
+            toast('구간 삭제됨');
+          });
+        }
+
+        // 텍스트 셀 드래그 → 감정 태그 팝업
+        const ta = tr.querySelector('textarea');
+        if(ta){
+          ta.addEventListener('mouseup', (e)=>{
+            const sel = ta.value.substring(ta.selectionStart, ta.selectionEnd);
+            // 선택 범위에 태그가 포함되면 팝업 안 띄움 (순수 텍스트만)
+            if(sel.trim().length > 0 && !sel.includes('<')){
+              emoPopupIdx = i;
+              emoPopupSel = { start: ta.selectionStart, end: ta.selectionEnd, selText: sel };
+              showEmotionPopup(e.clientX, e.clientY);
+            } else {
+              closeEmotionPopup();
+            }
+          });
+        }
+
+        tb.appendChild(tr);
+      });
+      updateNowRowHighlight();
+    }
+
+    // ===== Tag Helpers =====
+
+    // 메인 태그 유지하고 내부 태그만 전부 제거
+    function clearInnerTags(segIdx){
+      const s = segments[segIdx];
+      const mainTag = getMainTag(s._rawInner);
+      if(!mainTag || mainTag === '-') return;
+
+      saveHistory();
+
+      // 메인 태그 안의 내용 추출
+      const re = new RegExp(`^<${mainTag}>([\\s\\S]*)<\\/${mainTag}>$`);
+      const m = s._rawInner.match(re);
+      const inner = m ? m[1] : s._rawInner;
+
+      // 내부 태그 모두 제거 (닫는 태그 경계 공백 처리)
+      const cleanInner = inner
+        .replace(/<\/[^>]+>/g, ' ')
+        .replace(/<[^>]+>/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      s._rawInner = `<${mainTag}>${cleanInner}</${mainTag}>`;
+      s.text = cleanInner;
+
+      // textarea 갱신
+      const ta = document.querySelector(`textarea[data-idx="${segIdx}"]`);
+      if(ta) ta.value = s._rawInner;
+
+      refreshRowStatus(segIdx);
+      updateStats();
+      toast(`내부 태그 제거됨 → <${mainTag}>텍스트</${mainTag}>`);
+    }
+
+    // rawInner에서 메인(겉) 태그 추출
+    function getMainTag(rawInner){
+      if(!rawInner) return '-';
+      const m = rawInner.match(/^<([a-zA-Z_가-힣]+)/);
+      return m ? m[1] : '-';
+    }
+
+    // 메인 태그 드롭다운 빌드
+    function buildMainTagDropdown(dd, segIdx){
+      dd.innerHTML = '';
+      const currentTag = getMainTag(segments[segIdx]._rawInner);
+
+      // 파일 타입에 따라 표시할 태그 결정
+      const fileType = detectFileType(fileId);
+
+      let tagsToShow = [];
+      if(fileType === 'emotion'){
+        // emotion 파일: EMOTION_TAGS + 파일에서 발견된 emotion 관련 태그
+        tagsToShow = [...new Set([...EMOTION_TAGS, ...fileEmotionTags])];
+      } else if(fileType === 'character'){
+        // character 파일: STYLE_TAGS + 파일에서 발견된 style 태그
+        tagsToShow = [...new Set([...STYLE_TAGS, ...fileStyleTags])];
+      } else {
+        // 미분류: 파일에서 발견된 모든 태그 + 고정 태그 전부
+        const allFileTags = [...new Set([...fileStyleTags, ...fileEmotionTags])];
+        const extraFileTags = allFileTags.filter(t => !STYLE_TAGS.includes(t) && !EMOTION_TAGS.includes(t));
+        if(extraFileTags.length){
+          extraFileTags.forEach(t => dd.appendChild(makeTagOption(t, t===currentTag, segIdx, 'main')));
+          const sep = document.createElement('hr'); sep.className='tag-separator'; dd.appendChild(sep);
+        }
+        tagsToShow = [...new Set([...STYLE_TAGS, ...EMOTION_TAGS])];
+      }
+
+      tagsToShow.forEach(t => dd.appendChild(makeTagOption(t, t===currentTag, segIdx, 'main')));
+    }
+
+    function makeTagOption(tag, isActive, segIdx, type){
+      const div = document.createElement('div');
+      div.className = 'main-tag-option' + (isActive?' active':'');
+      div.textContent = tag;
+      div.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        if(type === 'main') applyMainTag(segIdx, tag);
+        document.querySelectorAll('.main-tag-dropdown.open').forEach(d=>d.classList.remove('open'));
+      });
+      return div;
+    }
+
+    // 메인 태그 교체
+    function applyMainTag(segIdx, newTag){
+      const s = segments[segIdx];
+      const raw = s._rawInner || '';
+      const currentTag = getMainTag(raw);
+      if(currentTag === newTag) return;
+      saveHistory();
+      const re = new RegExp(`^<${currentTag}>([\\s\\S]*)<\\/${currentTag}>$`);
+      const inner = raw.match(re);
+      if(inner){
+        s._rawInner = `<${newTag}>${inner[1]}</${newTag}>`;
+      } else {
+        s._rawInner = raw
+          .replace(new RegExp(`^<${currentTag}>`), `<${newTag}>`)
+          .replace(new RegExp(`<\\/${currentTag}>$`), `</${newTag}>`);
+      }
+      // 버튼 텍스트 즉시 업데이트
+      const btn = document.querySelector(`.main-tag-btn[data-idx="${segIdx}"]`);
+      if(btn) btn.textContent = newTag;
+      const dd = document.querySelector(`.main-tag-dropdown[data-idx="${segIdx}"]`);
+      if(dd) buildMainTagDropdown(dd, segIdx);
+      // textarea도 갱신
+      const ta = document.querySelector(`textarea[data-idx="${segIdx}"]`);
+      if(ta) ta.value = s._rawInner;
+      // 상태 칩 갱신
+      refreshRowStatus(segIdx);
+      drawTimeline();
+      updateStats();
+      toast(`메인 태그 → ${newTag}`);
+    }
+
+    // ===== Emotion Popup =====
+    function showEmotionPopup(x, y){
+      const popup = document.getElementById('emotionPopup');
+      popup.innerHTML = '';
+
+      const allEmo = [...new Set([...fileEmotionTags, ...EMOTION_TAGS])];
+      allEmo.forEach(tag => {
+        const btn = document.createElement('button');
+        btn.className = 'emo-btn';
+        btn.textContent = tag;
+        btn.addEventListener('mousedown', (e)=>{
+          e.preventDefault();
+          applyEmotionTag(tag);
+          closeEmotionPopup();
+        });
+        popup.appendChild(btn);
+      });
+
+      // 태그 제거 버튼
+      const removeBtn = document.createElement('button');
+      removeBtn.className = 'emo-btn remove-tag';
+      removeBtn.textContent = '✕ 태그 제거';
+      removeBtn.addEventListener('mousedown', (e)=>{
+        e.preventDefault();
+        removeEmotionTag();
+        closeEmotionPopup();
+      });
+      popup.appendChild(removeBtn);
+
+      popup.classList.add('show');
+      const pw = popup.offsetWidth, ph = popup.offsetHeight;
+      popup.style.left = Math.min(x + 4, window.innerWidth  - pw - 8) + 'px';
+      popup.style.top  = Math.min(y + 4, window.innerHeight - ph - 8) + 'px';
+    }
+
+    function closeEmotionPopup(){
+      const popup = document.getElementById('emotionPopup');
+      if(popup) popup.classList.remove('show');
+      emoPopupIdx = -1;
+      emoPopupSel = null;
+    }
+
+    // 선택된 텍스트에 감정 태그 감싸기
+    function applyEmotionTag(tag){
+      if(emoPopupIdx < 0 || !emoPopupSel) return;
+      const s = segments[emoPopupIdx];
+      const { start, end, selText } = emoPopupSel;
+      saveHistory();
+
+      // rawInner에서 selText 위치 찾아서 태그 감싸기
+      const rawIdx = s._rawInner.indexOf(selText);
+      if(rawIdx >= 0){
+        s._rawInner = s._rawInner.substring(0, rawIdx)
+          + `<${tag}>${selText}</${tag}>`
+          + s._rawInner.substring(rawIdx + selText.length);
+      }
+      // textarea 값도 갱신
+      const ta = document.querySelector(`textarea[data-idx="${emoPopupIdx}"]`);
+      if(ta) ta.value = s._rawInner;
+      // 상태 칩 갱신
+      refreshRowStatus(emoPopupIdx);
+      updateStats();
+      toast(`"${selText}" → <${tag}>`);
+    }
+
+    // 선택된 텍스트의 감정 태그 제거
+    function removeEmotionTag(){
+      if(emoPopupIdx < 0 || !emoPopupSel) return;
+      const s = segments[emoPopupIdx];
+      const { selText } = emoPopupSel;
+      saveHistory();
+      EMOTION_TAGS.forEach(tag => {
+        const re = new RegExp(`<${tag}>(${selText.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})<\\/${tag}>`, 'g');
+        s._rawInner = s._rawInner.replace(re, '$1');
+      });
+      const ta = document.querySelector(`textarea[data-idx="${emoPopupIdx}"]`);
+      if(ta) ta.value = s._rawInner;
+      refreshRowStatus(emoPopupIdx);
+      updateStats();
+      toast('태그 제거됨');
+    }
+
+    // 특정 행 상태 칩만 갱신
+    function refreshRowStatus(segIdx){
+      const s = segments[segIdx];
+      const tr = document.querySelector(`tr[data-idx="${segIdx}"]`);
+      if(!tr) return;
+      const statusCell = tr.querySelector('.status');
+      if(!statusCell) return;
+      const changed = isRowChanged(s);
+      const violation = checkViolation(s._rawInner, detectFileType(fileId));
+      let statusHtml = s.isNew
+        ? '<span class="chip new">신규</span>'
+        : changed
+          ? '<span class="chip changed">변경됨</span>'
+          : '<span class="chip ok">원본</span>';
+      if(violation) statusHtml += `<br><span class="chip violation">${getViolationLabel(violation)}</span>`;
+      statusCell.innerHTML = statusHtml;
+    }
+
+    // speaker의 _rawInner 에서 감정 태그 목록 추출 (normal 제외)
+    function extractEmotionTagsFromRaw(rawInner){
+      if(!rawInner) return [];
+      const tags = [];
+      const re = /<([a-zA-Z_]+)>/g;
+      let m;
+      while((m = re.exec(rawInner)) !== null){
+        const t = m[1];
+        if(t !== 'normal' && EMOTION_TAGS.includes(t)) tags.push(t);
+      }
+      return tags;
+    }
+
+    // normal only speaker 판별: normal 태그만 있고 다른 감정 태그 없음
+    function isNormalOnly(rawInner){
+      if(!rawInner) return false;
+      const allTags = [];
+      const re = /<([a-zA-Z_]+)>/g;
+      let m;
+      while((m = re.exec(rawInner)) !== null) allTags.push(m[1]);
+      const hasNormal = allTags.includes('normal');
+      const hasOtherEmotion = allTags.some(t => t !== 'normal' && EMOTION_TAGS.includes(t));
+      return hasNormal && !hasOtherEmotion;
+    }
+
+    // 태그 비율 집계 + 추천 서브카테고리 계산
+    function calcTagStats(){
+      if(!segments.length) return null;
+
+      const total = segments.length;
+
+      // 1차: normal only 비율
+      const normalOnlyCount = segments.filter(s => isNormalOnly(s._rawInner)).length;
+      const normalOnlyPct = normalOnlyCount / total;
+
+      // 2차: normal only 제외한 speaker들만 대상으로 감정 태그 집계 (normal 제외)
+      const nonNormalSegs = segments.filter(s => !isNormalOnly(s._rawInner));
+      const emoCount = {};
+      nonNormalSegs.forEach(s => {
+        const tags = extractEmotionTagsFromRaw(s._rawInner);
+        tags.forEach(t => { emoCount[t] = (emoCount[t] || 0) + 1; });
+      });
+
+      const EMO_TO_SUB = {
+        'shouting'   : '놀람/샤우팅',
+        'whisper'    : '속삭임',
+        'crying'     : '울음톤',
+        'laughter'   : '웃음톤',
+        'inquisitive': '의문/호기심',
+        'fatigued'   : '피곤/지침',
+      };
+
+      const sorted = Object.entries(emoCount).sort((a,b) => b[1]-a[1]);
+      const topEmo = sorted[0]?.[0] || null;
+
+      // 1차 기준: normal only 30% 이상이면 중립, 아니면 2차 기준으로 결정
+      const isNeutral = normalOnlyPct >= 0.30;
+      const suggested = isNeutral ? '중립' : (topEmo ? (EMO_TO_SUB[topEmo] || topEmo) : '(감정 태그 없음)');
+
+      // 항상 1차(normal only) + 2차(감정 태그) 칩 모두 표시
+      const chips = [
+        { label: 'normal only', count: normalOnlyCount, pct: Math.round(normalOnlyPct * 100), highlight: isNeutral },
+        ...sorted.map(([tag, cnt]) => ({
+          label: tag,
+          count: cnt,
+          pct: nonNormalSegs.length ? Math.round(cnt / nonNormalSegs.length * 100) : 0,
+          highlight: !isNeutral && tag === topEmo
+        }))
+      ];
+
+      return {
+        phase: isNeutral ? 1 : 2,
+        total,
+        normalOnlyCount,
+        normalOnlyPct,
+        nonNormalCount: nonNormalSegs.length,
+        emoCount,
+        sorted,
+        suggested,
+        chips
+      };
+    }
+
+    function updateFileMetaInfo(skipAutoApply = false){
+      const el = document.getElementById('fileMetaInfo');
+      if(!el) return;
+      el.innerHTML = '';
+
+      const fileType = detectFileType(fileId);
+
+      // emotion 파일이고 segments가 있으면 → 추천 서브카테고리 먼저 계산 후 자동 적용
+      if(!skipAutoApply && fileType === 'emotion' && segments.length && originalJson){
+        const stats = calcTagStats();
+        if(stats){
+          const currentSub = originalJson?.metadata?.subcategory || '';
+          if(stats.suggested && stats.suggested !== currentSub){
+            if(!originalJson.metadata) originalJson.metadata = {};
+            originalJson.metadata.subcategory = stats.suggested;
+          }
+        }
+      }
+
+      // subcategory 배지 (최신값 반영)
+      const sub = originalJson?.metadata?.subcategory || '';
+      const badge = document.createElement('span');
+      badge.id = 'subcategoryBadge';
+      badge.style.cssText = 'background:rgba(79,195,247,.12);border:1px solid rgba(79,195,247,.4);border-radius:12px;padding:2px 10px;font-size:.8em;color:var(--pri);font-weight:600;white-space:nowrap;cursor:pointer;user-select:none;';
+      badge.title = '클릭하여 subcategory 편집';
+      badge.textContent = `📂 ${sub || '(미설정)'}`;
+      badge.addEventListener('click', ()=> openSubcategoryEdit(sub));
+      el.appendChild(badge);
+
+      if(!segments.length) return;
+
+      const ratioWrap = document.createElement('div');
+      ratioWrap.style.cssText = 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;';
+
+      if(fileType === 'emotion'){
+        // emotion 파일: 1차/2차 감정 태그 통계
+        const stats = calcTagStats();
+        if(!stats){ el.appendChild(ratioWrap); return; }
+
+        const phaseLabel = document.createElement('span');
+        phaseLabel.style.cssText = 'font-size:.75em;color:var(--ink-4);white-space:nowrap;';
+        phaseLabel.textContent = `${stats.total}발화 ·`;
+        ratioWrap.appendChild(phaseLabel);
+
+        stats.chips.forEach(chip => {
+          const el2 = document.createElement('span');
+          const isHighlight = chip.highlight;
+          el2.style.cssText = `display:inline-flex;align-items:center;gap:3px;border-radius:10px;padding:2px 8px;font-size:.78em;white-space:nowrap;border:1px solid ${isHighlight ? 'rgba(143,183,255,.35)' : 'var(--grid)'};background:${isHighlight ? 'rgba(143,183,255,.14)' : 'rgba(30,30,30,.8)'};`;
+          el2.innerHTML = `<span style="color:${isHighlight ? '#b5ccff' : '#e0e0e0'};font-weight:600;">${chip.label}</span><span style="color:var(--dim);">${chip.count}(${chip.pct}%)</span>`;
+          ratioWrap.appendChild(el2);
+        });
+
+      } else {
+        // character 파일 (또는 기타): 메인 태그 비율
+        const tagCount = {};
+        segments.forEach(s => {
+          const tag = getMainTag(s._rawInner) || '-';
+          tagCount[tag] = (tagCount[tag] || 0) + 1;
+        });
+        const total = segments.length;
+        const sorted = Object.entries(tagCount).sort((a,b) => b[1]-a[1]);
+
+        const label = document.createElement('span');
+        label.style.cssText = 'font-size:.78em;color:var(--dim);white-space:nowrap;';
+        label.textContent = '태그:';
+        ratioWrap.appendChild(label);
+
+        sorted.forEach(([tag, count]) => {
+          const pct = Math.round(count / total * 100);
+          const chip = document.createElement('span');
+          chip.style.cssText = 'display:inline-flex;align-items:center;gap:3px;background:rgba(30,30,30,.8);border:1px solid var(--grid);border-radius:10px;padding:2px 8px;font-size:.78em;white-space:nowrap;';
+          chip.innerHTML = `<span style="color:#e0e0e0;font-weight:600;">${tag}</span><span style="color:var(--dim);">${pct}%</span>`;
+          ratioWrap.appendChild(chip);
+        });
+      }
+
+      el.appendChild(ratioWrap);
+    }
+
+    const SUBCATEGORY_LIST = {
+      'character': ['사극 스타일', '만화 스타일', '공포 스타일', '로봇 스타일', '사투리'],
+      'emotion'  : ['중립', '속삭임', '놀람/샤우팅', '웃음톤', '울음톤', '의문/호기심', '피곤/지침']
+    };
+
+    function detectFileType(filename){
+      const name = (filename || '').toLowerCase();
+      if(name.includes('emotion')) return 'emotion';
+      if(name.includes('character')) return 'character';
+      return null; // 알 수 없음 → 둘 다 표시
+    }
+
+    function openSubcategoryEdit(current){
+      const dd = document.getElementById('subDropdown');
+      dd.innerHTML = '';
+
+      const badge = document.getElementById('subcategoryBadge');
+      const rect = badge.getBoundingClientRect();
+
+      // 파일명 기반으로 타입 감지
+      const fileType = detectFileType(fileId);
+      const listsToShow = fileType
+        ? { [fileType]: SUBCATEGORY_LIST[fileType] }
+        : SUBCATEGORY_LIST; // 알 수 없으면 둘 다
+
+      Object.entries(listsToShow).forEach(([group, items], gi) => {
+        if(gi > 0){ const sep = document.createElement('hr'); sep.className='sub-sep'; dd.appendChild(sep); }
+        if(!fileType){ // 타입 모를 때만 그룹 레이블 표시
+          const lbl = document.createElement('div');
+          lbl.className = 'sub-group-label';
+          lbl.textContent = group;
+          dd.appendChild(lbl);
+        }
+        items.forEach(item => {
+          const opt = document.createElement('div');
+          opt.className = 'sub-option' + (item === current ? ' active' : '');
+          opt.textContent = item;
+          opt.addEventListener('click', ()=>{
+            applySubcategory(item);
+            dd.classList.remove('show');
+          });
+          dd.appendChild(opt);
+        });
+      });
+
+      dd.classList.add('show');
+      const ddH = dd.offsetHeight;
+      const spaceBelow = window.innerHeight - rect.bottom;
+      dd.style.left = rect.left + 'px';
+      dd.style.top  = (spaceBelow > ddH ? rect.bottom + 4 : rect.top - ddH - 4) + 'px';
+    }
+
+    // 드롭다운 외부 클릭 시 닫기
+    document.addEventListener('click', (e)=>{
+      const dd = document.getElementById('subDropdown');
+      if(dd && !e.target.closest('#subDropdown') && !e.target.closest('#subcategoryBadge')){
+        dd.classList.remove('show');
+      }
+    });
+
+    // subcategory 변경 히스토리
+    let subcategoryHistory = [];
+    let subcategoryHistoryIdx = -1;
+
+    function applySubcategory(newVal){
+      if(!originalJson.metadata) originalJson.metadata = {};
+      const prev = originalJson.metadata.subcategory || '';
+
+      // 히스토리 저장 (현재 이후 기록 제거)
+      subcategoryHistory = subcategoryHistory.slice(0, subcategoryHistoryIdx + 1);
+      subcategoryHistory.push(prev);
+      subcategoryHistoryIdx = subcategoryHistory.length - 1;
+
+      originalJson.metadata.subcategory = newVal;
+      updateFileMetaInfo(true); // 수동 설정 → 자동 덮어쓰기 방지
+      toast(`subcategory → "${newVal}"`);
+    }
+
+    function undoSubcategory(){
+      if(subcategoryHistoryIdx < 0) return false;
+      const prev = subcategoryHistory[subcategoryHistoryIdx];
+      subcategoryHistoryIdx--;
+      if(!originalJson.metadata) originalJson.metadata = {};
+      originalJson.metadata.subcategory = prev;
+      updateFileMetaInfo(true); // 수동 설정 → 자동 덮어쓰기 방지
+      toast(`subcategory 되돌림 → "${prev}"`);
+      return true;
+    }
+
+    function updateStats(){
+      document.getElementById('statSegs').textContent = `총 ${segments.length}구간`;
+      const changedCount = segments.filter(s => !s.isNew && isRowChanged(s)).length;
+      const newCount = segments.filter(s => s.isNew).length;
+      const ft = detectFileType(fileId);
+      const violationCount = segments.filter(s => checkViolation(s._rawInner, ft)).length;
+      document.getElementById('statOverlaps').textContent = `변경 ${changedCount}`;
+      document.getElementById('statNew').textContent = `신규 ${newCount}`;
+      const vEl = document.getElementById('statViolation');
+      if(vEl){
+        vEl.textContent = `위반 ${violationCount}`;
+        vEl.style.color = violationCount > 0 ? '#ff9999' : 'var(--ink-2)';
+      }
+      updateFileMetaInfo(false);
+    }
+
+    // ===== 일괄 위반 수정 + 서브카테고리 재계산 =====
+    function calcSubcategoryFromSegs(segs){
+      const EMO_TO_SUB = {
+        'shouting'   : '놀람/샤우팅',
+        'whisper'    : '속삭임',
+        'crying'     : '울음톤',
+        'laughter'   : '웃음톤',
+        'inquisitive': '의문/호기심',
+        'fatigued'   : '피곤/지침',
+      };
+      const total = segs.length;
+      if(!total) return null;
+      const normalOnlyCount = segs.filter(s => isNormalOnly(s._rawInner)).length;
+      const isNeutral = (normalOnlyCount / total) >= 0.30;
+      if(isNeutral) return '중립';
+      const emoCount = {};
+      segs.filter(s => !isNormalOnly(s._rawInner)).forEach(s => {
+        extractEmotionTagsFromRaw(s._rawInner).forEach(t => {
+          emoCount[t] = (emoCount[t] || 0) + 1;
+        });
+      });
+      const topEmo = Object.entries(emoCount).sort((a,b) => b[1]-a[1])[0]?.[0] || null;
+      return topEmo ? (EMO_TO_SUB[topEmo] || topEmo) : null;
+    }
+
+    async function batchFixViolations(){
+      if(!jsonFileList.length){ toast('폴더에서 파일을 먼저 불러오세요'); return; }
+      if(!outputDirHandle){ toast('저장 폴더를 먼저 설정해 주세요'); return; }
+
+      if(!confirm(`폴더 내 emotion 파일의 태그 위반을 자동 수정하고 서브카테고리를 재계산합니다.\n수정된 파일은 저장 폴더에 _eval.json으로 저장됩니다.\n작업 시작 전에 먼저 실행하세요.\n\n계속하시겠습니까?`)) return;
+
+      toast('🔧 태그 수정 + 서브카테고리 재계산 중...', 120000);
+      let totalFixedSegs = 0, totalFixedFiles = 0, totalSubChanged = 0, skipped = 0;
+
+      for(const file of jsonFileList){
+        const base = file.name.replace('.json','');
+        const ft = detectFileType(base);
+        if(ft !== 'emotion'){ skipped++; continue; }
+
+        // eval 우선, 없으면 원본 로드
+        let json = null;
+        if(evalFileMap[base]){
+          try { json = JSON.parse(await evalFileMap[base].text()); } catch(e){}
+        }
+        if(!json && outputDirHandle){
+          try {
+            const eh = await outputDirHandle.getFileHandle(`${base}_eval.json`);
+            json = JSON.parse(await (await eh.getFile()).text());
+          } catch(e){}
+        }
+        if(!json){
+          try { json = JSON.parse(await file.text()); } catch(e){ continue; }
+        }
+
+        const segs = parseJsonLmm(json);
+        const fixCount = fixViolations(segs, ft);
+
+        // 서브카테고리 재계산
+        const output = JSON.parse(JSON.stringify(json));
+        const newSub = calcSubcategoryFromSegs(segs);
+        const oldSub = output.metadata?.subcategory || '';
+        if(newSub && newSub !== oldSub){
+          if(!output.metadata) output.metadata = {};
+          output.metadata.subcategory = newSub;
+          totalSubChanged++;
+        }
+
+        // 태그 수정도 없고 서브카테고리 변경도 없으면 스킵
+        if(!fixCount && (!newSub || newSub === oldSub)) continue;
+
+        // 수정된 rawInner를 JSON에 반영
+        segs.filter(s => !s.isNew).forEach(seg => {
+          if(seg._msgIdx === undefined || seg._contentIdx === undefined) return;
+          const msg = (output.messages || [])[seg._msgIdx];
+          if(!msg) return;
+          const c = msg.content?.[seg._contentIdx];
+          if(!c || c.type !== 'text') return;
+          c.value = c.value.replace(
+            /(<speaker\s+timestamp=[0-9.,]+>)[\s\S]*?(<\/speaker>)/,
+            `$1${seg._rawInner}$2`
+          );
+        });
+
+        // 저장
+        try {
+          const saveName = `${base}_eval.json`;
+          const jsonStr  = JSON.stringify(output, null, 2);
+          const fh = await outputDirHandle.getFileHandle(saveName, { create: true });
+          const w  = await fh.createWritable();
+          await w.write(jsonStr);
+          await w.close();
+          evalFileMap[base] = new File([jsonStr], saveName, {type:'application/json'});
+          totalFixedSegs += fixCount;
+          totalFixedFiles++;
+        } catch(e){ continue; }
+      }
+
+      // 현재 열린 파일 UI 갱신
+      if(segments.length){ updateStats(); renderTable(); }
+
+      toast(`✅ 완료 — ${totalFixedFiles}개 파일 저장 / 태그 수정 ${totalFixedSegs}건 / 서브카테고리 변경 ${totalSubChanged}건${skipped ? ` (character ${skipped}개 스킵)` : ''}`, 5000);
+    }
+
+    // ===== Add New Segment =====
+    function openAddSegmentModal(){
+      const modal = document.getElementById('addSegModal');
+      const currentTime = audio ? audio.currentTime : 0;
+      document.getElementById('newSegStart').value = currentTime.toFixed(2);
+      document.getElementById('newSegEnd').value = (currentTime + 3).toFixed(2);
+      document.getElementById('newSegText').value = '';
+      modal.classList.add('show');
+    }
+
+    function closeAddSegmentModal(){
+      document.getElementById('addSegModal').classList.remove('show');
+    }
+
+    function confirmAddSegment(){
+      const start = parseFloat(document.getElementById('newSegStart').value);
+      const end = parseFloat(document.getElementById('newSegEnd').value);
+      const text = document.getElementById('newSegText').value.trim();
+
+      if(!isFinite(start) || !isFinite(end) || start < 0 || end <= start){
+        toast('올바른 시간 범위를 입력하세요');
+        return;
+      }
+
+      if(!text){
+        toast('전사 텍스트를 입력하세요');
+        return;
+      }
+
+      saveHistory();
+
+      // Add new segment
+      segments.push({
+        start: start,
+        end: end,
+        ostart: start,
+        oend: end,
+        text: text,
+        otext: text,
+        lane: 0,
+        isNew: true
+      });
+
+      // Re-sort and re-assign lanes
+      segments.sort((a,b) => a.start - b.start);
+      assignLanes();
+      renderTable();
+      drawTimeline();
+      updateStats();
+      closeAddSegmentModal();
+      toast('새 구간 추가됨');
+    }
+
+    function addNewSegmentDirect(start, end){
+      saveHistory();
+
+      // Add new segment with empty text
+      const newSeg = {
+        start: start,
+        end: end,
+        ostart: start,
+        oend: end,
+        text: '',
+        otext: '',
+        lane: 0,
+        isNew: true
+      };
+
+      segments.push(newSeg);
+
+      // Re-sort and find the new index
+      segments.sort((a,b) => a.start - b.start);
+      const newIdx = segments.indexOf(newSeg);
+
+      assignLanes();
+      renderTable();
+      drawTimeline();
+      updateStats();
+
+      // Focus on the text area of the newly added segment
+      setTimeout(()=>{
+        const textarea = document.querySelector(`textarea[data-idx="${newIdx}"]`);
+        if(textarea){
+          textarea.focus();
+          textarea.scrollIntoView({behavior:'smooth', block:'center'});
+        }
+      }, 100);
+
+      toast('새 구간 추가됨 - 전사를 입력하세요');
+
+      // Play the new segment
+      playRange(start, end);
+    }
+
+    function extractPlainText(raw){
+      return String(raw ?? '')
+        .replace(/<\/[^>]+>/g, ' ')
+        .replace(/<[^>]+>/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function syncTextSegment(idx, raw){
+      if(idx < 0 || idx >= segments.length) return;
+      segments[idx]._rawInner = raw;
+      segments[idx].text = extractPlainText(raw);
+    }
+
+    function beginTextEdit(idx){
+      if(activeTextEditIdx !== idx){
+        saveHistory();
+        activeTextEditIdx = idx;
+      }
+    }
+
+    function endTextEdit(idx){
+      if(activeTextEditIdx === idx) activeTextEditIdx = -1;
+    }
+
+    function flushRowTextarea(idx){
+      const ta = document.querySelector(`textarea[data-idx="${idx}"]`);
+      if(!ta) return;
+      syncTextSegment(idx, ta.value);
+    }
+
+    function flushActiveTextarea(){
+      const el = document.activeElement;
+      if(!el || el.tagName !== 'TEXTAREA' || !el.dataset.idx) return;
+      const idx = +el.dataset.idx;
+      syncTextSegment(idx, el.value);
+    }
+
+    function onTextInputSync(e){
+      const idx = +e.target.dataset.idx;
+      beginTextEdit(idx);
+      syncTextSegment(idx, e.target.value);
+      updateStats();
+    }
+
+    function onTextEdit(e){
+      const idx = +e.target.dataset.idx;
+      const s = segments[idx];
+      const prevRaw = s._rawInner || '';
+      syncTextSegment(idx, e.target.value);
+      endTextEdit(idx);
+      assignLanes();
+      renderTable();
+      drawTimeline();
+      updateStats();
+
+      // 변경 유형 판별 (리포트 분류 기준과 동일하게)
+      const newRaw = s._rawInner || '';
+      const stripTags   = r => r.replace(/<\/[^>]+>/g,' ').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+      const subtagNames = r => [...r.matchAll(/<(\w+)/g)].map(m=>m[1]).join(',');
+      const getMainTagLocal = r => { const m = r.match(/^<([a-zA-Z_가-힣]+)/); return m ? m[1] : '-'; };
+
+      const mainTagChanged    = getMainTagLocal(newRaw) !== getMainTagLocal(prevRaw);
+      const compareText       = r => stripTags(r).replace(/\s/g, '');
+      const textChanged       = compareText(newRaw) !== compareText(prevRaw);
+      const subtagNameChanged = !mainTagChanged && subtagNames(newRaw) !== subtagNames(prevRaw);
+      const normalizeRaw      = r => r.replace(/>\s+/g, '>').replace(/\s+</g, '<').trim();
+      const rawOnlyChanged    = !mainTagChanged && !subtagNameChanged && normalizeRaw(newRaw) !== normalizeRaw(prevRaw) && !textChanged;
+
+      const parts = [];
+      if(mainTagChanged)                      parts.push('메인태그변경');
+      else if(subtagNameChanged || rawOnlyChanged) parts.push('태그변경');
+      if(textChanged)                         parts.push('텍스트수정');
+
+      toast(parts.length ? parts.join('+') : '수정됨');
+    }
+
+    // ===== History Management =====
+    function saveHistory(){
+      // Remove any history after current index (when user made changes after undo)
+      history = history.slice(0, historyIndex + 1);
+
+      // Deep copy segments
+      const snapshot = JSON.parse(JSON.stringify(segments));
+      history.push(snapshot);
+
+      // Limit history size
+      if(history.length > MAX_HISTORY){
+        history.shift();
+      }else{
+        historyIndex++;
+      }
+    }
+
+    function undo(){
+      // subcategory 히스토리 먼저 확인
+      if(subcategoryHistoryIdx >= 0){
+        undoSubcategory();
+        return;
+      }
+      if(historyIndex <= 0){
+        toast('되돌릴 내역이 없습니다');
+        return;
+      }
+
+      historyIndex--;
+      segments = JSON.parse(JSON.stringify(history[historyIndex]));
+
+      assignLanes();
+      renderTable();
+      drawTimeline();
+      updateStats();
+      toast('되돌리기 완료');
+    }
+
+    function deleteAllNewSegments(){
+      const newCount = segments.filter(s => s.isNew).length;
+      if(newCount === 0){ toast('삭제할 신규 구간이 없습니다'); return; }
+      if(!confirm(`${newCount}개의 신규 구간을 모두 삭제하시겠습니까?`)){ return; }
+      saveHistory();
+      segments = segments.filter(s => !s.isNew);
+      assignLanes(); renderTable(); drawTimeline(); updateStats();
+      toast(`${newCount}개의 신규 구간 삭제됨`);
+    }
+
+    function deleteSelectedSegment(){
+      if(selected < 0 || selected >= segments.length){
+        toast('구간을 먼저 선택하세요 (타임라인 또는 목록 클릭)');
+        return;
+      }
+      const s = segments[selected];
+      if(!s.isNew){
+        toast('신규 구간만 삭제할 수 있습니다');
+        return;
+      }
+      saveHistory();
+      segments.splice(selected, 1);
+      selected = -1;
+      assignLanes(); renderTable(); drawTimeline(); updateStats();
+      toast('선택 구간 삭제됨');
+    }
+
+    // ===== Export Data =====
+    function buildTSVRow(s){
+      // All columns must be present in order
+      // Columns: file_id, start_time, end_time, time_match_ok, text, new_transcription_if_x, transcription_ok, error_reason, comment
+
+      let timeMatchOk = 'O';
+      let newTranscription = '';
+      let transcriptionOk = '';
+      let errorReason = '';
+      let comment = '';
+
+      if(s.isNew){
+        // 신규 추가
+        timeMatchOk = 'O';
+        errorReason = '추가 전사';
+      }else{
+        const textChanged = isTextChanged(s);
+        const timeChanged = isTimeChanged(s);
+
+        if(textChanged && timeChanged){
+          // 시간 + 텍스트 모두 변경
+          timeMatchOk = 'X';
+          newTranscription = s.text;
+          transcriptionOk = 'X';
+          errorReason = '시간 수정, 오독';
+          comment = `[${s.text}]로 전사 수정`;
+        }else if(textChanged){
+          // 텍스트만 변경
+          timeMatchOk = 'O';
+          newTranscription = s.text;
+          transcriptionOk = 'X';
+          errorReason = '오독';
+          comment = `[${s.text}]로 전사 수정`;
+        }else if(timeChanged){
+          // 시간만 변경
+          timeMatchOk = 'X';
+          errorReason = '시간 수정';
+        }
+      }
+
+      // Return all columns in order (values only)
+      return [
+        fileId,                           // file_id
+        s.start.toFixed(3),              // start_time
+        s.end.toFixed(3),                // end_time
+        timeMatchOk,                     // time_match_ok
+        s.isNew ? s.text : s.otext,     // text (original text)
+        newTranscription,                // new_transcription_if_x
+        transcriptionOk,                 // transcription_ok
+        errorReason,                     // error_reason
+        comment                          // comment
+      ].join('\t');
+    }
+
+    function copySegment(idx){
+      if(!fileId){
+        toast('파일 ID를 입력하세요 (상단 입력란)');
+        return;
+      }
+
+      const s = segments[idx];
+      const tsv = buildTSVRow(s);
+
+      copyToClipboard(tsv).then(()=>{
+        toast(`구간 #${idx+1} 복사 완료`);
+      }).catch(()=>{
+        toast('복사 실패… 브라우저 권한을 확인하세요');
+      });
+    }
+
+    function exportData(changedOnly){
+      if(!segments.length){
+        toast('내보낼 데이터가 없습니다');
+        return;
+      }
+
+      if(!fileId){
+        toast('파일 ID를 입력하세요 (상단 입력란)');
+        return;
+      }
+
+      let exportSegments = segments;
+      if(changedOnly){
+        exportSegments = segments.filter(s => s.isNew || isRowChanged(s));
+        if(!exportSegments.length){
+          toast('변경/신규 구간이 없습니다');
+          return;
+        }
+      }
+
+      // Build TSV data for Google Sheets (without header)
+      const rows = exportSegments.map(s => buildTSVRow(s));
+      const tsv = rows.join('\n');
+
+      copyToClipboard(tsv).then(()=>{
+        toast(`${changedOnly ? '변경/신규' : '전체'} 데이터 복사 완료 (${rows.length}행)`);
+      }).catch(()=>{
+        toast('복사 실패… 브라우저 권한을 확인하세요');
+      });
+    }
+
+    // ===== Time Shift =====
+    function applyTimeShift(){
+      if(!segments.length){ toast('구간이 없습니다'); return; }
+
+      const delta = parseFloat(document.getElementById('shiftAmount').value);
+      if(!isFinite(delta) || delta === 0){ toast('조정값을 입력하세요 (예: 0.5, -0.2)'); return; }
+
+      const scope = document.getElementById('shiftScope').value;
+      const curTime = audio ? audio.currentTime : 0;
+
+      saveHistory();
+
+      let count = 0;
+      segments.forEach(s => {
+        let apply = false;
+        if(scope === 'all') apply = true;
+        else if(scope === 'after') apply = s.start >= curTime;
+        else if(scope === 'selected') apply = (segments.indexOf(s) === selected);
+
+        if(apply){
+          const newStart = Math.max(0, s.start + delta);
+          const newEnd   = Math.max(newStart + 0.01, s.end + delta);
+          s.start = newStart;
+          s.end   = newEnd;
+          count++;
+        }
+      });
+
+      segments.sort((a,b)=>a.start-b.start);
+      assignLanes();
+      renderTable();
+      drawTimeline();
+      updateStats();
+
+      const sign = delta > 0 ? '+' : '';
+      toast(`${count}개 구간 ${sign}${delta.toFixed(3)}초 이동`);
+    }
+
+    // ===== JSON Save =====
+    async function saveJson(){
+      if(!segments.length){ toast('저장할 데이터가 없습니다'); return; }
+      if(!originalJson){ toast('JSON 파일을 먼저 업로드하세요'); return; }
+
+      // 원본 JSON 깊은 복사
+      const output = JSON.parse(JSON.stringify(originalJson));
+
+      // ===== 발화 추가/삭제/수정 반영 =====
+      // 전략: _msgIdx + _contentIdx로 원본 위치를 추적해 정확하게 교체.
+      // 삭제된 발화(원본에는 있지만 segments에 없는 것)는 content에서 제거.
+      // 신규 발화(isNew)는 타임라인 순서에 맞는 위치에 삽입.
+      const messages = output.messages || [];
+
+      // 1) 원본 content 위치를 key로 하는 수정 맵 생성
+      //    key: "msgIdx:contentIdx" → 해당 위치를 대체할 segment (또는 null = 삭제)
+      const originSegs = segments.filter(s => !s.isNew);
+      const newSegs    = segments.filter(s => s.isNew);
+
+      // 현재 남아있는 원본 발화가 차지하는 key
+      const keptKeys = new Map(); // "msgIdx:contentIdx" → segment
+      originSegs.forEach(seg => {
+        if(seg._msgIdx !== undefined && seg._contentIdx !== undefined){
+          keptKeys.set(`${seg._msgIdx}:${seg._contentIdx}`, seg);
+        }
+      });
+
+      // 2) assistant messages 순회하며 content 재구성
+      //    - speaker content가 keptKeys에 있으면 시간/텍스트 업데이트
+      //    - speaker content가 keptKeys에 없으면 제거 (삭제된 발화)
+      //    - 신규 발화는 타임라인 순서 기준으로 적절한 위치에 삽입
+      let lastAssistantMsgIdx = -1;
+      messages.forEach((msg, mi) => {
+        if(msg.role === 'assistant') lastAssistantMsgIdx = mi;
+      });
+
+      // 전체 정렬된 원본 발화 목록 (msgIdx, contentIdx 순)
+      const sortedOrigSegs = [...originSegs].sort((a, b) =>
+        a._msgIdx !== b._msgIdx ? a._msgIdx - b._msgIdx : a._contentIdx - b._contentIdx
+      );
+
+      // 신규 발화 중복 삽입 방지: 삽입 완료된 신규 발화 추적
+      const insertedNewSegs = new Set();
+
+      // 신규 발화를 각 원본 발화 위치 기준으로 올바른 위치에 삽입하는 헬퍼
+      // curOrigSeg: 현재 원본 발화 (null이면 맨 앞), nextOrigSeg: 다음 원본 발화 (null이면 맨 뒤)
+      function getNewSegsToInsertAfter(curOrigSeg, nextOrigSeg){
+        return newSegs.filter(ns => {
+          if(insertedNewSegs.has(ns)) return false;
+          const afterCur  = curOrigSeg  ? ns.start >= curOrigSeg.end  : true;
+          const beforeNext = nextOrigSeg ? ns.start <  nextOrigSeg.start : true;
+          return afterCur && beforeNext;
+        }).sort((a,b) => a.start - b.start);
+      }
+
+      messages.forEach((msg, mi) => {
+        if(msg.role !== 'assistant') return;
+        const oldContents = msg.content || [];
+        const newContents = [];
+
+        oldContents.forEach((c, ci) => {
+          const key = `${mi}:${ci}`;
+          if(c.type === 'text' && c.value && /<speaker\s+timestamp=/.test(c.value)){
+            // speaker content
+            if(keptKeys.has(key)){
+              // 유지 및 업데이트
+              const seg = keptKeys.get(key);
+              let innerContent = seg._rawInner || '';
+              const origMatch = c.value.match(/<speaker\s+timestamp=[0-9.,]+>([\s\S]*?)<\/speaker>/);
+              const origInner = origMatch ? origMatch[1] : '';
+              innerContent = seg._rawInner || origInner;
+              if(seg.text !== seg.otext){
+                innerContent = rebuildInnerWithText(innerContent, seg.text);
+              }
+              const newTimestamp = `${seg.start.toFixed(2)},${seg.end.toFixed(2)}`;
+              newContents.push({
+                ...c,
+                value: `<speaker timestamp=${newTimestamp}>${innerContent}</speaker>`
+              });
+            }
+            // else: 삭제된 발화 → newContents에 추가 안 함 (제거)
+
+            // 현재 content 뒤, 다음 content 앞에 삽입할 신규 발화 찾기
+            const curSeg = keptKeys.get(key); // 삭제된 경우 undefined
+            const nextOrigSeg = sortedOrigSegs.find(s =>
+              s._msgIdx > mi || (s._msgIdx === mi && s._contentIdx > ci)
+            );
+            const toInsert = getNewSegsToInsertAfter(curSeg || null, nextOrigSeg || null);
+            toInsert.forEach(ns => {
+              insertedNewSegs.add(ns);
+              newContents.push({
+                type: 'text',
+                value: `<speaker timestamp=${ns.start.toFixed(2)},${ns.end.toFixed(2)}><normal>${ns.text}</normal></speaker>`
+              });
+            });
+
+          } else {
+            // speaker가 아닌 content는 그대로 유지
+            newContents.push(c);
+          }
+        });
+
+        msg.content = newContents;
+      });
+
+      // 모든 원본 발화보다 앞에 오는 신규 발화 처리
+      const firstOrigSeg = sortedOrigSegs[0] || null;
+      const beforeAllNew = newSegs.filter(ns =>
+        !insertedNewSegs.has(ns) && (firstOrigSeg ? ns.start < firstOrigSeg.start : false)
+      ).sort((a,b) => a.start - b.start);
+      if(beforeAllNew.length && lastAssistantMsgIdx >= 0){
+        const targetMsg = messages[lastAssistantMsgIdx];
+        const insertItems = beforeAllNew.map(ns => {
+          insertedNewSegs.add(ns);
+          return {
+            type: 'text',
+            value: `<speaker timestamp=${ns.start.toFixed(2)},${ns.end.toFixed(2)}><normal>${ns.text}</normal></speaker>`
+          };
+        });
+        const firstSpeakerIdx = targetMsg.content.findIndex(c => c.type === 'text' && c.value && /<speaker/.test(c.value));
+        const insertAt = firstSpeakerIdx >= 0 ? firstSpeakerIdx : 0;
+        targetMsg.content.splice(insertAt, 0, ...insertItems);
+      }
+
+      // 아직 삽입되지 않은 신규 발화 (원본 발화가 없는 케이스 포함) → 마지막에 추가
+      const remaining = newSegs.filter(ns => !insertedNewSegs.has(ns)).sort((a,b) => a.start - b.start);
+      if(remaining.length && lastAssistantMsgIdx >= 0){
+        const targetMsg = messages[lastAssistantMsgIdx];
+        remaining.forEach(ns => {
+          targetMsg.content.push({
+            type: 'text',
+            value: `<speaker timestamp=${ns.start.toFixed(2)},${ns.end.toFixed(2)}><normal>${ns.text}</normal></speaker>`
+          });
+        });
+      }
+
+      // ===== log 섹션 추가 =====
+      const savedAt = new Date();
+      const changedCount = segments.filter(s => !s.isNew && isRowChanged(s)).length;
+      const newCount    = segments.filter(s => s.isNew).length;
+
+      // 한국 시간(KST = UTC+9) ISO 문자열 생성
+      function toKSTISOString(date){
+        const kst = new Date(date.getTime() + 9 * 60 * 60 * 1000);
+        return kst.toISOString().replace('Z', '+09:00');
+      }
+
+      // 재생 시간 확정
+      flushPlayback();
+      const totalPlayback = getTotalPlaybackSeconds();
+      const audioDuration = Math.round(dur || 0);
+
+      // 기존 log 배열 유지 (누적)
+      const prevLogs = Array.isArray(output.log)
+        ? output.log
+        : (output.log ? [output.log] : []);
+
+      const isFirstSave = prevLogs.length === 0;
+      // 이번 세션에서 실제로 수정한 게 있는지 (historyIndex > 0 이면 saveHistory가 한 번 이상 호출됨)
+      const hasChanges  = historyIndex > 0;
+
+      // 변경사항 없고 첫 저장도 아니면 로그 미갱신 (스킵 케이스)
+      if(!isFirstSave && !hasChanges){
+        // log 그대로 유지, content만 저장
+        output.log = prevLogs;
+      } else {
+        const newLogEntry = {
+          worker          : workerName || 'unknown',
+          started_at      : sessionStartedAt ? toKSTISOString(sessionStartedAt) : null,
+          saved_at        : toKSTISOString(savedAt),
+          active_seconds  : getActiveSeconds(),
+          audio_duration  : audioDuration,
+          playback_seconds: totalPlayback,
+          avg_playback_speed: getAvgPlaybackSpeed() ?? playbackRate,
+          playback_by_speed : Object.keys(playbackBySpeed).length ? {...playbackBySpeed} : null,
+          changed_count   : changedCount,
+          new_count       : newCount
+        };
+        // 체크섬 생성
+        newLogEntry.checksum = await calcChecksum(newLogEntry);
+        output.log = [...prevLogs, newLogEntry];
+      }
+
+      const lastLog = Array.isArray(output.log) && output.log.length
+        ? output.log[output.log.length - 1] : (output.log || {});
+
+      const jsonStr = JSON.stringify(output, null, 2);
+      const saveName = (fileId || (originalJson.id || 'output')) + '_eval.json';
+      const mins = Math.floor((lastLog.active_seconds || 0) / 60);
+      const secs = (lastLog.active_seconds || 0) % 60;
+
+      if(outputDirHandle){
+        // 폴더 저장
+        try {
+          const fileHandle = await outputDirHandle.getFileHandle(saveName, { create: true });
+          const writable = await fileHandle.createWritable();
+          await writable.write(jsonStr);
+          await writable.close();
+          // evalFileMap 갱신 (다음 로드 시 반영)
+          evalFileMap[fileId] = new File([jsonStr], saveName, {type:'application/json'});
+          document.getElementById('saveFolderStatus').textContent = `✅ 저장 완료: ${outputDirHandle.name}/${saveName}`;
+          toast(`저장 완료 · ${mins}분 ${secs}초 · 변경 ${changedCount} 신규 ${newCount}`);
+          onFileSaved();
+        } catch(err) {
+          console.error(err);
+          toast('폴더 저장 실패 — 저장 폴더를 다시 선택해주세요');
+          outputDirHandle = null;
+          document.getElementById('saveFolderStatus').textContent = '저장 폴더 미선택 (선택 시 폴더에 직접 저장)';
+        }
+      } else {
+        // 폴더 미선택 → 폴더 선택 팝업 띄우고 바로 저장
+        if(!window.showDirectoryPicker){
+          // File System API 미지원 브라우저만 다운로드로 대체
+          triggerDownload(jsonStr, saveName);
+          document.getElementById('saveFolderStatus').textContent = `✅ 다운로드 완료: ${saveName}`;
+          toast(`저장 완료 · ${mins}분 ${secs}초 · 변경 ${changedCount} 신규 ${newCount}`);
+        } else {
+          try {
+            const dir = await window.showDirectoryPicker({ mode: 'readwrite' });
+            outputDirHandle = dir;
+            document.getElementById('saveFolderStatus').textContent = `📁 저장 폴더: ${dir.name}`;
+            const fileHandle = await outputDirHandle.getFileHandle(saveName, { create: true });
+            const writable = await fileHandle.createWritable();
+            await writable.write(jsonStr);
+            await writable.close();
+            // evalFileMap 갱신
+            evalFileMap[fileId] = new File([jsonStr], saveName, {type:'application/json'});
+            document.getElementById('saveFolderStatus').textContent = `✅ 저장 완료: ${dir.name}/${saveName}`;
+            toast(`저장 완료 · ${mins}분 ${secs}초 · 변경 ${changedCount} 신규 ${newCount}`);
+            onFileSaved();
+            await scanCompletedFiles();
+          } catch(e){
+            if(e.name !== 'AbortError') toast('저장 실패');
+            else toast('폴더 선택 취소됨 — 저장되지 않았습니다');
+          }
+        }
+      }
+    }
+
+    function triggerDownload(content, filename){
+      const blob = new Blob([content], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    async function pickSaveFolder(){
+      // 포커스 즉시 해제 (스페이스바 재트리거 방지)
+      document.activeElement?.blur();
+      if(!window.showDirectoryPicker){
+        toast('이 브라우저는 폴더 선택을 지원하지 않습니다 (Chrome 권장)');
+        return;
+      }
+      try {
+        const dir = await window.showDirectoryPicker({ mode: 'readwrite' });
+        outputDirHandle = dir;
+        document.getElementById('saveFolderStatus').textContent = `📁 ${dir.name}`;
+        // 저장 폴더 설정 완료 → 노란 강조 해제
+        document.getElementById('pickSaveFolderBtn').classList.remove('btn-urgent');
+        toast(`저장 폴더 설정됨: ${dir.name}`);
+        await scanCompletedFiles();
+        // 현재 파일이 열려있으면 eval 파일 확인 후 리로드
+        if(jsonFileList.length && jsonFileIndex >= 0){
+          await loadFileByIndex(jsonFileIndex);
+        }
+      } catch(e) {
+        if(e.name === 'AbortError'){
+          // 취소/닫기 → 강조 유지 + 경고
+          document.getElementById('pickSaveFolderBtn').classList.add('btn-urgent');
+          toast('⚠️ 저장 폴더를 설정해야 작업 내용을 저장할 수 있어요', 3000);
+        } else {
+          toast('폴더 선택 실패');
+        }
+      }
+    }
+
+    // ===== Folder Navigation =====
+    let audioFileMap = {}; // baseName -> File
+    let evalFileMap  = {}; // baseName -> File (_eval.json)
+
+    async function onFolderSelected(e){
+      const allFiles = Array.from(e.target.files);
+
+      // JSON 파일 목록 (_eval 제외)
+      const jsonFiles = allFiles
+        .filter(f => f.name.endsWith('.json') && !f.name.endsWith('_eval.json'))
+        .sort((a,b) => a.name.localeCompare(b.name));
+
+      if(!jsonFiles.length){ toast('폴더 내 JSON 파일이 없습니다'); return; }
+
+      // 오디오 파일 맵
+      audioFileMap = {};
+      const audioExts = ['.wav','.mp3','.m4a','.ogg','.flac'];
+      allFiles.forEach(f => {
+        const ext = '.' + f.name.split('.').pop().toLowerCase();
+        if(audioExts.includes(ext)){
+          const base = f.name.slice(0, -(ext.length));
+          audioFileMap[base] = f;
+        }
+      });
+
+      // eval 파일 맵 (폴더 내 _eval.json)
+      evalFileMap = {};
+      allFiles.forEach(f => {
+        if(f.name.endsWith('_eval.json')){
+          const base = f.name.replace('_eval.json','');
+          evalFileMap[base] = f;
+        }
+      });
+
+      jsonFileList = jsonFiles;
+      jsonFileIndex = 0;
+
+      document.getElementById('navBar').style.display = 'flex';
+      document.getElementById('navBarHint').style.display = 'none';
+
+      // 폴더 불러오기 완료 → 빨간 강조 해제, 저장 폴더 바로 설정 유도
+      document.getElementById('folderPickBtn2').classList.remove('btn-urgent');
+      document.getElementById('folderPickBtn').classList.remove('btn-urgent');
+
+      buildFileListDropdown();
+      await scanCompletedFiles();
+      await loadFileByIndex(0);
+      toast(`${jsonFileList.length}개 JSON 파일 로드됨`);
+
+      // 저장 폴더 미설정 시 버튼 강조 + 딜레이 후 안내
+      if(!outputDirHandle){
+        document.getElementById('pickSaveFolderBtn').classList.add('btn-urgent');
+        setTimeout(()=> toast('📁 저장 폴더를 설정해 주세요', 2500), 1800);
+      }
+    }
+
+    function buildFileListDropdown(){
+      const ul = document.getElementById('fileListUl');
+      ul.innerHTML = '';
+      jsonFileList.forEach((f, i) => {
+        const base = f.name.replace('.json','');
+        const hasAudio = !!audioFileMap[base];
+        const isDone = completedFiles.has(base);
+        const li = document.createElement('li');
+        li.style.cssText = 'padding:8px 14px;cursor:pointer;font-size:13px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.05);color:' + (isDone ? '#9ce7bb' : '#c3ccd8') + ';transition:background .12s ease;';
+        li.innerHTML = `<span>${base}</span><span style="font-size:12px;font-weight:700;">${isDone ? '<span style="color:#58c58d;">✓</span>' : (hasAudio ? '<span style="color:#a78bfa;">♪</span>' : '')}</span>`;
+        li.addEventListener('mouseenter', ()=> li.style.background='rgba(255,255,255,.05)');
+        li.addEventListener('mouseleave', ()=> li.style.background = i===jsonFileIndex ? 'rgba(143,183,255,.10)' : '');
+        li.addEventListener('click', (e)=>{
+          e.stopPropagation();
+          document.getElementById('fileListDropdown').style.display = 'none';
+          loadFileByIndex(i);
+        });
+        li.dataset.listIdx = i;
+        ul.appendChild(li);
+      });
+    }
+
+    function updateFileListDropdownHighlight(){
+      const items = document.querySelectorAll('#fileListUl li');
+      items.forEach((li, i) => {
+        const base = jsonFileList[i]?.name.replace('.json','') || '';
+        const isDone = completedFiles.has(base);
+        const hasAudio = !!audioFileMap[base];
+        li.style.background = i === jsonFileIndex ? 'rgba(143,183,255,.12)' : '';
+        const nameSpan = li.querySelector('span:first-child');
+        if(nameSpan) nameSpan.style.color = isDone ? '#9ce7bb' : '#c3ccd8';
+        const iconSpan = li.querySelector('span:last-child');
+        if(iconSpan) iconSpan.innerHTML = isDone ? '<span style="color:#58c58d;font-weight:700;">✓</span>' : (hasAudio ? '<span style="color:#a78bfa;">♪</span>' : '');
+      });
+    }
+
+    async function loadFileByIndex(idx){
+      if(idx < 0 || idx >= jsonFileList.length) return;
+      jsonFileIndex = idx;
+      const file = jsonFileList[idx];
+      const base = file.name.replace('.json','');
+
+      // eval 파일 우선 로드 (폴더 내 _eval.json 또는 저장 폴더)
+      let jsonToLoad = null;
+      let loadedFromEval = false;
+
+      // 1순위: 폴더 input에서 읽은 eval 파일
+      if(evalFileMap[base]){
+        try {
+          const evalText = await evalFileMap[base].text();
+          jsonToLoad = JSON.parse(evalText);
+          loadedFromEval = true;
+        } catch(e){ jsonToLoad = null; }
+      }
+
+      // 2순위: outputDirHandle에서 eval 파일
+      if(!jsonToLoad && outputDirHandle){
+        try {
+          const evalHandle = await outputDirHandle.getFileHandle(`${base}_eval.json`);
+          const evalFile = await evalHandle.getFile();
+          const evalText = await evalFile.text();
+          jsonToLoad = JSON.parse(evalText);
+          loadedFromEval = true;
+        } catch(e){ jsonToLoad = null; }
+      }
+
+      // eval 없으면 원본 로드
+      if(!jsonToLoad){
+        const text = await file.text();
+        try { jsonToLoad = JSON.parse(text); } catch(e){ toast('JSON 파싱 실패: ' + e.message); return; }
+      }
+
+      // originalJson: eval 있으면 eval 기준 (metadata 등 보존), 없으면 원본
+      const origText = await file.text();
+      let origJson;
+      try { origJson = JSON.parse(origText); } catch(e){ origJson = jsonToLoad; }
+
+      if(loadedFromEval){
+        // 저장 베이스는 eval (metadata 변경사항 유지)
+        originalJson = jsonToLoad;
+      } else {
+        originalJson = origJson;
+      }
+
+      const parsed = parseJsonLmm(jsonToLoad);
+      if(!parsed.length){ toast('구간 데이터 없음'); return; }
+
+      // eval 로드 시 o* 값들은 원본 기준으로 재설정 (변경 감지용)
+      if(loadedFromEval){
+        const origParsed = parseJsonLmm(origJson);
+        parsed.forEach((seg, i) => {
+          if(origParsed[i]){
+            seg.ostart     = origParsed[i].start;
+            seg.oend       = origParsed[i].end;
+            seg.otext      = origParsed[i].text;
+            seg._oRawInner = origParsed[i]._rawInner;
+          }
+        });
+      }
+
+      segments = parsed;
+      const fixedCount2 = fixViolations(segments, detectFileType(base));
+      history = [JSON.parse(JSON.stringify(segments))];
+      historyIndex = 0;
+      subcategoryHistory = []; subcategoryHistoryIdx = -1;
+      startSession();
+      if(fixedCount2) toast(`위반 ${fixedCount2}개 자동수정됨`, 2000);
+
+      // fileId 자동 설정
+      fileId = base;
+      document.getElementById('fileIdInput').value = fileId;
+      document.getElementById('xlsName').textContent = loadedFromEval
+        ? `${base}_eval.json ✓` : file.name;
+      document.getElementById('xlsMeta').textContent = loadedFromEval
+        ? '저장된 eval 파일 로드됨' : `${(file.size/1024).toFixed(1)}KB`;
+
+      assignLanes(); renderTable(); drawTimeline(); updateStats();
+      updateNavBar();
+      updateFileListDropdownHighlight();
+
+      // 오디오 자동 매칭
+      if(audioFileMap[base]){
+        await loadAudioFile(audioFileMap[base]);
+      } else {
+        audio.src = '';
+        audioBuffer = null;
+        dur = 0; view0 = 0; view1 = 0;
+        drawEmpty();
+        document.getElementById('audName').textContent = '오디오 없음 (매칭 실패)';
+        document.getElementById('audMeta').textContent = `${base}.wav 파일을 폴더에 넣어주세요`;
+      }
+
+      
+    }
+
+    async function navigateFile(dir){
+      const next = jsonFileIndex + dir;
+      if(next < 0 || next >= jsonFileList.length) return;
+
+      // 이동 전 재생 중이면 멈추고 재생 시간 확정
+      if(audio && !audio.paused) audio.pause();
+      flushPlayback();
+
+      // 다음 파일로 이동 시 현재 파일 자동 저장 (저장 폴더 설정된 경우에만)
+      if(dir > 0 && segments.length && originalJson && outputDirHandle){
+        await saveJson();
+        loadFileByIndex(next);
+        return;
+      }
+
+      loadFileByIndex(next);
+    }
+
+    // 완료된 파일 Set
+    let completedFiles = new Set();
+
+    async function scanCompletedFiles(){
+      completedFiles = new Set();
+      if(!outputDirHandle) return;
+      try {
+        for await (const entry of outputDirHandle.values()){
+          if(entry.kind === 'file' && entry.name.endsWith('_eval.json')){
+            completedFiles.add(entry.name.replace('_eval.json',''));
+          }
+        }
+      } catch(e){ console.warn('scanCompletedFiles:', e); }
+      updateNavBar();
+      updateFileListDropdownHighlight();
+    }
+
+    function updateNavBar(){
+      if(!jsonFileList.length) return;
+      const file = jsonFileList[jsonFileIndex];
+      const baseName = file.name.replace('.json','');
+      const isDone = completedFiles.has(baseName);
+
+      document.getElementById('navFileName').textContent = baseName;
+      document.getElementById('navProgress').textContent = `${jsonFileIndex+1} / ${jsonFileList.length}`;
+      document.getElementById('navDoneMark').style.display = isDone ? 'inline' : 'none';
+      document.getElementById('prevFileBtn').disabled = jsonFileIndex === 0;
+      document.getElementById('nextFileBtn').disabled = jsonFileIndex === jsonFileList.length-1;
+    }
+
+    function onFileSaved(){
+      if(fileId) completedFiles.add(fileId);
+      updateNavBar();
+      updateFileListDropdownHighlight();
+      // 다음 파일이 있으면 자동 이동 (다음 ▶ 버튼 또는 💾 저장 후)
+      if(jsonFileList.length && jsonFileIndex < jsonFileList.length - 1){
+        loadFileByIndex(jsonFileIndex + 1);
+      }
+    }
+
+    // ===== Report Generation =====
+    async function generateReport(){
+      if(!outputDirHandle){
+        toast('⚠️ 저장 폴더를 먼저 설정해주세요', 2400);
+        return;
+      }
+      if(!jsonFileList.length){
+        toast('⚠️ 원본 폴더를 먼저 불러와주세요', 2400);
+        return;
+      }
+
+      toast('📊 리포트 생성 중...', 60000);
+
+      // 원본 파일 맵 (base → File)
+      const origMap = {};
+      jsonFileList.forEach(f => {
+        origMap[f.name.replace('.json','')] = f;
+      });
+
+      // eval 파일 목록 — 원본과 매칭되는 것만
+      const evalEntries = [];
+      try {
+        for await (const entry of outputDirHandle.values()){
+          if(entry.kind === 'file' && entry.name.endsWith('_eval.json')){
+            const base = entry.name.replace('_eval.json','');
+            if(origMap[base]) evalEntries.push({ entry, base });
+          }
+        }
+      } catch(e){ toast('리포트 생성 실패: 저장 폴더 접근 오류'); return; }
+
+      if(!evalEntries.length){
+        toast('원본과 매칭되는 eval 파일이 없습니다', 2000);
+        return;
+      }
+
+      const summaryRows = [];
+      const detailRows  = [];
+
+      for(const { entry, base } of evalEntries){
+        let evalJson, origJson;
+
+        try {
+          const evalFile = await entry.getFile();
+          evalJson = JSON.parse(await evalFile.text());
+        } catch(e){ continue; }
+
+        try {
+          origJson = JSON.parse(await origMap[base].text());
+        } catch(e){ continue; } // 원본 파싱 실패 시 스킵
+
+        const evalSegs = parseJsonLmm(evalJson);
+        const origSegs = parseJsonLmm(origJson);
+
+        // log 배열 처리 (구버전 객체 호환)
+        const allLogs = Array.isArray(evalJson.log)
+          ? evalJson.log
+          : (evalJson.log ? [evalJson.log] : []);
+        const log = allLogs.length ? allLogs[allLogs.length - 1] : {};
+        const subcategory = evalJson.metadata?.subcategory || '';
+
+        // 체크섬 검증
+        const checksumResults = await Promise.all(allLogs.map(l => verifyChecksum(l)));
+
+        let changedCount = 0, newCount = 0;
+        const maxLen = Math.max(evalSegs.length, origSegs.length);
+
+        for(let i = 0; i < maxLen; i++){
+          const es = evalSegs[i];
+          const os = origSegs[i];
+
+          // 신규 추가
+          if(!os && es){
+            newCount++;
+            detailRows.push([
+              escapeCSV(base),
+              i + 1,
+              '신규추가',
+              '', '',
+              es.start.toFixed(3), es.end.toFixed(3),
+              '', '',
+              '',
+              escapeCSV(es._rawInner || es.text)
+            ]);
+            continue;
+          }
+
+          if(!es) continue;
+
+          const timeChanged    = Math.abs(es.start - os.start) > 0.01 || Math.abs(es.end - os.end) > 0.01;
+          const normalizeRaw   = r => (r||'').replace(/>\s+/g, '>').replace(/\s+</g, '<').trim();
+          const rawChanged     = normalizeRaw(es._rawInner) !== normalizeRaw(os._rawInner);
+          const mainTagChanged = getMainTag(es._rawInner) !== getMainTag(os._rawInner);
+          const stripTags      = s => s.replace(/<\/[^>]+>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+          const compareText    = s => stripTags(s).replace(/\s/g, '');
+          const textChanged    = compareText(es._rawInner || '') !== compareText(os._rawInner || '');
+          const subtagNames    = s => [...s.matchAll(/<(\w+)/g)].map(m => m[1]).join(',');
+          const subtagNameChanged = !mainTagChanged && subtagNames(es._rawInner || '') !== subtagNames(os._rawInner || '');
+          const subtagChanged  = !mainTagChanged && rawChanged && !textChanged;
+
+          if(!timeChanged && !rawChanged) continue;
+
+          changedCount++;
+
+          const types = [];
+          if(timeChanged)              types.push('시간수정');
+          if(mainTagChanged)           types.push('메인태그변경');
+          else if(subtagNameChanged)   types.push('태그변경');
+          else if(subtagChanged)       types.push('태그변경');
+          if(textChanged)              types.push('텍스트수정');
+
+          detailRows.push([
+            escapeCSV(base),
+            i + 1,
+            types.join('+'),
+            os.start.toFixed(3), os.end.toFixed(3),
+            timeChanged ? es.start.toFixed(3) : '',
+            timeChanged ? es.end.toFixed(3)   : '',
+            getMainTag(os._rawInner),
+            mainTagChanged ? getMainTag(es._rawInner) : '',
+            escapeCSV(os._rawInner || os.text),
+            rawChanged ? escapeCSV(es._rawInner || es.text) : ''
+          ]);
+        }
+
+        // 이상치 플래그
+        const flags = [];
+        const ratio = log.playback_ratio ?? null;
+        if(ratio !== null && ratio < 30) flags.push('재생부족');
+        if((log.active_seconds || 0) < 3 && (log.audio_duration || 0) > 10) flags.push('작업시간부족');
+        const checksumFailed = checksumResults.some(r => r === false);
+        if(checksumFailed) flags.push('⚠️변조의심');
+        const workCount = allLogs.length;
+        const totalActive = allLogs.reduce((s,l) => s + (l.active_seconds || 0), 0);
+        const totalPlayback = allLogs.reduce((s,l) => s + (l.playback_seconds || 0), 0);
+
+        summaryRows.push([
+          escapeCSV(base),
+          evalSegs.length,
+          changedCount,
+          newCount,
+          escapeCSV(subcategory),
+          escapeCSV(log.worker        || ''),
+          workCount,
+          totalActive,
+          log.audio_duration != null ? log.audio_duration : '',
+          totalPlayback,
+          log.playback_ratio != null ? log.playback_ratio + '%' : '',
+          escapeCSV(log.saved_at      || ''),
+          flags.length ? escapeCSV(flags.join(',')) : ''
+        ]);
+      }
+
+      // 파일명 prefix
+      const kstNow = new Date(Date.now() + 9*60*60*1000);
+      const stamp  = kstNow.toISOString().slice(0,19).replace('T','_').replace(/:/g,'');
+      const prefix = `report_${workerName ? workerName + '_' : ''}${stamp}`;
+      const BOM    = '\uFEFF';
+
+      const summaryHeader = ['fileId','총발화수','변경수','신규추가수','서브카테고리','작업자','작업횟수','누적작업시간(초)','오디오길이(초)','누적재생시간(초)','마지막재생비율','저장시각','플래그'];
+      const detailHeader  = ['fileId','구간번호','변경유형','원본시작','원본종료','수정시작','수정종료','원본메인태그','수정메인태그','원본텍스트(태그포함)','수정텍스트(태그포함)'];
+
+      const summaryCSV = BOM + [summaryHeader.join(','), ...summaryRows.map(r=>r.join(','))].join('\r\n');
+      const detailCSV  = BOM + [detailHeader.join(','),  ...detailRows.map(r=>r.join(','))].join('\r\n');
+
+      // ── 변경유형 집계 ──
+      const typeCount = {};
+      for(const r of detailRows){
+        const t = r[2]; // 변경유형 컬럼
+        typeCount[t] = (typeCount[t] || 0) + 1;
+      }
+      const typeSorted = Object.entries(typeCount).sort((a,b) => b[1]-a[1]);
+
+      // ── 파일별 변경수 집계 (summary 기반) ──
+      const fileChanges = summaryRows.map(r => ({ id: r[0].replace(/"/g,''), changed: Number(r[2]) }))
+        .filter(r => r.changed > 0)
+        .sort((a,b) => b.changed - a.changed)
+        .slice(0, 20);
+
+      // ── HTML 리포트 생성 ──
+      const maxTypeCount = typeSorted.length ? typeSorted[0][1] : 1;
+      const maxFileChange = fileChanges.length ? fileChanges[0].changed : 1;
+
+      const palette = ['#4f8ef7','#f7824f','#4fc97a','#f7d24f','#a084f7','#f74f7e','#4fcff7','#f7a84f','#7ef74f','#c44ff7'];
+      const col = i => palette[i % palette.length];
+
+      const typeBars = typeSorted.map(([ t, n ], i) => {
+        const pct = Math.round(n / maxTypeCount * 100);
+        return `
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;">
+          <div style="width:190px;font-size:12px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ccc;" title="${t}">${t}</div>
+          <div style="flex:1;background:#2a2a3a;border-radius:4px;height:22px;position:relative;">
+            <div style="width:${pct}%;background:${col(i)};height:100%;border-radius:4px;transition:width .4s;"></div>
+            <span style="position:absolute;right:6px;top:3px;font-size:12px;color:#fff;font-weight:600;">${n}</span>
+          </div>
+        </div>`;
+      }).join('');
+
+      const fileBars = fileChanges.map((r, i) => {
+        const pct = Math.round(r.changed / maxFileChange * 100);
+        const shortId = r.id.replace('lmm-emotion-','');
+        return `
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;">
+          <div style="width:110px;font-size:12px;text-align:right;white-space:nowrap;color:#ccc;">${shortId}</div>
+          <div style="flex:1;background:#2a2a3a;border-radius:4px;height:22px;position:relative;">
+            <div style="width:${pct}%;background:${col(i)};height:100%;border-radius:4px;"></div>
+            <span style="position:absolute;right:6px;top:3px;font-size:12px;color:#fff;font-weight:600;">${r.changed}</span>
+          </div>
+        </div>`;
+      }).join('');
+
+      const totalChanged = detailRows.filter(r => r[2] !== '신규추가').length;
+      const totalFiles   = summaryRows.length;
+      const newAdded     = summaryRows.reduce((s,r) => s + Number(r[3]||0), 0);
+      const totalSegs    = summaryRows.reduce((s,r) => s + Number(r[1]||0), 0);
+
+      const reportHtml = `<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>품질검수 리포트 — ${workerName || '알수없음'} ${stamp}</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #1a1a2e; color: #e0e0e0; font-family: 'Malgun Gothic', sans-serif; padding: 32px; }
+  h1 { font-size: 20px; color: #fff; margin-bottom: 6px; }
+  .sub { font-size: 13px; color: #888; margin-bottom: 28px; }
+  .cards { display: flex; gap: 16px; margin-bottom: 32px; flex-wrap: wrap; }
+  .card { background: #22223a; border-radius: 10px; padding: 18px 24px; min-width: 140px; flex: 1; }
+  .card-label { font-size: 12px; color: #888; margin-bottom: 4px; }
+  .card-val { font-size: 28px; font-weight: 700; color: #fff; }
+  .section { background: #22223a; border-radius: 10px; padding: 22px 24px; margin-bottom: 24px; }
+  .section-title { font-size: 14px; font-weight: 700; color: #aaa; margin-bottom: 16px; letter-spacing: .04em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<h1>품질검수 리포트</h1>
+<div class="sub">작업자: <b style="color:#fff">${workerName || '—'}</b> &nbsp;|&nbsp; 생성: ${stamp.replace('_',' ').replace(/(\d{2})(\d{2})(\d{2})$/,'$1:$2:$3')}</div>
+
+<div class="cards">
+  <div class="card"><div class="card-label">처리 파일</div><div class="card-val">${totalFiles}</div></div>
+  <div class="card"><div class="card-label">총 변경 구간</div><div class="card-val">${totalChanged}<span style="font-size:15px;font-weight:400;color:#888"> / ${totalSegs}</span></div></div>
+  <div class="card"><div class="card-label">신규 추가</div><div class="card-val">${newAdded}</div></div>
+  <div class="card"><div class="card-label">변경 유형 수</div><div class="card-val">${typeSorted.length}</div></div>
+</div>
+
+<div class="section">
+  <div class="section-title">변경 유형별 건수</div>
+  ${typeBars || '<div style="color:#666">데이터 없음</div>'}
+</div>
+
+<div class="section">
+  <div class="section-title">파일별 변경 구간 수 (상위 20)</div>
+  ${fileBars || '<div style="color:#666">데이터 없음</div>'}
+</div>
+</body>
+</html>`;
+
+      for(const [name, content] of [
+        [`${prefix}_summary.csv`, summaryCSV],
+        [`${prefix}_detail.csv`,  detailCSV],
+        [`${prefix}_report.html`, reportHtml]
+      ]){
+        try {
+          const fh = await outputDirHandle.getFileHandle(name, { create: true });
+          const w  = await fh.createWritable();
+          await w.write(content);
+          await w.close();
+        } catch(e){
+          triggerDownload(content, name);
+        }
+      }
+
+      toast(`✅ 리포트 완료 — 파일 ${summaryRows.length}개 / 변경구간 ${detailRows.length}행`, 3000);
+    }
+
+    function escapeCSV(val){
+      if(val == null) return '';
+      const s = String(val);
+      if(s.includes(',') || s.includes('"') || s.includes('\n') || s.includes('\r')){
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+      return s;
+    }
+
+    // ===== Tag Editor =====
+    function openTagModal(idx){
+      flushActiveTextarea();
+      flushRowTextarea(idx);
+      endTextEdit(idx);
+      tagEditIdx = idx;
+      const s = segments[idx];
+      const raw = s._rawInner || '';
+      document.getElementById('tagEditorArea').value = raw;
+      updateTagPreview();
+      document.getElementById('tagModal').classList.add('show');
+      setTimeout(()=> document.getElementById('tagEditorArea').focus(), 50);
+    }
+
+    function closeTagModal(){
+      document.getElementById('tagModal').classList.remove('show');
+      tagEditIdx = -1;
+    }
+
+    function updateTagPreview(){
+      const raw = document.getElementById('tagEditorArea').value;
+      const text = raw.replace(/<\/[^>]+>/g,' ').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+      document.getElementById('tagPreviewText').textContent = text || '(비어있음)';
+    }
+
+    function confirmTagEdit(){
+      if(tagEditIdx < 0) return;
+      flushActiveTextarea();
+      const raw = document.getElementById('tagEditorArea').value;
+      const s = segments[tagEditIdx];
+      saveHistory();
+      s._rawInner = raw;
+      // 텍스트도 업데이트
+      s.text = extractPlainText(raw);
+      renderTable();
+      updateStats();
+      closeTagModal();
+      toast('태그 편집 완료');
+    }
+
+    /**
+     * 원본 innerContent의 태그 구조를 유지하면서 텍스트만 newText로 교체
+     * 태그 밖 텍스트 노드를 newText로 대체
+     */
+    function rebuildInnerWithText(rawInner, newText){
+      // 태그 목록 추출 (순서 유지)
+      const tags = [];
+      const tagRe = /<[^>]+>/g;
+      let tm;
+      while((tm = tagRe.exec(rawInner)) !== null) tags.push(tm[0]);
+
+      if(!tags.length) return newText;
+
+      // 단일 래퍼 태그들 + 내용을 유지하되 말미 텍스트 교체
+      // 전략: 기존 구조에서 텍스트 노드만 newText로 합산 교체
+      // 간단하게: innerContent 태그 구조 그대로 + 텍스트를 newText로
+      const stripped = rawInner.replace(/<[^>]+>/g, '').trim();
+      if(!stripped) return rawInner; // 텍스트 없으면 그대로
+
+      // 원본에서 첫 텍스트 노드 위치를 newText로 교체
+      return rawInner.replace(stripped, newText);
+    }
+
+    function copyToClipboard(str){
+      if(navigator.clipboard && window.isSecureContext){
+        return navigator.clipboard.writeText(str);
+      }else{
+        const ta=document.createElement('textarea');
+        ta.value=str; ta.style.position='fixed'; ta.style.left='-9999px';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        return new Promise((res,rej)=>{
+          try{ const ok=document.execCommand('copy'); document.body.removeChild(ta); ok?res():rej(); }
+          catch(e){ document.body.removeChild(ta); rej(e); }
+        });
+      }
+    }
+
+    // ===== Segment Editing =====
+    function startSegmentEdit(e, idx, mode) {
+      e.stopPropagation();
+      e.preventDefault();
+
+      segEditMode = mode;
+      segEditIdx = idx;
+      segEditStartX = e.clientX;
+      segEditOriginal = {
+        start: segments[idx].start,
+        end: segments[idx].end
+      };
+
+      document.body.style.cursor = mode === 'move' ? 'grabbing' : 'ew-resize';
+      document.addEventListener('mousemove', onSegmentEditMove);
+      document.addEventListener('mouseup', endSegmentEdit);
+    }
+
+    function onSegmentEditMove(e) {
+      if (!segEditMode || segEditIdx < 0) return;
+
+      const deltaX = e.clientX - segEditStartX;
+      const timeline = document.getElementById('timeline');
+      const w = timeline.clientWidth;
+      const vd = view1 - view0;
+      const deltaTime = (deltaX / w) * vd;
+
+      const s = segments[segEditIdx];
+      const orig = segEditOriginal;
+
+      if (segEditMode === 'move') {
+        // Move entire segment
+        const newStart = Math.max(0, orig.start + deltaTime);
+        const newEnd = Math.min(dur, orig.end + deltaTime);
+        const duration = orig.end - orig.start;
+
+        if (newEnd - newStart >= duration * 0.99) { // Allow small floating point errors
+          s.start = newStart;
+          s.end = newEnd;
+        }
+      } else if (segEditMode === 'resize-left') {
+        // Resize from left edge
+        const newStart = Math.max(0, Math.min(orig.end - 0.1, orig.start + deltaTime));
+        s.start = newStart;
+      } else if (segEditMode === 'resize-right') {
+        // Resize from right edge
+        const newEnd = Math.min(dur, Math.max(orig.start + 0.1, orig.end + deltaTime));
+        s.end = newEnd;
+      }
+
+      drawTimeline();
+      updateSegmentTableRow(segEditIdx);
+    }
+
+    function endSegmentEdit(e) {
+      if (!segEditMode) return;
+
+      document.body.style.cursor = '';
+      document.removeEventListener('mousemove', onSegmentEditMove);
+      document.removeEventListener('mouseup', endSegmentEdit);
+
+      // Check if actually changed
+      const s = segments[segEditIdx];
+      if(segEditOriginal && (Math.abs(s.start - segEditOriginal.start) > 0.01 || Math.abs(s.end - segEditOriginal.end) > 0.01)){
+        saveHistory();
+      }
+
+      // Re-assign lanes after edit
+      assignLanes();
+      renderTable();
+      drawTimeline();
+      updateStats();
+      updateNowPlaying();
+
+      segEditMode = null;
+      segEditIdx = -1;
+      segEditOriginal = null;
+    }
+
+    function updateSegmentTableRow(idx) {
+      const s = segments[idx];
+      const startInput = document.querySelector(`input[data-idx="${idx}"][data-which="start"]`);
+      const endInput = document.querySelector(`input[data-idx="${idx}"][data-which="end"]`);
+
+      if (startInput) startInput.value = s.start.toFixed(2);
+      if (endInput) endInput.value = s.end.toFixed(2);
+
+      // Update status
+      const tr = document.querySelector(`tr[data-idx="${idx}"]`);
+      if(tr){
+        const statusCell = tr.querySelector('.status');
+        const changed = isRowChanged(s);
+        if(statusCell){
+          let stat;
+          if(s.isNew){
+            stat = '<span class="chip new">신규</span>';
+          }else if(changed){
+            stat = '<span class="chip changed">변경됨</span>';
+          }else{
+            stat = '<span class="chip ok">원본</span>';
+          }
+          statusCell.innerHTML = stat;
+        }
+        // Update duration
+        const durationCell = tr.children[5]; // 길이 컬럼
+        if(durationCell){
+          durationCell.textContent = (s.end - s.start).toFixed(2) + 's';
+        }
+      }
+    }
+
+    function onTimeEdit(e){
+      const idx=+e.target.dataset.idx, which=e.target.dataset.which;
+      const v=e.target.value.trim();
+      const sec = parseFloat(v);
+
+      if(!isFinite(sec) || sec<0){
+        toast('시간 형식: 초.밀리초 (예: 113.23)');
+        e.target.value = segments[idx][which==='start'?'start':'end'].toFixed(2);
+        return;
+      }
+
+      if(which==='start'){
+        if(sec>=segments[idx].end){
+          toast('시작은 종료보다 작아야 합니다');
+          e.target.value = segments[idx].start.toFixed(2);
+          return;
+        }
+        saveHistory();
+        segments[idx].start=sec;
+      }else{
+        if(sec<=segments[idx].start){
+          toast('종료는 시작보다 커야 합니다');
+          e.target.value = segments[idx].end.toFixed(2);
+          return;
+        }
+        saveHistory();
+        segments[idx].end=sec;
+      }
+
+      // Re-sort and re-assign lanes
+      segments.sort((a,b)=>a.start-b.start);
+      assignLanes();
+      renderTable();
+      drawTimeline();
+      updateStats();
+      updateNowPlaying();
+      toast('시간 수정됨');
+    }
+
+    // ===== Time utils =====
+    function formatTime(sec){
+      if(!isFinite(sec)) return '0.000';
+      return sec.toFixed(3);
+    }
+
+    function updateClock(){
+      const t=document.getElementById('clock');
+      if(!audio || !dur){ t.textContent='0.000 / 0.000'; return; }
+      t.textContent = `${formatTime(audio.currentTime)} / ${formatTime(dur)}`;
+    }
+
+    function escapeHtml(s){ return (s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+    function varCSS(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  </script>
+</body>
+</html>
