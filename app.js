@@ -1,7 +1,8 @@
-const SHOTNAME = { guide:'지식 QA 검수 가이드', pipeline:'타임라인 뷰어 v2.0.1', exam:'파이썬 연습 트래커', opic:'오픽 IH 30일 챌린지', fc:'패드 훈련 로그', jobs:'12월 맞춤 채용공고' };
-const CODE = { guide:'Work<br>guide', pipeline:'Data<br>pipeline', exam:'Exam<br>prep', opic:'OPIc<br>30 days', fc:'Training<br>log', jobs:'Job<br>radar' };
+
+const CODE = { guide:'Work<br>guide', pipeline:'Review<br>tool', exam:'Exam<br>prep', opic:'Speaking<br>drill', fc:'Training<br>log', jobs:'Job<br>picks' };
 const $ = s => document.querySelector(s);
 const shot = id => (typeof SHOTS !== 'undefined' ? SHOTS[id] : `img/shots/${id}.webp`);
+const md = t => t.replace(/\*\*(.+?)\*\*/g, '<b class="em">$1</b>');
 const num = i => String(i + 1).padStart(2, '0');
 
 $('#tabs').innerHTML = Object.keys(GROUPS).map(g => `<div class="slab lbl">${g}</div>` +
@@ -11,31 +12,26 @@ $('#cards').innerHTML = P.map((p, i) => `<div class="pc" data-go="${p.id}"><div 
 
 function proj(i) {
   const p = P[i], pv = P[(i + P.length - 1) % P.length], nx = P[(i + 1) % P.length];
-  const ft = f => Array.isArray(f) ? `<b>${f[0]}</b><p>${f[1]}</p>` : `<b>${f}</b>`;
   const plain = D[p.id] && D[p.id].plain;
   return `
   <div class="ph2">
-    <div class="top"><span class="lbl">${num(i)} / ${String(P.length).padStart(2, '0')} — ${p.area}</span><span class="lbl">${p.chips.length} tools</span></div>
+    <div class="top"><span class="lbl">${num(i)} / ${String(P.length).padStart(2, '0')} — ${p.area}</span><span class="lbl">${p.chips.join(' · ')}</span></div>
     <div class="code disp">${CODE[p.id]}<b>.</b></div>
     <div class="grid">
-      <div><h1>${p.title.replace('\n', '<br>')}</h1><p class="one">${p.one}</p>
-        <div class="chips">${p.chips.map(c => `<span>${c}</span>`).join('')}</div>
-        <a class="cta" data-to="live">Try the real screen ↓</a></div>
-      <ol><span class="lbl">기획 의도</span>${p.intents.map((t, k) => `<li><em>0${k + 1}</em>${t}</li>`).join('')}</ol>
+      <h1>${p.title.replace('\n', '<br>')}</h1>
+      <div><span class="lbl">What it is · 이게 무엇인가</span><p class="what">${p.what}</p>
+        <a class="cta" data-to="live">실제 화면 보기 ↓</a></div>
     </div>
   </div>
-  <div class="blk"><div class="lab"><span class="lbl">01</span><b>Why</b><span>왜 만들었나</span></div><div><h4>${p.why[0]}</h4><p class="t">${p.why[1]}</p></div></div>
+  <div class="blk"><div class="lab"><span class="lbl">Why</span><b>왜 만들었나</b></div><p class="t">${md(p.why)}</p></div>
   <div class="live" id="live">
-    <div class="livehead"><div><span class="lbl">02</span><b>Live</b></div><p>${plain ? '실제로 쓰는 화면 그대로예요. 직접 눌러보세요.' : '오른쪽 번호를 누르면 화면에서 해당 부분이 강조돼요.'}</p></div>
+    <div class="livehead"><div><span class="lbl">Live</span><b>실제 화면</b></div><p>${plain ? '실제로 쓰는 화면 그대로예요. 직접 눌러보세요.' : '오른쪽 번호를 누르면 화면에서 해당 부분이 강조돼요.'}</p></div>
     <div class="livegrid"><div class="stage" id="stage"></div><aside class="guide" id="notes"></aside></div>
   </div>
-  <div class="details-h"><span class="lbl">Details</span><b>무엇을 기획하고, 어떻게 만들었나</b></div>
-  <div class="blk"><div class="lab"><span class="lbl">03</span><b>Features</b><span>기획해서 넣은 기능</span></div><div class="feats2">${p.feats.map((f, k) => `<div><em>${String(k + 1).padStart(2, '0')}</em>${ft(f)}</div>`).join('')}</div></div>
-  <div class="blk"><div class="lab"><span class="lbl">04</span><b>Think</b><span>고민한 것과 결정</span></div><div class="qa">${p.qa.map(q => `<div><span class="q">${q[0]}</span><span class="ar">→</span><span class="a">${q[1]}</span></div>`).join('')}</div></div>
-  <div class="blk"><div class="lab"><span class="lbl">05</span><b>Structure</b><span>어떻게 동작하나</span></div><div class="arch">${p.arch.map(a => `<div class="nd"><small>${a[0]}</small><b>${a[1]}</b><p>${a[2]}</p></div>`).join('<i>→</i>')}</div></div>
-  <div class="blk"><div class="lab"><span class="lbl">06</span><b>Iterate</b><span>써보고 고친 기록</span></div><div class="iter">${p.iter.map(t => `<div><small>${t[0]}</small><p>${t[1]}</p></div>`).join('')}</div></div>
-  <div class="blk"><div class="lab"><span class="lbl">07</span><b>Now</b><span>지금 이렇게 써요</span></div><div class="now"><small>In my life</small>${p.now}</div></div>
-  <div class="pn"><a data-go="${pv.id}"><span class="lbl">← Prev</span>${pv.name}</a><a data-go="${nx.id}"><span class="lbl">Next →</span>${nx.name}</a></div>`;
+  <div class="blk"><div class="lab"><span class="lbl">Difference</span><b>이미 있는 것과 다른 점</b></div><p class="t">${md(p.diff)}</p></div>
+  <div class="blk"><div class="lab"><span class="lbl">Thinking</span><b>만들면서 고민한 것</b></div><div class="trace2"><div class="hd"><span class="lbl">고민</span><span class="lbl">그래서 넣은 기능</span></div>${p.trace.map(t => `<div class="rw"><p class="q">${t[0]}</p><div><b>${t[1]}</b><p>${t[2]}</p></div></div>`).join('')}</div></div>
+  <div class="blk"><div class="lab"><span class="lbl">Log</span><b>써보고 고친 기록</b></div><ol class="log">${p.log.map(l => `<li><span>${l[0]}</span><p>${l[1]}</p></li>`).join('')}</ol></div>
+  <div class="pn"><a data-go="${pv.id}"><span class="lbl">Prev</span>${pv.name}</a><a data-go="${nx.id}"><span class="lbl">Next</span>${nx.name}</a></div>`;
 }
 function go(id) {
   const i = P.findIndex(p => p.id === id);

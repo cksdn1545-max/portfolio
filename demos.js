@@ -17,19 +17,19 @@ const frameDemo = (k, intro, guide, note) => ({
     if (window.REAL_DATA) st.querySelector('.gvopen').style.display = 'none';
   }
 });
-D.exam = frameDemo('exam', '방송대 기말을 앞두고 실제로 쓰고 있는 공부 앱이에요. 공부 방식별로 모드를 나눴어요.', [
+D.exam = frameDemo('exam', '시험을 앞두고 실제로 쓰고 있는 공부 앱이에요. 공부 방식별로 모드를 나눴어요.', [
   ['3과목을 한 앱에서', '파이썬 · 데이터과학 · 통계 탭으로 <em>과목을 바꿔가며</em> 같은 방식으로 공부해요.'],
   ['연습 · OX · 정리 · 내 기록', '문제 풀이, 개념 OX, 단원 정리, 기록까지 <em>공부 방식별로 모드</em>를 나눴어요.'],
   ['모의시험 15문제 · 25분', '같은 문제 없이 뽑고 <em>제출해야 채점</em>돼요. 실제 시험 조건 그대로예요.'],
   ['오늘 뭐 풀까?', '10문제씩 풀고 바로 채점. <em>틀린 문제는 다음 날 약점 연습</em>에 다시 나와요.'],
   ['약점 집중 · 오답 다시 · 단원 선택', '실전 난이도/기초 포함을 고르고, <em>그날 컨디션에 맞는 방식</em>으로 골라 풀어요.']
-], '기말 대비 · 파이썬 연습 트래커');
-D.opic = frameDemo('opic', '오픽 IH 한 달 목표를 위해 매일 연습하려고 만든 앱이에요.', [
+], '시험 준비 · 과목별 연습');
+D.opic = frameDemo('opic', '영어 말하기 시험을 준비하며 매일 연습하려고 만든 앱이에요.', [
   ['D-day · 진도 · 연속 연습', '시험까지 남은 날, 진도, 연속 연습일을 맨 위에. <em>꾸준함이 한눈에</em> 보이게 했어요.'],
   ['오늘 루틴 3단계', '답변 틀 익히기 → 질문 3개 말하고 교정받기 → 고친 답변 다시 말하기. <em>하루 할 일을 순서로</em> 정했어요.'],
   ['질문 듣기 + 마이크 답변', '실전 모의고사 질문을 듣고 <em>소리 내서 답해요</em>. 단어·문장 목표 미터로 분량을 확인해요.'],
   ['AI 교정', '말한 내용을 Claude가 교정해 줘요. <em>교정 → 다시 말하기</em>가 실력을 올리는 핵심이에요.'],
-  ['28일 진도 · 연습 기록', '날짜별 진도와 기록이 쌓여 <em>다음 날 이어서</em> 할 수 있어요.']
+  ['진도 · 연습 기록', '날짜별 진도와 기록이 쌓여 <em>다음 날 이어서</em> 할 수 있어요.']
 ], '음성 입력 · AI 교정은 Claude 앱 안에서 동작해요');
 D.fc = frameDemo('fc', '축구 게임 패드 훈련을 매일 기록하는 실제 트래커예요. 취미도 성장을 위해 기록해요.', [
   ['날짜 스트립', '날짜를 눌러 <em>매일 빠짐없이</em> 기록해요.'],
@@ -38,12 +38,12 @@ D.fc = frameDemo('fc', '축구 게임 패드 훈련을 매일 기록하는 실�
   ['오늘의 훈련', '항목 2개를 골라 8개씩. <em>직전 기록과 비교</em>해서 성장을 확인해요.'],
   ['성장 · 대전 · 백업 탭', '항목별 일별 성장 그래프, 대전 기록, <em>JSON 백업</em>까지.']
 ], '패드 훈련 로그 · 기록은 이 브라우저에 저장돼요');
-D.jobs = frameDemo('jobs', '매달 실제로 보고 지원하는 맞춤 채용공고 리스트예요.', [
-  ['변경 요약', '사이트별로 키워드를 다시 검색해 <em>신규 · 제거 · 일정 변경</em>을 맨 위에 정리해요.'],
+D.jobs = frameDemo('jobs', '실제로 받아본 맞춤 공고 리스트예요. 회사명은 포트폴리오용으로 가렸어요.', [
+  ['변경 요약', '사이트별로 키워드를 다시 검색해 <em>새로 올라온 공고와 마감된 공고</em>를 맨 위에 정리해요.'],
   ['사이트 필터', '원티드 · 사람인 · 게임잡 · 잡코리아 등 <em>사이트별로</em> 볼 수 있어요.'],
-  ['맞는 점 / 확인할 점', '공고마다 <em>내 경력과 맞는 점, 확인할 점</em>을 한 줄씩 붙였어요.'],
+  ['맞는 점', '공고마다 <em>내 이력서와 맞는 점</em>을 한 줄로 붙였어요.'],
   ['지원함 체크', '지원한 공고를 체크해 <em>지원 현황</em>까지 관리해요.']
-], '12월 맞춤 채용공고 · 회사명은 실제 공고');
+], '12월 맞춤 채용공고 · 회사명 가림');
 
 /* ---------- 업무 가이드 (실제 가이드 임베드) ---------- */
 const SHIM = '<script>(function(){Element.prototype.scrollIntoView=function(o){var r=this.getBoundingClientRect();window.scrollTo({top:r.top+window.scrollY-(o&&o.block==="center"?innerHeight/2:0),behavior:(o&&o.behavior)||"auto"})};["replaceState","pushState"].forEach(function(n){var o=history[n].bind(history);history[n]=function(s,t,u){try{return o(s,t,u)}catch(e){if(typeof u==="string"&&u.indexOf("#")>-1){var h=u.slice(u.indexOf("#"));if(location.hash!==h){try{location.hash=h}catch(_){}}}}}});document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href");if(a.hasAttribute("download"))return;if(h.charAt(0)==="#"){e.preventDefault();if(h.length>1){location.hash=h;var t=document.getElementById(h.slice(1));if(t&&!a.hasAttribute("data-noscroll"))setTimeout(function(){if(location.hash===h)window.dispatchEvent(new HashChangeEvent("hashchange"))},0)}}else if(!/^(https?:|mailto:|blob:|data:)/.test(h)){e.preventDefault()}else{a.target="_blank"}},true)})();<\/script>';
@@ -69,7 +69,7 @@ D.guide = {
 
 /* ---------- 작업 파이프라인 ---------- */
 D.pipeline = {
-  intro: '작업자 ID부터 리포트까지, 작업 과정이 어떻게 로그로 남고 검증되는지 실행해 보세요. 실제 검수 툴도 열어볼 수 있어요.',
+  intro: '실제 현장에서 쓴 타임라인 뷰어예요. 음성·JSON 파일이 있어야 구간이 보여서, 샘플 데이터로 작동 과정을 보여주는 예시도 함께 넣었어요.',
   guide: [
     ['작업자 ID로 시작', '이름을 입력해야 작업이 시작되고, <em>저장 파일 로그에 누가 작업했는지</em> 기록돼요.'],
     ['단계별 파이프라인', '입력 → 작업 → 검증 → 출력. 엑셀이 아니라 <em>단계마다 로그가 쌓이는 구조</em>예요.'],
@@ -85,7 +85,7 @@ D.pipeline = {
       .pl table{width:100%;border-collapse:collapse;font-size:13px}.pl td,.pl th{padding:8px;border-bottom:1px solid var(--line);text-align:left}.pl th{font-size:11.5px;color:var(--mut)}.pl .fl{font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;margin-right:4px;display:inline-block}.pl .fa{background:#ffe3df;color:#c0291c}.pl .fb{background:#fff0d6;color:#a66400}.pl .fc{background:#e6efff;color:#2448b3}.pl .fok{color:#13a463;font-weight:800;font-size:12px}
       .pl .rep{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pl .rp{border:1px solid var(--line);border-radius:14px;padding:14px}.pl .rp b{font:900 22px Archivo}.pl .rp.warn{border-color:var(--coral);background:var(--tint)}
       .pl .tabs3{display:flex;gap:6px;margin-bottom:16px}.pl .t3{border:0;padding:10px 16px;border-radius:99px;font:700 13.5px Pretendard;background:var(--soft);cursor:pointer}.pl .t3.on{background:var(--ink);color:#fff}.pl .toolf{height:640px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}.pl .toolf iframe{width:100%;height:100%;border:0}</style>
-      <div class="app pl"><div class="tabs3"><button class="t3 on" data-v="sim">🔁 파이프라인 실행</button><button class="t3" data-v="tool" data-g="5">🎧 실제 검수 툴 열기</button></div>
+      <div class="app pl"><div class="tabs3"><button class="t3" data-v="tool" data-g="5">실제 검수 툴</button><button class="t3" data-v="sim">작동 예시 (샘플 데이터)</button></div>
       <div id="plSim"><h3>작업 파이프라인</h3><p class="sub">시연용 샘플 6건 · 실제 작업 흐름을 축소해 재현했어요</p>
       <div class="box row" data-g="1"><b>작업자 ID</b><input id="plId" placeholder="예) worker_03"><button class="btn2 c" id="plGo" disabled>▶ 파이프라인 실행</button><small style="color:var(--mut)">ID를 입력해야 시작돼요</small></div>
       <div class="box" data-g="2"><div class="stg">${[['INPUT', 'JSON + 오디오', '폴더 자동 매칭'], ['WORK', '검수 작업', '작업 로그 기록'], ['VALIDATE', '형식 · 규칙 검증', '스키마 · 배속 · 체크섬'], ['OUTPUT', '납품 + 리포트', '작업자별 품질']].map((x, k) => `<div class="sg" id="plS${k}"><small>${x[0]}</small><b>${x[1]}</b><p>${x[2]}</p></div>`).join('')}</div>
@@ -95,6 +95,7 @@ D.pipeline = {
       <div id="plTool" style="display:none"><div class="toolf"><iframe title="실제 검수 툴"></iframe></div><p style="font-size:12.5px;color:var(--mut);margin-top:10px">실제 현장에서 쓴 타임라인 뷰어 v2.0.1 · 작업자 이름을 입력하면 시작돼요. 실제 음성/JSON 파일이 있어야 구간이 표시돼요.</p></div></div>`));
     const $ = s => st.querySelector(s);
     st.querySelectorAll('.t3').forEach(b => b.onclick = () => { st.querySelectorAll('.t3').forEach(x => x.classList.toggle('on', x === b)); const t = b.dataset.v === 'tool'; $('#plSim').style.display = t ? 'none' : ''; $('#plTool').style.display = t ? '' : 'none'; const fr = $('#plTool iframe'); if (t && !fr.dataset.ok) { setFrame(fr, 'tool'); fr.dataset.ok = 1; } });
+    st.querySelector('.t3[data-v=tool]').click();
     $('#plId').oninput = e => $('#plGo').disabled = !e.target.value.trim();
     const L = (m, c = '') => { const el = $('#plL'); if (el.textContent.startsWith('$ 대기')) el.innerHTML = ''; el.innerHTML += `<div class="${c}">${m}</div>`; el.scrollTop = 1e6; };
     const S = (k, c) => { $('#plS' + k).className = 'sg ' + c; };
