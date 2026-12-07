@@ -11,7 +11,7 @@
    IDEA: 라디오 녹음 부스 — ON AIR 마이크 앞에서 질문 듣고 바로 말하기
    PICTURE: 질문 카드 + 큰 코랄 마이크 버튼 + 실시간 문장 미터가 첫 화면
    COLOUR and TYPE: 코발트 블루 지배색, 흰 바탕, 코랄 마이크 액센트 / Jua 제목·숫자 + Noto Sans KR 본문
-   LAYOUT: 상단 코발트 밴드(D-day·Day·연속) → 부스 카드 → 루틴 → 28일 진도 → 기록 */
+   LAYOUT: 상단 코발트 밴드(D-day·Day·연속) → 부스 카드 → 루틴 → 진도 → 기록 */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0e1022);--ink:light-dark(#16182b,#eceefe);--mute:light-dark(#5d6080,#a3a7cc);
 --blue:light-dark(#2b3bf0,#2330c4);--blue2:light-dark(#e9ecff,#1a1e40);--line:light-dark(#d9dcf2,#2b2f55);
@@ -115,7 +115,7 @@ ul.clean{list-style:none;padding:0;margin:0}
   <p id="focus">이번 주 목표를 불러오는 중</p>
   <div class="chips">
     <div class="chip"><b id="cD">D-</b><span>시험까지</span></div>
-    <div class="chip"><b id="cDay">1/28</b><span>진도</span></div>
+    <div class="chip"><b id="cDay">1일째</b><span>진도</span></div>
     <div class="chip"><b id="cStreak">0일</b><span>연속 연습</span></div>
     <div class="chip"><b id="cToday">0개</b><span>오늘 답변</span></div>
     <div class="chip"><b id="cBest">-</b><span>최근 등급</span></div>
@@ -260,7 +260,7 @@ function renderHeader(){
   $('focus').textContent=w[0]+' — '+w[1];
   const dd=diff(TODAY,S.settings.test);
   $('cD').textContent=dd>0?'D-'+dd:dd===0?'D-DAY':'완료';
-  $('cDay').textContent=d+'/28';
+  $('cDay').textContent=Math.max(1,diff(S.settings.start,TODAY)+1)+'일째';
   const dates=new Set(S.logs.map(l=>l.date));let st=0,c=new Date();
   if(!dates.has(ymd(c)))c.setDate(c.getDate()-1);
   while(dates.has(ymd(c))){st++;c.setDate(c.getDate()-1);}
