@@ -29,7 +29,7 @@ function proj(i) {
     <div class="livegrid"><div class="stage" id="stage"></div><aside class="guide" id="notes"></aside></div>
   </div>
   <div class="blk"><div class="lab"><span class="lbl">Difference</span><b>이미 있는 것과 다른 점</b></div><p class="t">${md(p.diff)}</p></div>
-  <div class="blk"><div class="lab"><span class="lbl">Thinking</span><b>만들면서 고민한 것</b></div><div class="trace2"><div class="hd"><span class="lbl">고민</span><span class="lbl">이렇게 정했어요</span></div>${p.trace.map(t => `<div class="rw"><b class="q">${t[0]}</b><div><p>${t[2]}</p><span class="ft">${t[1]}</span></div></div>`).join('')}</div></div>
+  <div class="blk"><div class="lab"><span class="lbl">Thinking</span><b>만들면서 고민한 것</b></div><div class="trace2"><div class="hd"><span class="lbl">고민</span><span class="lbl">이렇게 정했어요</span></div>${p.trace.map(t => `<div class="rw"><b class="q">${t[0]}</b><p>${t[2]}</p></div>`).join('')}</div></div>
   <div class="blk"><div class="lab"><span class="lbl">Log</span><b>써보고 고친 기록</b></div><ol class="log">${p.log.map(l => `<li><span>${l[0]}</span><p>${l[1]}</p></li>`).join('')}</ol></div>
   <div class="pn"><a data-go="${pv.id}"><span class="lbl">Prev</span>${pv.name}</a><a data-go="${nx.id}"><span class="lbl">Next</span>${nx.name}</a></div>`;
 }
