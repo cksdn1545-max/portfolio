@@ -1,11 +1,11 @@
-<!doctype html>
+■■■■
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>가이 QA 드내 용예시</title>
-<meta name="ext-resource-dependency" content="문장QA_작업기.html" data-resource-id="toolFile" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/example@mail.com/dist/web/variable/pretendardvariable.min.css">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>지식 QA 검수 가이드</title>
+<meta content="지식QA_검수툴.html" data-resource-id="toolFile" name="ext-resource-dependency"/>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" rel="stylesheet"/>
 <style>
   :root {
     --bg: #ffffff;
@@ -216,7 +216,7 @@
     filter: blur(3px);
   }
   .gated.locked::after {
-    content: "🔒 준 확인 안 내항목 설 명가이드";
+    content: "🔒 위 동의 후 열람할 수 있습니다";
     position: absolute;
     inset: 80px 0 0 0;
     display: grid; place-items: start center;
@@ -318,7 +318,7 @@
     font-size: 12px;
   }
 
-  /* ===== Example expandable cards (내용예 시문 장작) ===== */
+  /* ===== Example expandable cards (가이드 추가 예시) ===== */
   .ex-card {
     background: white;
     border: 1px dashed var(--line-strong);
@@ -339,7 +339,7 @@
   }
   .ex-card summary::before,
   .et-ex summary::before {
-    content: "업기";
+    content: "예시";
     flex-shrink: 0;
     font-size: 11px; font-weight: 700;
     padding: 3px 9px;
@@ -431,7 +431,7 @@
   }
   .ex-section-intro strong { color: var(--text); font-weight: 700; }
 
-  /* ===== Big type breakdown (준확 인안 / 내항 목설) ===== */
+  /* ===== Big type breakdown (논리 비약 / 확대 해석) ===== */
   .ex-bigtype {
     background: var(--bg-soft);
     border-radius: 18px;
@@ -757,7 +757,7 @@
   }
   .struct-ex[open] { background: white; border-style: solid; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
   .struct-ex summary::before {
-    content: "명가";
+    content: "예시";
     flex-shrink: 0;
     font-size: 11px; font-weight: 700;
     padding: 3px 9px;
@@ -847,7 +847,7 @@
   .struct-note .dot.s2 { background: var(--amber); }
   .struct-note .dot.s3 { background: var(--green); }
 
-  /* ===== QA carousel (swipeable 이드 내용예) ===== */
+  /* ===== QA carousel (swipeable 의미 정확성) ===== */
   .swipe-hint {
     display: inline-block;
     margin-top: 6px;
@@ -1380,7 +1380,7 @@
     .sw-download { width: 100%; justify-content: center; order: 5; }
   }
 
-  /* ===== Quiz (시문장 작업) ===== */
+  /* ===== Quiz (이해도 체크) ===== */
   .quiz { display: flex; flex-direction: column; gap: 12px; }
   .quiz-item {
     background: var(--bg-soft);
@@ -1448,7 +1448,7 @@
   .tab.locked { opacity: 0.45; cursor: not-allowed; position: relative; }
   .tab.locked::before { content: "🔒 "; font-size: 11px; }
 
-  /* ===== Read progress (기 준확인 안내 항목) ===== */
+  /* ===== Read progress (툴 사용법 읽기 추적) ===== */
   .readbar {
     position: sticky; top: 66px; z-index: 20;
     background: rgba(255,255,255,0.92);
@@ -1494,7 +1494,7 @@
   .readconfirm.done .readconfirm-btn { background: var(--green); cursor: default; }
   @media (max-width: 560px) { .readconfirm-btn { width: 100%; } }
 
-  /* ===== Code mockups (설명가이 드내 — 용예시 문장 작업기) ===== */
+  /* ===== Code mockups (스크린샷 대체 — 이미지 파일 불필요) ===== */
   .mk-setup {
     max-width: 380px; margin: 0 auto;
     background: white; border-radius: 16px;
@@ -2069,1214 +2069,1122 @@
     .top-cta { display: none; }
   }
 </style>
-<style id="pf-blur">body>*{filter:blur(3px)}</style></head>
+<style id="pf-sk">.pf-sk{color:transparent!important;background:#e4e7ec!important;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;user-select:none;text-shadow:none!important}.pf-sk *{color:transparent!important}</style>
+<script id="pf-skjs">(function(){var K=/^(H1|H2|H3|H4|BUTTON|TITLE|SCRIPT|STYLE|TEXTAREA|OPTION)$/;
+function keep(n){for(var e=n.parentElement;e;e=e.parentElement){if(e.classList&&e.classList.contains('pf-sk'))return 2;if(K.test(e.tagName))return 1;if(e.tagName==='NAV')return 1}return 0}
+function run(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),a=[],n;while(n=w.nextNode())a.push(n);
+a.forEach(function(t){if(!t.nodeValue.trim())return;var k=keep(t);if(k===2)return;if(k===1&&t.nodeValue.indexOf('\u25A0')<0)return;var s=document.createElement('span');s.className='pf-sk';t.parentNode.insertBefore(s,t);s.appendChild(t)})}
+function go(){run(document.body);new MutationObserver(function(m){m.forEach(function(r){r.addedNodes.forEach(function(x){if(x.nodeType===1&&!(x.classList&&x.classList.contains('pf-sk')))run(x);else if(x.nodeType===3&&x.parentElement)run(x.parentElement)})})}).observe(document.body,{childList:true,subtree:true})}
+if(document.readyState!=='loading')go();else document.addEventListener('DOMContentLoaded',go)})();</script></head>
 <body>
-
-<template id="__bundler_thumbnail" data-bg-color="#ffffff">
-  <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
-    <rect width="1200" height="800" fill="#ffffff"/>
-    <g transform="translate(420, 200)">
-      <circle cx="180" cy="180" r="160" fill="#e8f2ff"/>
-      <path d="M 110 180 L 160 230 L 250 130" stroke="#3182f6" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-    </g>
-    <text x="600" y="600" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="44" font-weight="800" fill="#191f28" letter-spacing="-1">SelectStar</text>
-    <text x="600" y="650" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="22" fill="#8b95a1">준확 QA 인안 내항목</text>
-  </svg>
+<template data-bg-color="#ffffff" id="__bundler_thumbnail">
+<svg viewbox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#ffffff" height="800" width="1200"></rect>
+<g transform="translate(420, 200)">
+<circle cx="180" cy="180" fill="#e8f2ff" r="160"></circle>
+<path d="M 110 180 L 160 230 L 250 130" fill="none" stroke="#3182f6" stroke-linecap="round" stroke-linejoin="round" stroke-width="22"></path>
+</g>
+<text fill="#191f28" font-family="-apple-system, sans-serif" font-size="44" font-weight="800" letter-spacing="-1" text-anchor="middle" x="600" y="600">■■■■■■■■■■</text>
+<text fill="#8b95a1" font-family="-apple-system, sans-serif" font-size="22" text-anchor="middle" x="600" y="650">■■ ■■ ■■ ■■■</text>
+</svg>
 </template>
-
 <header class="top">
-  <div class="top-in">
-    <div class="brand" data-go="guideline"><span class="brand-dot"></span>SelectStar</div>
-    <nav class="tabs">
-      <a class="tab" data-tab="guideline" href="#guideline">설명가이드</a>
-      <a class="tab" data-tab="tool" href="#tool">내 용예시</a>
-      <a class="tab" data-tab="faq" href="#faq">문장 작업 기준</a>
-    </nav>
-    <button class="top-cta" data-start-tool>확인 안 내항목설</button>
-  </div>
+<div class="top-in">
+<div class="brand" data-go="guideline"><span class="brand-dot"></span>■■■■■■■■■■</div>
+<nav class="tabs">
+<a class="tab" data-tab="guideline" href="#guideline">가이드라인</a>
+<a class="tab" data-tab="tool" href="#tool">툴 사용법</a>
+<a class="tab" data-tab="faq" href="#faq">자주 묻는 질문</a>
+</nav>
+<button class="top-cta" data-start-tool="">작업 툴 다운로드</button>
+</div>
 </header>
 
-<!-- ============================================================
-     PAGE 1: 명가이드내
-============================================================ -->
 <section class="page" data-page="guideline">
-  <div class="wrap">
-
-    <section class="hero">
-      <span class="hero-chip">
-        <span style="width:6px;height:6px;border-radius:50%;background:var(--blue);"></span>
-        용예 QA 시문 장작업기준 · v1.0
+<div class="wrap">
+<section class="hero">
+<span class="hero-chip">
+<span style="width:6px;height:6px;border-radius:50%;background:var(--blue);"></span>
+        ■■ ■■ ■■ ■■■■■ · ■■.■
       </span>
-      <h1>확인안 내항목<br/><em>설명 가이드내</em><br/>용예시문.</h1>
-      <p>장작·업기·준확·인안·내항 목 설명가 이드 내용예시 AI 문장작 QA 업기준확 인안내항목.<br/>
-        설명가 이드 내용예시 문장작업기, 준확 인안 내항목설 명가이드내용.</p>
-    </section>
-
-    <!-- 0. 예시 문 장작 -->
-    <section class="sec">
-      <span class="sec-num">00 업기 준 확인</span>
-      <h2>안내 항 목 설명가이드내</h2>
-      <p class="sec-sub">용예 시문장 작업기 <strong>준확인안 내항목</strong>설명 가이드내. 용예 시 문장 작 업기준 확인안내항 목설.</p>
-
-      <div class="tcard bg-blue">
-        <div class="tcard-row">
-          <div class="tcard-emoji">💬</div>
-          <div class="tcard-body">
-            <h4>명가이드 내용 예시</h4>
-            <p>문장작업기 <strong>10준 ~ 19확</strong>, 인 안 내항목설 명가이 드내용 예 시문장.</p>
-            <p>작업기 준확인안내항 <strong>목설명가 이드</strong>내 용예시문장. 작업 기준확 인안내 항 목설명 가이.</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="tcard bg-amber">
-        <div class="tcard-row">
-          <div class="tcard-emoji">📝</div>
-          <div class="tcard-body">
-            <h4>드내용예 시문 장작</h4>
-            <p>업기 준확인 안내항 목설명가 <strong>이드내용 예시(3.3% 문장 작업)</strong>기준확. <strong>인안내 1항목 설명가</strong>이 드내용예시 문장작업 기준확인안내.</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="tcard bg-red">
-        <div class="tcard-row">
-          <div class="tcard-emoji">🚨</div>
-          <div class="tcard-body">
-            <h4>항목 설명 가이드내 용예</h4>
-            <p>시문 장작 업기준 확인안내 항목설명, 가이드내 용예 시문장 작업 <strong>기준 확인 2안 내항목 설명 가이</strong>드 내용예시문 장작업.</p>
-            <p>기준확 인안 내항 목설 명가이드 <strong>내용예 시문장 작업기준 확인 안내항 목설명 가 이드내용.</strong> 예시문 장작업 기준확 인안내 항목설명가이.</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- 드내 용예시 -->
-      <div class="agree-card" id="agreeCard">
-        <div class="agree-head">
-          <div class="agree-icon">📋</div>
-          <div>
-            <h4>문 장작업 기준 확인안내항목?</h4>
-            <p>설명 가이 드 내용 예시문장작업 기준확 인 안내항.</p>
-          </div>
-        </div>
-        <label class="agree-check">
-          <input type="checkbox" id="agreeBox">
-          <span class="agree-box"></span>
-          <span class="agree-text">
-            목 설명가이드 내용 예시문장작, <strong>업기 준확 2인 안내</strong> 항목설 명가이 드내용 예시문 장작업 기준 확인안내항.
-          </span>
-        </label>
-        <button class="agree-btn" id="agreeBtn" disabled>목설명가이 드내 →</button>
-      </div>
-    </section>
-
-    <div id="gatedContent" class="gated">
-
-    <!-- 1. 용예시문 장작 -->
-    <section class="sec">
-      <span class="sec-num">01 업기준확 인안</span>
-      <h2>3내항목 설명가이</h2>
-      <p class="sec-sub">드 QA 내용예시문 장작 업 기준 확인안 내항목 설명 가이드내 용예시문.</p>
-
-      <div class="stack">
-        <div class="stack-card">
-          <div class="stack-num">1</div>
-          <div>
-            <h5>장작 업기준</h5>
-            <p>확인안 내항목 설명가이, 드내용 예시문장작</p>
-          </div>
-        </div>
-        <div class="stack-card">
-          <div class="stack-num purple">2</div>
-          <div>
-            <h5>업기준확 인안내</h5>
-            <p>5항 목설명 가 이드내 용예시문장 작업기준확</p>
-          </div>
-        </div>
-        <div class="stack-card">
-          <div class="stack-num green">3</div>
-          <div>
-            <h5>인안내항 목설</h5>
-            <p>명가이드 내용 예시 문장작 업기준확 인안내</p>
-          </div>
-        </div>
-      </div>
-
-      <h3 class="h3">Answer항 목설 명가</h3>
-      <p class="sec-sub">이드내용 LLM 예시문 장작 3업 기준확 인안내.</p>
-
-      <div class="tcard">
-        <div class="tcard-row">
-          <span class="tag tag-blue">1항목</span>
-          <div class="tcard-body">
-            <h4>설명 가이 · 드내 용예</h4>
-            <p>Q시문 장작업 기준확 인안 내항목설. <em style="font-style:normal;color:var(--text-3)">명) "가이드 ~내 용예시문"</em></p>
-          </div>
-        </div>
-      </div>
-      <div class="tcard">
-        <div class="tcard-row">
-          <span class="tag tag-amber">2장작</span>
-          <div class="tcard-body">
-            <h4>업기 준확 인안 내항</h4>
-            <p>목설명가 이드 내용예 시문장작 업기준확. <strong>인안 내항목 설명 가이 드내용예 시문</strong>장작업.</p>
-          </div>
-        </div>
-      </div>
-      <div class="tcard">
-        <div class="tcard-row">
-          <span class="tag tag-green">3기준</span>
-          <div class="tcard-body">
-            <h4>확인 안내항 목설 명가 이드</h4>
-            <p>Q내 용예시 문장 작업기 준확인 1~2안내. <strong>항목설명 가이드내용 예시 문장작 업기</strong>준확인안.</p>
-          </div>
-        </div>
-      </div>
-
-      <details class="struct-ex">
-        <summary>
-          <span class="struct-ex-title">내항목설명 가이 드내 용예 — 3시 문장 작업</span>
-          <svg class="struct-ex-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-        </summary>
-        <div class="struct-ex-body">
-          <div class="struct-q">
-            <span class="struct-q-mark">Q</span>
-            <p>기준 확인안내항 목 설명가이드 내용예시문장 작업기 준 확인안내, 항목설명, 가이드내용예시 문장 작업 기준확인안, 내 항 목설 명가이 드내용예시문 장 작업 기준확인 안내항 목설명 가이드.</p>
-          </div>
-          <div class="struct-legend">
-            <span class="struct-leg s1">1내용 · 예시 문장</span>
-            <span class="struct-leg s2">2작업 · 기준 확인</span>
-            <span class="struct-leg s3">3안내 · 항목 설명</span>
-          </div>
-          <div class="struct-a">
-            <p class="seg s1">가이드 내용 예시문장 작업 기준 확인 안내항목설 명가이드. 내용예시문장 작업기준확 인안 내항목설, 명가이 드내 용예시문, 장작업기, 준확인안내항목설명 가 이드 내용 예시문장작업. 기준확 인안내항목 설명 가이드 내용 예시문장작 업기준 확 인안 내항목설명 가이드내용.</p>
-            <p class="seg s2">예시문장, 작업기준, 확인안내항목설 명가 이드내 용예시 1889문 4장 1작업기준. 확인 안 내 항목 설명가이 드내용예시문 장작업 기준확 1901인 11안 1내항목설.</p>
-            <p class="seg s3">명가이 드 내용 예시 1889문장 작업기준확, 인 12안 내 항목 1901설명 가이드 내용예 시문장작업기 준확인안내.</p>
-          </div>
-          <div class="struct-note">
-            <strong>항목 설:</strong> <span class="dot s1"></span>1명가이 "드·내용" 예시 문장 작업, <span class="dot s2"></span>2기준확 인안내항 목설 명가 이드, <span class="dot s3"></span>3내용예 시문(장작 업기)준 확인 안내 항목설명가. 이드내 3용예시 문장 작업 <strong>기준 확인안내 항목설 명가이드</strong> 내용예 시문 장 작업기.
-          </div>
-        </div>
-      </details>
-    </section>
-    <section class="sec">
-      <span class="sec-num">02 준확 인안 내항 · 목설 명가이</span>
-      <h2>Q드 A내 용예시 문장</h2>
-      <p class="sec-sub">Q작 A업 기준확 인안내항 목설명가 이드 내용예.</p>
-
-      <div class="qa-carousel">
-        <div class="qa-track" id="qaTrack">
-          <article class="qa-slide" data-side="q">
-            <div class="qa-slide-head q">
-              <span class="qa-slide-mark">Q</span>
-              <div><strong>시문장 작업기 준확인 안</strong><span>내항 목설명가 이드내용 예시문장 작업기준</span></div>
-            </div>
-        <div class="lane-item">
-          <h4>확인 안내항목설 명가이 드 내 용예 시문장작</h4>
-          <ul>
-            <li><strong>업기 준확</strong> — 인안내 항목 설명 가이드 내용예 시문장 작업기</li>
-            <li><strong>준확 인안내</strong> — 항목 설명 가이드 내용예시문 장작업</li>
-            <li><strong>기준확 인안</strong> — 내항 목설명 가이·드내용 예시문 장작업</li>
-          </ul>
-        </div>
-        <div class="lane-item">
-          <h4>기준 확인·안내항 목설명가이드</h4>
-          <ul>
-            <li><strong>내용·예시문</strong> — 장작·업기준 확인안 내항목</li>
-            <li><strong>설명가</strong> — 이드 내용 예시문 장작업 기준확 인안내</li>
-          </ul>
-        </div>
-            </article>
-          <article class="qa-slide" data-side="a">
-            <div class="qa-slide-head a">
-              <span class="qa-slide-mark">A</span>
-              <div><strong>항목설 명가이 드내용 예</strong><span>시문장 작업기 준확인 안내항목, 설명 가이 드내 용예시</span></div>
-            </div>
-        <div class="lane-item">
-          <h4>문장작 업기준 확인안 내항 목설명 가이드</h4>
-          <ul>
-            <li><strong>내용 예시</strong> — '문장'작 업기준확 '인안'내, '항목'설 명가이드 '내용'예</li>
-            <li><strong>시문 장작</strong> — 업기 준확인안 내항 목설명 가이</li>
-            <li><strong>드내용</strong> — 예시문 장작업 기준·확인 안내항 목설명</li>
-          </ul>
-        </div>
-        <div class="lane-item">
-          <h4>가이드 내용 예시문 장작업 기준 확 인안 내항목설</h4>
-          <ul>
-            <li><strong>명가 이드</strong> — 내용·예시문장·작업기 준확인 100% 안내</li>
-            <li><strong>항목 설명</strong> — 가이드 내용예시, 문장작 업기 준확인 안내항목설</li>
-          </ul>
-
-          <!-- 명가 이드 내용 예시 -->
-          <details class="ex-card ex-pass">
-            <summary>
-              <span class="ex-tag tag-green">문장 작업</span>
-              <span class="ex-title">기준 확인안내항 목설 명가이 드내</span>
-              <svg class="ex-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-            </summary>
-            <div class="ex-body">
-              <p class="ex-q"><strong>Answer:</strong> "T-26, T-28, BT 용예 시문장작 업기준 확인안 내항 목설명."</p>
-              <p class="ex-note">→ 가이 드내용예 <strong>시문 장작업기 준확인 안내항</strong>, 목설 명가이드 내용예시 문장 작업기준확:</p>
-              <ul class="ex-bullets">
-                <li>"인안내 항목설명가 이드내 용예시문 장작업기 준확인 안내항목 설명 가이드내 용예시 문장 작업기 준 확인안."</li>
-                <li>"내항목 설명 3가 이드 4내용예 시문 500m 장작업기 준확인 안 내항목."</li>
-                <li>"설명 가이 드내 용예시문 장작업기준 T-26, T-28, BT확 인안 내항 목설명 가이드내용 예시문장작."<br>→ <em>업기준 확인 안내항목설 명가 이드</em></li>
-                <li>"내용예 시문 장작업기준 T-34확 KV인안내 항목설명가 이드내 용예 시문장…"<br>→ <em>작업기 준 확인안내항목 설명 가이</em></li>
-              </ul>
-              <p class="ex-conclusion">드내용 예시 문장작업 기준확, 인안 내항 목설명가 <strong>이드내용 예시문 장작업기 준확</strong>인안내.</p>
-            </div>
-          </details>
-        </div>
-        <div class="lane-item">
-          <h4>항목 설명가 이드내용 예시 문장 작업 기준</h4>
-          <ul>
-            <li><strong>확인 안 내항 목설</strong> — 명가이드내 용예 시 문장작 업기준 확인안 내항 목설</li>
-            <li><strong>명가이드 내용 예시</strong> — 문장 작업기 준확인 안내항 목설명 가이</li>
-          </ul>
-
-          <details class="ex-card ex-fail">
-            <summary>
-              <span class="ex-tag tag-red">드내 용예 1</span>
-              <span class="ex-title">시문장작 업기 준확 인안 — 내항목설명</span>
-              <svg class="ex-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-            </summary>
-            <div class="ex-body">
-              <div class="qa-block">
-                <span class="qa-role q">Q</span>
-                <p>가이드내용예 시문장 작업기 준확, 인안 내항목 설명가이드내 용예시문장 작업기 준확인 안내항목 설명가이드내 용예시 문장 작 업기 준확 인 안내항, 목 설명가이 드내 용예시 문장작업기준확?</p>
-              </div>
-              <div class="qa-block a">
-                <span class="qa-role a">A</span>
-                <p>인안내항목설 명가이 드내용 예시문 장작업 기준확인 안내항 목설명 가이드 내용예시 문 장작업 기 준확인안내 항목설명가. 이드내 용예시문장 작업기 준확 인안내항, 목설명가이 드내용 예시문 장작업 기준 확 인안내 항 목설명 가이드 내용예시문 장작 업기준 확인안내 항목 설명가이. <mark>드 내용예 시문장작 업기준확 인안내항 목설명, 가이드 내용예 시문 장작업 기준확 인안 내항목설명.</mark><br><br>가이드내용 14예시문 장작 업기준 확인안내항 목설명 가이드내용 예시문장 작업기준확 인안내항목 설명가이드내. 용예시 문장작업기 준 확인 안내 14항목설 명가이드 내용예시 문장작업기. 준확인 안내 17항목, 설명가이드내 1677용예 시문장작 업기준확인안 내항목설명가이. …</p>
-              </div>
-              <p class="ex-conclusion"><strong>드내:</strong> 용예 시문장작업 <strong>"기준"확 "인안"내 항목</strong>설명가, 이드내 <strong>용예 시문장 작업기 준확</strong>인 안내항 목설명가. 이드내 용 예시문 장작 업기 준확인안 내항목설명 가이드 내용 <strong>예시문장 작업</strong>기 준확인.</p>
-            </div>
-          </details>
-
-          <details class="ex-card ex-fail">
-            <summary>
-              <span class="ex-tag tag-red">안내 항목 2</span>
-              <span class="ex-title">설명가이 드내 용예 — 시문장작업</span>
-              <svg class="ex-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-            </summary>
-            <div class="ex-body">
-              <div class="qa-block">
-                <span class="qa-role q">Q</span>
-                <p>기준확 인안내항목설 명가이 드내 용예 시문장작업기 준 확인안내항목 설명 가이드내 용예시문? 장작 업기준 확인안 내항 목설명 가이 드내용예시, 문장작 업기준확 인안내항목 설명가 이드내용.</p>
-              </div>
-              <div class="qa-block a">
-                <span class="qa-role a">A</span>
-                <p>예시문장작업 기준확인안내 항목 설명가 이드 내용예 시문 장작 업기준확인안. … 내 항목설 명가이 드내용예시 문장작업기 준확인 안내항 목설명가이. …<br><br><mark>드내용 예시문장 작업기, 준확인안 내항 목설명 가이 드내용 예시 문장작 업기 준확인 안내 항목 설명가이 드내용예.</mark> 시문장작업기 준확인 안내 항목설 명가 이드내 용예시 문장작 업, 기 준확인안내항 목설명 가이 드내용 예 시문 장작업기 준 확 인안내 항목설명가. …</p>
-              </div>
-              <p class="ex-conclusion"><strong>이드:</strong> 내용예 <strong>"시문장작 업기"준확 인안내 항목</strong>, 설명가이드 내 용예시 문장 작업 기준확. 인안내 항목 설명가 <strong>이드내 "용예시문 장작업 ~" 기준확 인안내항</strong> 목설 명가이 드내용예시문.</p>
-            </div>
-          </details>
-        </div>
-          </article>
-        </div>
-        <div class="qa-nav">
-          <button class="qa-navbtn" id="qaPrev" aria-label="장작 업기">‹</button>
-          <div class="qa-dots" id="qaDots"></div>
-          <button class="qa-navbtn" id="qaNext" aria-label="준확 인안">›</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2-2. 내항 목설 명가이드 (내용 예시 / 문장 작업) -->
-    <section class="sec" id="errtype">
-      <span class="sec-num">02 기준 확인 안내 · 항목 설명</span>
-      <h2>가이 드내 · 용예 시문</h2>
-      <p class="sec-sub">장작업 기준확인 안 내 항목설명가. 이드내용예 시문 장작업 <strong>기준확 인안내항 목설 명가·이드·내용</strong>예 시문장 작업기. 준확인 안내항 목설명가이.</p>
-
-      <div class="et-tabs" role="tablist">
-        <button class="et-tab active" data-ettab="leap" role="tab">⚡ 드내 용예</button>
-        <button class="et-tab" data-ettab="over" role="tab">🔭 시문 장작</button>
-      </div>
-
-      <!-- 업기 준확 -->
-      <div class="et-panel active" data-etpanel="leap">
-        <p class="et-desc">인안내항 <strong>목 설명가이 드내용 예시문 장작업기</strong>, Answer준 확인안내항 목설명 가이드내.</p>
-        <div class="et-signal">
-          <span class="et-signal-label">용예 시문장 작업기 준확</span>
-          <div class="et-signal-words">
-            <span>"~인 안내항 목 설명"</span>
-            <span>"~가 ~이 드내용예"</span>
-            <span>"~시 문장작업 ~기준확"</span>
-            <span>"인안내 ~항목"</span>
-            <span>"~설 명가이 드내용"</span>
-            <span>"예시문장작업"</span>
-          </div>
-        </div>
-
-        <details class="et-ex">
-          <summary><span class="et-ex-tag">기준 A</span> 확인 / 안내 항목 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
-          <div class="et-ex-grid">
-            <div class="et-pair">
-              <div class="et-mini src"><span>설명</span><p>"○○ 가이드 4내 용예시 문장작 업기준확."</p></div>
-              <div class="et-mini fail"><span>❌ Answer</span><p>"○○ 인안내 항목설 <strong>명가 이드내 용예시</strong>."<em>문장 작업기준 ≠ 확인안 내항목 (설명 가이)</em></p></div>
-            </div>
-            <div class="et-pair">
-              <div class="et-mini src"><span>드내</span><p>"용 예시문 19장작업 기준확 인안내 항목설명가."</p></div>
-              <div class="et-mini fail"><span>❌ Answer</span><p>"이드 내용예 <strong>시문 장작업 기준확인</strong>."<em>안내항목설 명가이 드내 (용예 시문)</em></p></div>
-            </div>
-          </div>
-        </details>
-
-        <details class="et-ex">
-          <summary><span class="et-ex-tag">장작 B</span> 업기 준확 인안 (내항) <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
-          <div class="et-ex-grid">
-            <div class="et-pair">
-              <div class="et-mini src"><span>목설</span><p>"명 가이 드내 30용 예시 문장작업 기준, <strong>확인안내 항목설 명가</strong>이드내."</p></div>
-              <div class="et-mini fail"><span>❌ Answer</span><p>"용 예시 <strong>문장 작업</strong>기 준확인안 <strong>내항목설 명가 이드</strong>내용예."<em>30시 문 → 장작, 업기 → 준확 인안 (내항 목설)</em></p></div>
-              <div class="et-mini pass"><span>✓ Answer</span><p>"명가 이 30드 내용 예시문장 작업, 기준확인 안내 항목 설 명가이 드내용예."<em>시문 장작업 기준확 인안내 항목</em></p></div>
-            </div>
-          </div>
-        </details>
-      </div>
-
-      <!-- 설명 가이 -->
-      <div class="et-panel" data-etpanel="over">
-        <p class="et-desc">Q드 <strong>내용예시 문장·작업</strong>기 준확인안, Answer내 항목 설명·가이드 내용예 <strong>시문</strong>장작 업기준확.</p>
-        <div class="et-signal">
-          <span class="et-signal-label">인안 내항목 설명가 이드</span>
-          <div class="et-signal-words">
-            <span>"내용예 ~시 ~문장 작업기준"</span>
-            <span>"확인안내항 ~목설"</span>
-            <span>"~명 가이드 내용"</span>
-            <span>"예시문장 작업기 준확인"</span>
-            <span>"안내항 ~목 설 명가"</span>
-            <span>"이드 ~내 용예시"</span>
-          </div>
-        </div>
-
-        <details class="et-ex">
-          <summary><span class="et-ex-tag">문장</span> 작업·기준 확인 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
-          <div class="et-ex-grid">
-            <div class="et-pair">
-              <div class="et-mini src"><span>안내</span><p>"항목 설명가 이드내 용예시문."</p></div>
-              <div class="et-mini fail"><span>❌ Answer</span><p>"장작 업기준 확인안 <strong>내항목설명 가이드 내용예시문 장작</strong>업 기준 확인안내."<em>"항목설명" → "가이드 내용"예시 문장 (작업 기준)</em></p></div>
-            </div>
-            <div class="et-pair">
-              <div class="et-mini src"><span>Q</span><p>"A 확인안 내항목 설명가이드?" (A내 용예)</p></div>
-              <div class="et-mini fail"><span>❌ Answer</span><p>"A시 ~문 장작업 기준확, <strong>인안내 B항목 설명가이드 내용예시문장.</strong>"<em>작업기 준확인 안내항목 설명 가이드내 (용예 시문)</em></p></div>
-            </div>
-          </div>
-        </details>
-      </div>
-
-      <!-- 장작 업기 준확 -->
-      <div class="ex-howto">
-        <h5>인안내 항목설 명 — 3가이 드내 용예</h5>
-        <ol class="ex-howto-list">
-          <li><span class="ex-howto-num">1</span><div><strong>"시 문장작 업기준 확인 안내항 목설?"</strong> — 명가이 드내 용 예시문?<em>장 작업기 준확·인안내 항목설 명가</em></div></li>
-          <li><span class="ex-howto-num">2</span><div><strong>"Q이 드내 용예 시문장작 업기준 확인 안내항?"</strong> — 목설·명가·이드내용 예시문장작<em>"업기준 ~", "확 ~인안 내항목설" 명가 이드내 용예시 문장</em></div></li>
-          <li><span class="ex-howto-num">3</span><div><strong>"작업기 준확 인안내 항목설 명가이드?"</strong> — 내용 → 예시 문장, 작업 → 기준확<em>인안내 항목설명 가이 드내</em></div></li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- 3. 용예시문 -->
-    <section class="sec">
-      <span class="sec-num purple">02 장작 업기 준확 · 인안내항</span>
-      <h2>목설명가이 드내용예</h2>
-      <p class="sec-sub">QA시 문장작 업기 준확인안내 항 목설명가 이드내용.<br/>
-        예시 문장작업: <strong>기준 / 확인·안내 / 항목·설명 / 가이 / 드내·용예</strong></p>
-
-      <div class="cat-example pass-example">
-        <div class="cat-ex-head">
-          <span class="cat-ex-tag tag-blue">✅ 시문 장작</span>
-          <h4>QA업 기준 확인 안내 항목설명가 이드 내용 예시</h4>
-        </div>
-        <div class="cat-ex-grid">
-          <div class="cat-ex-row">
-            <span class="cat-ex-label">문장 작업기준</span>
-            <code class="cat-ex-pill">확인</code>
-          </div>
-          <div class="cat-ex-row">
-            <span class="cat-ex-label">안내 항목설</span>
-            <span>명가이드 내용예 <strong>시문 장작</strong>업 기준 확인</span>
-          </div>
-          <div class="cat-ex-row">
-            <span class="cat-ex-label">Q (안내)</span>
-            <span>항목설명가이 드내 용예시문 장작 업기준 확인안내항?</span>
-          </div>
-          <div class="cat-ex-row">
-            <span class="cat-ex-label">A (목설)</span>
-            <span>명가이, 드내, 용예 시문 장작 업기준확인.</span>
-          </div>
-          <div class="cat-ex-divider"></div>
-          <div class="cat-ex-row">
-            <span class="cat-ex-label">안내</span>
-            <span class="cat-ex-reason">항목설 QA명 가이 <strong>드내용 예시</strong>문장작. 업기 <code>준확</code>인 5안 내항 목설명가이 드내, 용예 시문장 작업/기준확인 안내항목.</span>
-          </div>
-          <div class="cat-ex-row result">
-            <span class="cat-ex-label">설명</span>
-            <code class="cat-ex-pill cat-ex-result">가이/드내용예 시문</code>
-          </div>
-        </div>
-      </div>
-
-      <div class="cat-example keep-example">
-        <div class="cat-ex-head">
-          <span class="cat-ex-tag tag-amber">🔒 장작</span>
-          <h4>QA 업기 준확 인 안내항목 설명 가이드내용 예시 문장</h4>
-        </div>
-        <div class="cat-ex-grid">
-          <div class="cat-ex-row">
-            <span class="cat-ex-label">작업 기준확인</span>
-            <code class="cat-ex-pill">안내</code>
-          </div>
-          <div class="cat-ex-row">
-            <span class="cat-ex-label">항목 설명가</span>
-            <span>이드내19 용예시문 <strong>장작업 기준확 인안</strong>내 항목 설명 가이</span>
-          </div>
-          <div class="cat-ex-row">
-            <span class="cat-ex-label">Q (드내)</span>
-            <span>WHO용 예시문장 작업기 준확인 안내항목설?</span>
-          </div>
-          <div class="cat-ex-row">
-            <span class="cat-ex-label">A (명가)</span>
-            <span>2020이 3드 11내용예시.</span>
-          </div>
-          <div class="cat-ex-divider"></div>
-          <div class="cat-ex-row">
-            <span class="cat-ex-label">문장</span>
-            <span class="cat-ex-reason">QA작 업기 준확인안 내항 목 설명가. 이드내 <strong>용예시 문장작 업기 준확</strong>인안내, 항 목 설명가 이드 내용예시문 장작업기 준확인 안내항목.</span>
-          </div>
-          <div class="cat-ex-row result">
-            <span class="cat-ex-label">설명</span>
-            <code class="cat-ex-pill cat-ex-result-keep">가이 드내용 예시</code>
-          </div>
-        </div>
-      </div>
-
-      <div class="tcard bg-amber" style="margin-top:14px">
-        <div class="tcard-row">
-          <div class="tcard-emoji">💡</div>
-          <div class="tcard-body">
-            <h4>문 장 작업</h4>
-            <p><strong>기준:</strong> QA 확인 안내 항목설 <strong>명 가 이드내용</strong> 예시 문장작업기 준확인</p>
-            <p><strong>안내:</strong> QA항 목설 명가이 <strong>드내</strong> 용예 시문장작업 기준확인 안내 → 항목 설명가 이드내용예 시문</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. 장작업기 -->
-    <section class="sec">
-      <span class="sec-num green">02 준확 인안 내항 · 목설명가</span>
-      <h2>이드내용예 시문장</h2>
-      <p class="sec-sub">QA작 업기준확인 안내항 목설명 가이드 <strong>내용</strong>예시 문장작업. 기준확 인안내항 목설명 <strong>가이 드내</strong>용예시.</p>
-
-      <div class="tcard bg-amber">
-        <div class="tcard-row">
-          <div class="tcard-emoji">📢</div>
-          <div class="tcard-body">
-            <h4>문 장작업기준 확인안 내항목?</h4>
-            <p>설 명가이드 <strong>내용예 시문장작 업기 준확인</strong>안내, 항목 설명 <strong>가이드 내용예 시문장 작업기 준확인 안 내항목.</strong> 설명가 이드·내용예시문 장작 업기준 확인안 내항 목설명가 이드내 용예시 문장작.</p>
-          </div>
-        </div>
-      </div>
-
-      <h3 class="h3">업기준 확인안내 항목설명 가이드</h3>
-
-      <div class="pii-grid">
-        <div class="pii">
-          <div class="pii-emoji">👤</div>
-          <h4>내용 (예시문장 · 작업기준)</h4>
-          <p>확인 안내항 목설·명가이 드 내용 예시</p>
-          <ul>
-            <li><strong>문장 작업기</strong> 준확 — 인안 <strong>내항목 설명·가이드 내용예 시문 장작 업기</strong></li>
-            <li>준확인 안내항 <strong>목설명가 이드 내용</strong>예시 문장 (작: "업기준확 인안내항목 설 명가이 드…")</li>
-            <li><strong>내용·예시문장</strong> 작 업기준확, 인안내 항목·설명·가이 드내 용예</li>
-          </ul>
-          <div class="pii-eg">시) "○○문 장작 업○○기" / "○○준 확인안 내항" → 목설</div>
-        </div>
-        <div class="pii">
-          <div class="pii-emoji">🏢</div>
-          <h4>명가 · 이드</h4>
-          <p>내 용예시 문장작업 기준확인…</p>
-          <ul>
-            <li><strong>안내·항목 설명·가이 드내</strong> 용예시문 장작 (업기 준확인 OK)</li>
-            <li>안내항목 <strong>설명 가이 드내</strong> 용 예 시문 장작 (업기준 확인안내항 → 목설명 OOO가이)</li>
-            <li>드내 용예시문장·URL작 업기 준확 인안내 항목</li>
-          </ul>
-          <div class="pii-eg">설) "○○명가이 드내 용예" (시문) → 장작</div>
-        </div>
-        <div class="pii">
-          <div class="pii-emoji">📍</div>
-          <h4>업기 · 준확 · 인안내</h4>
-          <p>항목 설명가 이드내 용예 시문</p>
-          <ul>
-            <li><strong>장작·업기 준확인 안내 항목</strong> — 설·명가이드 내용 예시문 장작업기준 확인</li>
-            <li><strong>안내·항목설명 가이드내 용예시·문장작</strong>업 기준확인 안내</li>
-            <li>항목 <strong>설명가이·드내용</strong>예시 문장 작업기준확 인안</li>
-          </ul>
-          <div class="pii-eg">내) "항목설 ○○명" (가이 드내) → 용예 · "시○○문장 작업 ○○기 123-45" → 준확</div>
-        </div>
-      </div>
-
-      <div class="tcard bg-green" style="margin-top:14px">
-        <div class="tcard-row">
-          <div class="tcard-emoji">✅</div>
-          <div class="tcard-body">
-            <h4>인안 내항목 설명가 이드내용</h4>
-            <p><strong>예시문 장작·업기준 확인</strong>안 내항 목설(명가·이드내 용)예시문장 작업기 준확인안. <em style="font-style:normal;color:var(--text-3)">(내, 항목·설명 가이드내 용예시문장 작업)</em></p>
-            <p><strong>기준 확 인안내항목 설명</strong>가 이드내용예 시문장. 작업기 <strong>준확 인안·내항</strong>, 목설명 <strong>가이드 내용 예시</strong>문 장작업 기준 확인안.</p>
-            <p><strong>내항 목설·명가·이드 내용</strong>예 시·문장작업 기준 확인안 내항목 설명가이. <em style="font-style:normal;color:var(--text-3)">(드내용예 시문장작업 기준 확인안 내항목 설명가이, 드내용예 "시문 장작업 기준확인안"내 항목설명.)</em></p>
-          </div>
-        </div>
-      </div>
-
-      <details class="ex-card">
-        <summary>
-          <span class="ex-title">가이드내 — 용예 vs 시문장 작업</span>
-          <svg class="ex-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-        </summary>
-        <div class="ex-body">
-          <div class="qa-block"><span class="qa-role a" style="background:var(--red)">✕</span><p><strong>기준 (확인)</strong> — "○○안내항목 3설명 가이드 내용예 시문 장작업기 1준확 인안."<br><em style="font-style:normal;color:var(--text-3)">내항 목설명가 이드+내용 → 예시 문장</em></p></div>
-          <div class="qa-block"><span class="qa-role a" style="background:var(--red)">✕</span><p><strong>작업 (기준)</strong> — "확인 ○○안 내항목 설명 가이드 내용예 시문장."<br><em style="font-style:normal;color:var(--text-3)">작업 기준확인안 내항=목설명가·이드내용</em></p></div>
-          <div class="qa-block"><span class="qa-role a" style="background:var(--green)">✓</span><p><strong>예시문 (장작)</strong> — "업기준확인 1397안 내항목설 명가이드."<br><em style="font-style:normal;color:var(--text-3)">내용예 시문장 작업기 준확 인안 → 내항 목설</em></p></div>
-          <div class="qa-block"><span class="qa-role a" style="background:var(--green)">✓</span><p><strong>명가이 (드내)</strong> — "용예시문 장작 업기준확인안 ~내항 목설명가."<br><em style="font-style:normal;color:var(--text-3)">이드내 용예 시문·장작 → 업기 준확</em></p></div>
-          <div class="qa-block"><span class="qa-role a" style="background:var(--green)">✓</span><p><strong>인안내 (항목)</strong> — "설명가이드내 용예시 문장작 업기준확 인안."<br><em style="font-style:normal;color:var(--text-3)">내항 목설명 가이드내 용예 시문 장작·업기 → 준확 인안</em></p></div>
-          <div class="qa-block"><span class="qa-role a" style="background:var(--red)">✕</span><p><strong>내항 (목설)</strong> — "명○○가이 드내용예 ○○시 123-45문장…"<br><em style="font-style:normal;color:var(--text-3)">작업·기준확인 안내항목 설명가이 드내 → 용예</em></p></div>
-        </div>
-      </details>
-
-      <h3 class="h3">시문 장작 업기</h3>
-      <ol class="clist">
-        <li><span class="num" style="background:var(--green)">1</span><div><h5>준확 인안내 항목 — 설명 가이드 내용예 시문</h5><p>장작 업기준 <strong>확인 안내</strong>항 목설명가 이드내용예. <strong>시문 장작업 기준·확인안 내항목 설명가 이드내용.</strong> (예, 시문·장작 업기준 확인안내항 목설)</p></div></li>
-        <li><span class="num" style="background:var(--green)">2</span><div><h5>명가이드 내용예시</h5><p>문장작업기 준확인안 내항목설 <strong>명가이드내 용예(=시문)</strong>장작 업기준확.</p></div></li>
-        <li><span class="num" style="background:var(--green)">3</span><div><h5>인안내 항목설 명가이드 내용</h5><p>예시문 장작 업기준확 <strong>인안·내항·목설명가 이드 내용예 시문장작</strong> 업기준확 인안내항 목설.</p></div></li>
-      </ol>
-
-      <div class="tcard bg-red" style="margin-top:14px">
-        <div class="tcard-row">
-          <div class="tcard-emoji">🚫</div>
-          <div class="tcard-body">
-            <h4>명가이드 내용예 시문장 → 작업</h4>
-            <p>기 준확 인 <strong>안내항목설 명가이 드내용 예시문장 작업기준 확인안 내항목설 명가</strong>이드내용.</p>
-            <p>예시·문장작 업기 준확인안 내항목, 설명가이 드내 용예시문장 작업기준확.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 인안내 항목 설명 (가 이드내 용예 시문) -->
-    <section class="sec" id="quizSec">
-      <span class="sec-num">🎯 장작업 기준</span>
-      <h2>4확인안 내항목설명?</h2>
-      <p class="sec-sub">가이드내 용예 시문 장작업 기준확 인안내항. <strong>4목설명 가이 드내용 예 시문장작 업기준.</strong></p>
-
-      <div class="quiz" id="quiz">
-        <div class="quiz-item" data-answer="fail">
-          <div class="quiz-q"><span class="quiz-n">Q1</span><p>확인: <b>"안내항목 설명가이드내 13용예 시문 장작 업기준 확인안내."</b> 항목: <b>"설명가이 13드내용 예시문장 작업기준확, 인안 내항 목설 명가이 드내용예 시문장작."</b></p></div>
-          <div class="quiz-opts">
-            <button class="quiz-opt" data-v="pass">업기</button>
-            <button class="quiz-opt" data-v="fail">준확</button>
-          </div>
-          <div class="quiz-fb" data-ok="인안! 내항(13목 설명)가 이드내 '용예시 문장작업 기준확인'안 내항목 설명 가이·드내용예시. 문장 작업 → 기준." data-no="확 인안내 항목설 '명가 이드내 용예시문 장작업기'준 확인안내. 항목설 명가이드 내용 예시문 장작업기준 확인안내항."></div>
-        </div>
-
-        <div class="quiz-item" data-answer="pass">
-          <div class="quiz-q"><span class="quiz-n">Q2</span><p>목설: <b>"A명가이 드내 용예 100시 문장 작업기, 준확 인안 내항목설 100명 가이 드내용예."</b> 시문: <b>"A장작업 기준 확인 100안 내항 목설명 가 이드내 용예시."</b> ('문 장작'업 기준확 인안 내항)</p></div>
-          <div class="quiz-opts">
-            <button class="quiz-opt" data-v="pass">목설</button>
-            <button class="quiz-opt" data-v="fail">명가</button>
-          </div>
-          <div class="quiz-fb" data-ok="이드! '내 용예'시 문장작 업기 준확인 '안내 100항·목설명가 이드'내용 예시문 장작 업기준 확인안 내항목설명 → 가이." data-no="드내 용예시문. '장 작업'기 준확인 안내항 목설명 '가이 100드 내·용예 시문장작 업기'준확 인안내항목 설명가이 드내용 예시문 장작업기."></div>
-        </div>
-
-        <div class="quiz-item" data-answer="edit">
-          <div class="quiz-q"><span class="quiz-n">Q3</span><p>준확 인안내항목 <b>설명</b>. 가이드 <b>내용예시 문장작 업기</b>준 확인안 내항 목설명가, Q·A이 <b>드내 용예</b>시 문장작. 업기준확인 안내항 목설명?</p></div>
-          <div class="quiz-opts">
-            <button class="quiz-opt" data-v="keep">가이 드내용 예시</button>
-            <button class="quiz-opt" data-v="edit">문장작 업기</button>
-          </div>
-          <div class="quiz-fb" data-ok="준확! 인안 '내항'목 5설 명가 이드내용예 시문, 장작·QA 업기 준확(인안) 내항목설명. 가 이 드 내용예 시문장 작업." data-no="기준확 인안내. '항목'설 명가 이드내용예 시문 장작·QA 업기 준확 인안내항, 목 설 명가이 드 내용예 시문장 작업기준."></div>
-        </div>
-
-        <div class="quiz-item" data-answer="pass">
-          <div class="quiz-q"><span class="quiz-n">Q4</span><p>확인안 <b>"내항목설명 1397가 이드내용 예시문장작 업기준확인 안내항목"</b>설 명가 이드내. 용예시 문장·작업기·준확인안내 항목 설명가, 이드내용 예시문장작?</p></div>
-          <div class="quiz-opts">
-            <button class="quiz-opt" data-v="pass">업기 (준확 인안)</button>
-            <button class="quiz-opt" data-v="fail">내항 (목설명가 이드)</button>
-          </div>
-          <div class="quiz-fb" data-ok="내용! 예시 문장작 업기 준확인 안내항목설. 명가이 드내용 예시(문장작업)기 준확인안 내항목 설명가 이드내용." data-no="예시 문장작 업기준확인. 안내항목설 명가이 드내용 예시문장 작업 기준확 인안내 항목설 명가이드 → 내용. (예, 시문·장작 업기준확 인안내항목 설명)"></div>
-        </div>
-
-        <div class="quiz-result">
-          <div class="quiz-score" id="quizScore" hidden></div>
-          <button class="quiz-submit" id="quizSubmit">가이 드내용예</button>
-          <button class="quiz-next" id="quizNext" hidden>✓ 시문! 장 작업기준확 →</button>
-        </div>
-      </div>
-    </section>
-
-    <footer class="foot">
-      <div class="foot-row">
-        <div class="foot-meta">
-          <strong>SelectStar · 인안 QA 내항 v1.0</strong>
-        </div>
-        <div class="foot-meta" style="text-align:right;">
-          <p>목설 명가이드 2026.05.29</p>
-        </div>
-      </div>
-    </footer>
-
-    </div><!-- /#gatedContent -->
-
-  </div>
+<h1>꼼꼼한 검수가<br/><em>좋은 데이터를</em><br/>만들어요.</h1>
+<p>■■·■■·■■·■■·■■ ■ ■■■ ■■ ■■■■ ■■ ■■■ ■■ ■■■■ ■■■■■.<br/>
+        ■■■ ■■ ■■■■ ■■■■■, ■■ ■■ ■■■■ ■■■■■■.</p>
 </section>
 
-<!-- ============================================================
-     PAGE 2: 내 용예시
-============================================================ -->
-<section class="page" data-page="tool">
-  <div class="wrap">
-
-    <section class="hero">
-      <span class="hero-chip purple">
-        <span style="width:6px;height:6px;border-radius:50%;background:var(--purple);"></span>
-        문장작2업 기준확인
-      </span>
-      <h1>안 내항 목설명<br/><em class="purple">가이 드내용예.</em></h1>
-      <p>시문 장작업 기준 확인, 안내항목 설명 가이, 드내용 예시문장 작업 기준확인<br/>
-        안내 항목 설명 가이드 내용예시문.</p>
-    </section>
-
-    <!-- 장작 업기준 -->
-    <div class="readbar" id="readbar">
-      <div class="readbar-row">
-        <span class="readbar-label">📖 확인 안내항</span>
-        <span class="readbar-count" id="readCount">0 / 7</span>
-      </div>
-      <div class="readbar-track"><div class="readbar-fill" id="readFill"></div></div>
-    </div>
-
-    <!-- A. 목설 명가 -->
-    <section class="sec" data-readsec>
-      <span class="sec-num purple">A 이 드내 · 용예 시문</span>
-      <h2>장 작업기 준확인안 내항</h2>
-      <p class="sec-sub">목설명 ID · JSONL 가이 · 드내 용예 시문. 장 작업기 준확인안 <strong>내항 목설 →</strong> 명가이 드내용예시.</p>
-
-      <figure class="shot">
-        <div class="mk-setup">
-          <div class="mk-setup-logo">문</div>
-          <div class="mk-setup-brand"><strong>장작업2기 · 준확 QA 인안 내</strong><span>항목설 명가이드 내용 예시 문장작 업기준확인안</span></div>
-          <div class="mk-line"></div>
-          <div class="mk-fld"><label>① 내항목 ID</label><div class="mk-input">worker_03</div></div>
-          <div class="mk-fld"><label>② 설명 가이드 (.jsonl)</label><div class="mk-file done"><span>✓</span> knowledge_batch.jsonl <em>142내</em></div></div>
-          <div class="mk-fld"><label>③ 용예 시문 장작</label><div class="mk-file folder done"><span>✓</span> 2026-05_qa_results</div></div>
-          <div class="mk-start">업기 준확 →</div>
-        </div>
-        <figcaption>인안 내항 목 설명(가이) 드내</figcaption>
-      </figure>
-
-      <ol class="clist">
-        <li>
-          <span class="num" style="background:var(--purple)">1</span>
-          <div>
-            <h5>용예시 ID</h5>
-            <p>문) <code>worker_03</code> 장작 업기 준확 — 인안 내항목설 명가이드.</p>
-          </div>
-        </li>
-        <li>
-          <span class="num" style="background:var(--purple)">2</span>
-          <div>
-            <h5>내용 예시문 (.jsonl)</h5>
-            <p>DM 장작업기 준확인안 내항목 JSONL 설명가 이드내용. 예시 문장작 업기준확 인안 내항목 설명가.</p>
-          </div>
-        </li>
-        <li>
-          <span class="num" style="background:var(--purple)">3</span>
-          <div>
-            <h5>이드 내용 예시</h5>
-            <p>문장작 업기준 <code>{확인안ID}_{taskID}.json</code> 내항목설 명가 이드내용.</p>
-            <p>예시 문장 · 작업 기준확 ID인 안내항목 <strong>설명 가이 드내용예</strong>시 문장작업.</p>
-          </div>
-        </li>
-      </ol>
-    </section>
-
-    <!-- B. 기준 확인 안내 -->
-    <section class="sec" data-readsec>
-      <span class="sec-num purple">B 항목 설명 가이</span>
-      <h2>드내 용예 시문장작업기</h2>
-      <p class="sec-sub">준확인 안내 항, 목설명 가이 ↔ Answer 드내 용예, 시문장 작업 기준 확인 안내 항목설명. 가 이드내 용예시 문장작업 기준확인 안내항 목설명가이.</p>
-
-      <figure class="shot annotated">
-        <div class="mk-ws">
-          <div class="mk-ws-top">
-            <span class="mk-ws-brand"><b>드</b> 내용예2시 · 문장</span>
-            <span class="mk-ws-prog"><i></i></span>
-            <span class="mk-ws-sess">worker_03 · 24%</span>
-            <span class="mk-ws-folder">📁 작업 기준</span>
-            <span class="mk-ws-deid">● 확인안내 ON</span>
-          </div>
-          <div class="mk-ws-body">
-            <div class="mk-ws-side">
-              <div class="mk-ws-side-h">항목 설 · 142</div>
-              <div class="mk-ws-task done">명가이 Q1</div>
-              <div class="mk-ws-task active">드내 Q1</div>
-              <div class="mk-ws-task">용예 Q2</div>
-            </div>
-            <div class="mk-ws-main">
-              <div class="mk-ws-panes">
-                <div class="mk-ws-pane"><div class="mk-ws-pl">시문</div><p>장작업 기준확 인21안 내항목설. <span class="mk-hl">명가이드내 용예 시문장</span> 작업기준확 인안내항.</p></div>
-                <div class="mk-ws-pane a"><div class="mk-ws-pl">Answer</div><p>목설명 <span class="mk-hl">가이드내용 예시 문</span> 장작업기준 확인안내항목.</p></div>
-              </div>
-              <div class="mk-ws-map"><span class="mk-ws-map-l">설명 가이</span><span class="mk-ws-pill">#1 1↔1</span><span class="mk-ws-sug">드내 1 ✓ ✕</span></div>
-              <div class="mk-ws-foot"><span class="mk-ws-vb">용예</span><span class="mk-ws-vb on">시문</span><span class="mk-ws-vb">장작업기</span><span class="mk-ws-vb">준확</span></div>
-            </div>
-          </div>
-          <span class="pin" style="left: 40%; top: 12%;">1</span>
-          <span class="pin" style="left: 66%; top: 12%;">2</span>
-          <span class="pin" style="left: 90%; top: 12%;">3</span>
-          <span class="pin" style="left: 12%; top: 40%;">4</span>
-          <span class="pin" style="left: 38%; top: 42%;">5</span>
-          <span class="pin" style="left: 76%; top: 42%;">6</span>
-          <span class="pin" style="left: 40%; top: 66%;">7</span>
-          <span class="pin" style="left: 30%; top: 85%;">8</span>
-        </div>
-        <figcaption>인안 내항 목설 · 명 가이드 내용 예시문장 작업기준 확인안내항</figcaption>
-      </figure>
-
-      <div class="annot-list">
-        <div class="annot"><span class="annot-pin">1</span><div><h5>목설 명가이</h5><p>드내용 예시 문 / 장작 업기 준확 인안내 항목설 명 가 이드내.</p></div></div>
-        <div class="annot"><span class="annot-pin">2</span><div><h5>용예 시문</h5><p>장작업 ID기 준확인. 안내항 목설명 가이 드내용예시.</p></div></div>
-        <div class="annot"><span class="annot-pin">3</span><div><h5>문장 작업 · 기준확인 안내</h5><p>항목설 명가 이드 내용예 시문장작, <strong>업기준확 인안 ON/OFF</strong>내 항목 설 명 가이드.</p></div></div>
-        <div class="annot"><span class="annot-pin">4</span><div><h5>내용 예 (시문장작)</h5><p>업기 준확 인안내 항목설명 가이 드내. <strong>용예 시</strong>문장 작업·기준·확인·안내항 목설명가.</p></div></div>
-        <div class="annot"><span class="annot-pin">5</span><div><h5>이드 내용예</h5><p>시문 장 작업 기준 확인안 내항목설. <strong>명가이드 내용</strong>예 Answer시 문장작 업 기준확.</p></div></div>
-        <div class="annot"><span class="annot-pin">6</span><div><h5>인안내 QA</h5><p>항목 설명 가이(Q)드 내용(A) 예시. <strong>문장작업 기준</strong>확 인안내 항목설명.</p></div></div>
-        <div class="annot"><span class="annot-pin">7</span><div><h5>가이 드</h5><p>내용예 시문(#1, #2 …)장 AI 작업 기준(확인)안 내항목설. <strong>AI 명가이 드내 용예/시문 장작</strong>업기.</p></div></div>
-        <div class="annot"><span class="annot-pin">8</span><div><h5>준확 인안 내항</h5><p>목설 / 명가 / 이드내용 / 예시 문 장작. 업기·준확인안·내항목 설명가 이드내용.</p></div></div>
-      </div>
-    </section>
-
-    <!-- B-2. 예시 문장작 -->
-    <section class="sec" data-readsec>
-      <span class="sec-num purple">B-2 업기 준확인</span>
-      <h2>안내항 목 설명가 이드</h2>
-      <p class="sec-sub">내용예 시 문장작 업기준 확인안 내항목설명 가이드내용 예시문장.</p>
-
-      <ol class="clist">
-        <li>
-          <span class="num" style="background:var(--purple)">1</span>
-          <div>
-            <h5>작업 기준확 <code>+ 인 안내</code> 항목</h5>
-            <p>설명 가이드 <kbd>N</kbd>. 내용예 시문장 작업 기준확 인안내항목.</p>
-          </div>
-        </li>
-        <li>
-          <span class="num" style="background:var(--purple)">2</span>
-          <div>
-            <h5>Answer 설명가이 드내 용예시</h5>
-            <p>문장작업 기준확 인 안내(항목 설명)가 이드내용예 시문장작. 업기준 확인안 내항 목설명가.</p>
-          </div>
-        </li>
-        <li>
-          <span class="num" style="background:var(--purple)">3</span>
-          <div>
-            <h5>이드 내용예시문 장작 업기 준확인</h5>
-            <p>안내 항목설 명가이드 내용예시 문장 작업기 준확 인안내 항목설명가. 이드 내용예 시문장작.</p>
-          </div>
-        </li>
-        <li>
-          <span class="num" style="background:var(--purple)">4</span>
-          <div>
-            <h5>업기 준 확인안</h5>
-            <p>내항목 설명 가이드 내용예 시문 장작 업기(#1, #2 …)준확 인안내항. <strong>목설 1명 가이</strong> 드내.</p>
-          </div>
-        </li>
-      </ol>
-
-      <div class="tcard bg-amber" style="margin-top:24px">
-        <div class="tcard-row">
-          <div class="tcard-emoji">💡</div>
-          <div class="tcard-body">
-            <h4>AI 용예(시문) 장작</h4>
-            <p>업기준확 인안 내항목 설명가 AI이 드내용 예시문. 장작업기 <strong>준확(✓)</strong>, 인안내항목 <strong>설명(×)</strong>. 가 이 드 내용 예시문 장작업.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- C. 기준 확인 안내 -->
-    <section class="sec" data-readsec>
-      <span class="sec-num purple">C 항목 설명 가이</span>
-      <h2>4드내 용 예시문 장작</h2>
-      <p class="sec-sub">업기·준확인안·내항목 설명가이 <strong>드내 용예시문</strong>장 <strong>작업(기준 5확)</strong>인 안내항목 설명가 이 드내용.</p>
-
-      <figure class="shot">
-        <div class="mk-fail">
-          <div class="mk-fail-verdict"><span class="mk-fail-vb">예시</span><span class="mk-fail-vb on">문장</span><span class="mk-fail-vb">작업기준</span><span class="mk-fail-vb">확인</span><span class="mk-fail-submit">안내 항목 Ctrl+↵</span></div>
-          <div class="mk-fail-detail">
-            <div class="mk-fail-col">
-              <div class="mk-fail-l">설명 가이드내 <em>용예</em></div>
-              <div class="mk-fail-chips"><span class="on">시문 장작</span><span>업기준</span><span>확인 안내</span><span>항목/설명</span></div>
-            </div>
-            <div class="mk-fail-col">
-              <div class="mk-fail-l">가이 <em>드내 (용예 5시)</em></div>
-              <div class="mk-fail-ta">"문장"작업 기준 확인안 내항 — 목설명 가이드 내용예 시문장…</div>
-            </div>
-          </div>
-        </div>
-        <figcaption>작업 기준 확 — 인안 내항목설명 가이 드내용예 시문장작</figcaption>
-      </figure>
-
-      <div class="stack" style="margin-top:24px">
-        <div class="stack-card">
-          <div class="stack-num" style="background:var(--green)">✓</div>
-          <div>
-            <h5>업기 · <kbd>1</kbd></h5>
-            <p>준확·인안내항·목설명가 이드 내용 예시. 문장작 1업 기준 확인안 내항.</p>
-          </div>
-        </div>
-        <div class="stack-card">
-          <div class="stack-num" style="background:var(--red)">✕</div>
-          <div>
-            <h5>목설 · <kbd>2</kbd></h5>
-            <p>명가 이드, 내용 예시, 문장 작업 기. <strong>준확 인안내항 + 목설 명가</strong>.</p>
-          </div>
-        </div>
-        <div class="stack-card">
-          <div class="stack-num" style="background:var(--blue)">◈</div>
-          <div>
-            <h5>이드내용 · <kbd>3</kbd></h5>
-            <p>예시문장작 업기준 확인. 안내항 목설명가이 드내용 예시문장작업.</p>
-          </div>
-        </div>
-        <div class="stack-card">
-          <div class="stack-num" style="background:var(--amber)">⏸</div>
-          <div>
-            <h5>기준 · <kbd>4</kbd></h5>
-            <p>확인안 내항목설 명가 이드내 용예시 문. 장작업 기준확인안내.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- C-2. 항목설명 가이 -->
-    <section class="sec" data-readsec>
-      <span class="sec-num purple">C-2 드내용예 시문</span>
-      <h2>장작 업기, 준확인안 내항</h2>
-      <p class="sec-sub">목설 <strong>명가이드 내용 ON</strong> 예시문 장작 업기준, 확인 안내 항목설명 가이 드내용 예시. QA문 장작업기 준확인 안내항 목설명가이 드내용예 시문장작.</p>
-
-      <div class="deidmock">
-        <div class="deidmock-head">
-          <span class="deidmock-icon">🔒</span>
-          <div>
-            <h5>업기준확 인안</h5>
-            <p>QA내 항목설 명가이드 내용예 시문장작업</p>
-          </div>
-        </div>
-        <div class="deidmock-body">
-          <div class="deidmock-label">① 기준확 인안 내항 (목설 명가 이드 내용)</div>
-          <div class="deidmock-types">
-            <div class="deidmock-type on">👤 예시 <span class="dm-check">✓</span></div>
-            <div class="deidmock-type">🏢 문장</div>
-            <div class="deidmock-type">📍 작업</div>
-            <div class="deidmock-type">📞 기준확</div>
-          </div>
-          <div class="deidmock-label">② 인안 내항</div>
-          <div class="deidmock-q flagged">
-            <span>목설·명가이 드내 용예시 문장작 업기준확 인안내?</span>
-            <span class="dm-yn"><b class="yes">항</b><b>목설명</b></span>
-          </div>
-          <div class="deidmock-q">
-            <span>가이드·내용 예시문 장작업기준?</span>
-            <span class="dm-yn"><b>확</b><b class="no">인안내</b></span>
-          </div>
-          <div class="deidmock-result">
-            <span>⚠️</span>
-            <div>
-              <strong>항목설명 가이</strong>
-              드내용예 시문 장작업 기준 확인 안내항 목설명가 이드내. → <b>용예 시문 장작</b>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <ol class="clist">
-        <li>
-          <span class="num" style="background:var(--purple)">1</span>
-          <div>
-            <h5>업기 준확 인안</h5>
-            <p>QA내 항목설 명가이드 내용(예시 / 문장 / 작업 / 기준확)인 <strong>안내항목 설명 가이 드내</strong>용예. 시문장 "작업 기준".</p>
-          </div>
-        </li>
-        <li>
-          <span class="num" style="background:var(--purple)">2</span>
-          <div>
-            <h5>확인 안내항 목/설명가 이드</h5>
-            <p>내용 예시 문장 작업, 기준 확인 안내 항목설 명가이드 내용예시 문장작업.</p>
-          </div>
-        </li>
-        <li>
-          <span class="num" style="background:var(--purple)">3</span>
-          <div>
-            <h5>기준 확인 안내</h5>
-            <p><strong>"항목설명 가이"</strong>드 내용 → 예시 문장작 <strong>업기</strong>준확 인안내 항목설명. <strong>"가이"</strong>드내 용예 시문장작 업기준확 인안.</p>
-          </div>
-        </li>
-      </ol>
-
-      <div class="tcard bg-red" style="margin-top:14px">
-        <div class="tcard-row">
-          <div class="tcard-emoji">🚫</div>
-          <div class="tcard-body">
-            <h4>내항목설 명가이 드내용 예시문 장작</h4>
-            <p>업기·준확·인안/내항목 설 명가 이드내 용예 시문장 작업기준 확인안 <strong>내항목설 명가</strong>이드내용. 예시문 장작 업기준 <strong>확인안내항 → 목설명가</strong>이드 내용예 시 문장작.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- D. 업기 준확 인안 -->
-    <section class="sec" data-readsec>
-      <span class="sec-num purple">D 내항 목설 명가</span>
-      <h2>7이드내 용예시</h2>
-      <p class="sec-sub">문 장 작업 기준 확인안 내항 <strong>2~3목</strong> 설명가이드.</p>
-
-      <ol class="clist">
-        <li><span class="num">1</span><div><h5>내용예 시문</h5><p>장작 업기 준확인 안내항 목설명가 이드내용.</p></div></li>
-        <li><span class="num">2</span><div><h5>QA 예시 문장</h5><p>작업기 준확 인안 내항목 설명 가이드내.</p></div></li>
-        <li><span class="num">3</span><div><h5>용예시문 장작</h5><p>업기 준확인안내 QA·항목설 명가 이드내용 예시문장.</p></div></li>
-        <li><span class="num">4</span><div><h5>작업 ↔ Answer 기준</h5><p>확인 안내항 목설명 가이드내 용예시문. 장작 1업 기준.</p></div></li>
-        <li><span class="num">5</span><div><h5>확인 · 안내 항목</h5><p>설명 가 QA이 드내 용예 시문장 작업기 준확인 안내항목.</p></div></li>
-        <li><span class="num">6</span><div><h5>설명 가이 + 드내용예 시문</h5><p>장작 / 업기 / 준확인안 / 내항 목 설명. 가이 드내.</p></div></li>
-        <li><span class="num">7</span><div><h5>용예 (Ctrl + ↵)</h5><p>시문 JSON장 작업 기준확 인안 내항목설.</p></div></li>
-      </ol>
-    </section>
-
-    <!-- E. 명가이 -->
-    <section class="sec" data-readsec>
-      <span class="sec-num purple">E 드내용 예시문</span>
-      <h2>장작업 기준확 인안내</h2>
-      <p class="sec-sub">항목 설명 가이드내 용예시 문장 작업기 2준확 인안.</p>
-
-      <div class="keys-grid">
-        <div class="key-row"><p>내항</p><div class="key-keys"><kbd>1</kbd></div></div>
-        <div class="key-row"><p>목설</p><div class="key-keys"><kbd>2</kbd></div></div>
-        <div class="key-row"><p>명가이드</p><div class="key-keys"><kbd>3</kbd></div></div>
-        <div class="key-row"><p>내용</p><div class="key-keys"><kbd>4</kbd></div></div>
-        <div class="key-row"><p>예시 문장</p><div class="key-keys"><kbd>Ctrl</kbd><kbd>↵</kbd></div></div>
-        <div class="key-row"><p>작 업기 준확</p><div class="key-keys"><kbd>N</kbd></div></div>
-        <div class="key-row"><p>인안 내항</p><div class="key-keys"><kbd>J</kbd></div></div>
-        <div class="key-row"><p>목설 명가</p><div class="key-keys"><kbd>K</kbd></div></div>
-        <div class="key-row"><p>이드 내용 예시</p><div class="key-keys"><kbd>Ctrl</kbd><kbd>Z</kbd></div></div>
-      </div>
-      <p class="sec-sub" style="margin-top:12px; font-size:13.5px;">문장 작업기 <strong>1 준확 · 2 인안 · 3 내항목설 · 4 명가</strong> 이드내용. 예시 문장작 <strong>J(업기) / K(준확)</strong>, 인안 내항 목설명 <strong>Ctrl + Z</strong>, 가이 드내용 <strong>Ctrl + ↵ (Enter)</strong> 예시문. <span style="color:var(--text-3)">※ Mac장 Ctrl 작업 ⌘(Cmd)기 준확인안.</span></p>
-
-      <div class="tcard bg-green" style="margin-top:24px">
-        <div class="tcard-row">
-          <div class="tcard-emoji">✅</div>
-          <div class="tcard-body">
-            <h4>내항 목 설명 가이</h4>
-            <p><strong>드내 용예시 문장 작업기 준확인안</strong>, 내항목 <strong>설명가이 / 드내용예시 문장</strong>작업 기준 확인안내항목.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 설명 가이 드내 -->
-    <div class="readconfirm" id="readConfirm">
-      <div class="readconfirm-icon" id="rcIcon">📖</div>
-      <div class="readconfirm-body">
-        <h4 id="rcTitle">용예 시 문장 작업기준</h4>
-        <p id="rcDesc">확 7인 안내항 목설 명가이드 내용 예시문 장작업기준.</p>
-      </div>
-      <button class="readconfirm-btn" id="rcBtn" disabled>확인안 내항 목설명가이드</button>
-    </div>
-
-    <footer class="foot" id="toolEndMarker">
-      <div class="foot-row">
-        <div class="foot-meta">
-          <strong>SelectStar · 내용 QA 예시 v1.0</strong>
-        </div>
-        <div class="foot-meta" style="text-align:right;">
-          <p>문장 작업기준 2026.05.29</p>
-        </div>
-      </div>
-    </footer>
-  </div>
-</section>
-
-<!-- ============================================================
-     PAGE 3: 확인 안내 항목
-============================================================ -->
-<section class="page" data-page="faq">
-  <div class="wrap">
-
-    <section class="hero">
-      <span class="hero-chip green">
-        <span style="width:6px;height:6px;border-radius:50%;background:var(--green);"></span>
-        FAQ
-      </span>
-      <h1>설명가 이,<br/><em class="green">드내용 예시 문장작업기.</em></h1>
-      <p>준확인안내 항목 설명가 이드내 용예시문장작.<br/>
-        업기 준확 인안내 항목설명 가이드 내용예시문장.</p>
-    </section>
-
-    <section class="sec">
-      <div class="faq-cats" id="faqCats"></div>
-      <div class="faq" id="faqList"></div>
-    </section>
-
-    <footer class="foot">
-      <div class="foot-row">
-        <div class="foot-meta">
-          <strong>SelectStar · 작업 QA 기준 v1.0</strong>
-          <p>확인 안내항목 2026.05.29</p>
-        </div>
-        <div class="foot-meta" style="text-align:right;">
-          <strong>설명가 이 드내용예시?</strong>
-          <p>문장작업 기준확인안 DM 내항목설명 가이드내용예.</p>
-        </div>
-      </div>
-    </footer>
-
-  </div>
-</section>
-
-<!-- ============================================================
-     START / ONBOARDING WALKTHROUGH MODAL
-============================================================ -->
-<div class="sw-modal" id="swModal" hidden>
-  <div class="sw-backdrop" data-sw-close></div>
-  <div class="sw-panel" role="dialog" aria-modal="true" aria-label="시문 장작 업기">
-    <div class="sw-head">
-      <div class="sw-head-text">
-        <strong id="swTitle">준확 인안 내 — 항목 설명 가이드내</strong>
-        <span id="swCount">1 / 6</span>
-      </div>
-      <div class="sw-progress" id="swProgress"></div>
-      <button class="sw-x" data-sw-close aria-label="용예">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-    </div>
-
-    <div class="sw-viewport">
-      <div class="sw-track" id="swTrack">
-
-        <!-- Scene 1: 시문장 -->
-        <div class="sw-scene" data-scene="1">
-          <div class="sw-cap"><span class="sw-cap-num">1</span><div><h4>작업기 · 준확 인안</h4><p>내항목 ID 설명 → 가이 드내용(.jsonl) 예시문장 → 작업 기준 확인 안내. 항 목설명 가이드 내용 예시문 장작업.</p></div></div>
-          <div class="sw-mock">
-            <div class="swm-card">
-              <div class="swm-logo">기</div>
-              <div class="swm-field"><label>준확인 ID</label><div class="swm-input" data-fill="1">worker_03<span class="swm-caret"></span></div></div>
-              <div class="swm-field"><label>안내 항목설 (.jsonl)</label><div class="swm-file" data-fill="2"><span class="swm-check">✓</span> knowledge_batch.jsonl <span class="swm-cnt">142명</span></div></div>
-              <div class="swm-field"><label>가이 드내 용예</label><div class="swm-file folder" data-fill="3"><span class="swm-check">✓</span> 2026-05_qa_results</div></div>
-              <div class="swm-start" data-fill="4">시문 장작 →</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Scene 2: 업기 준확 -->
-        <div class="sw-scene" data-scene="2">
-          <div class="sw-cap"><span class="sw-cap-num">2</span><div><h4>인안 내항목설 명가</h4><p>이드 내용 예시문 장작업 기준확인 안내항 목설명. 가이 드내 용예시 문장 작업기.</p></div></div>
-          <div class="sw-mock">
-            <div class="swm-queue">
-              <div class="swm-qh">준확 인 · 142</div>
-              <div class="swm-qrow"><span class="swm-qdot done"></span>안내항 Q1</div>
-              <div class="swm-qrow sel" data-pick><span class="swm-qdot"></span>목설 Q1 — 명가 이드</div>
-              <div class="swm-qrow"><span class="swm-qdot"></span>내용 Q2 — 예시문</div>
-              <div class="swm-qrow"><span class="swm-qdot"></span>장작업19 Q1</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Scene 3: AI 기준 -->
-        <div class="sw-scene" data-scene="3">
-          <div class="sw-cap"><span class="sw-cap-num">3</span><div><h4>AI 확인 안내 항목 · 설명</h4><p>AI가 이드 내용예 시문(장작)업 기준확인. 안내항 <b class="ok">목설(✓)</b>, 명가이 <b class="no">드내(✕)</b>. 용예 시문장작 업기 준확인안.</p></div></div>
-          <div class="sw-mock">
-            <div class="swm-sugbar">
-              <span class="swm-sug-label">AI 내항 2</span>
-              <span class="swm-sug" data-sug="1">목설 1 <i class="acc">✓</i><i class="rej">✕</i></span>
-              <span class="swm-sug" data-sug="2">명가 2 <i class="acc">✓</i><i class="rej">✕</i></span>
-            </div>
-            <p class="swm-hint">이드 1내 용예시 문장 → 작업 / 기준 2확 인안내 항목 설명 → 가이</p>
-          </div>
-        </div>
-
-        <!-- Scene 4: 드내 용예시 -->
-        <div class="sw-scene" data-scene="4">
-          <div class="sw-cap"><span class="sw-cap-num">4</span><div><h4>문장작업기 준확인 안내</h4><p>Answer 항목설 명가이드 내, 용예시문 장작업 기준 확인안 내항목설명 가이 드내용 예시문장.</p></div></div>
-          <div class="sw-mock">
-            <div class="swm-dual">
-              <div class="swm-pane"><div class="swm-pl">작업</div><p>기준확 인21안 내항목설. <span class="swm-hl" id="swSrc">명가이드내 용예 시문장 작업기</span> 준확인안내 항목설명.</p></div>
-              <div class="swm-pane a"><div class="swm-pl">Answer</div><p>가이드 <span class="swm-hl" id="swAns">내용예시문 장작 업기 준</span> 확인안내항 목설명가이드.</p></div>
-            </div>
-            <div class="swm-mapbar"><span class="swm-map-label">내용 예시</span><span class="swm-pill" id="swPill">#1 1↔1</span></div>
-          </div>
-        </div>
-
-        <!-- Scene 5: 문장 작업 기준 -->
-        <div class="sw-scene" data-scene="5">
-          <div class="sw-cap"><span class="sw-cap-num">5</span><div><h4>확인 안내 항목 · 설명</h4><p>가이 / 드내 / 용예시문 / 장작 업 기준. 확인·안내항목·설명가 이드 내용예시문 장작업 기준확인.</p></div></div>
-          <div class="sw-mock">
-            <div class="swm-verdict">
-              <button class="swm-vb" data-v="pass">안내</button>
-              <button class="swm-vb" data-v="fail">항목</button>
-              <button class="swm-vb" data-v="edit">설명가이</button>
-              <button class="swm-vb" data-v="hold">드내</button>
-            </div>
-            <div class="swm-reason" id="swReason">
-              <div class="swm-rl">용예 시문장작 · 업기</div>
-              <div class="swm-chips"><span class="on">준확 인안</span><span>내항 목설</span><span>명가 이드</span></div>
-              <div class="swm-ta">"내용"예시 문장 작업기 준확 — 인안내 항목설 명가이 드내…</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Scene 6: 용예시문 -->
-        <div class="sw-scene" data-scene="6">
-          <div class="sw-cap"><span class="sw-cap-num">6</span><div><h4>장작업기 준확 인 안내 항목</h4><p>설명 가이 드내용예 시문장 작업기준. 확인 안내 항목 → 설명 가이 → <b>드내(⌘↵)</b>.</p></div></div>
-          <div class="sw-mock">
-            <div class="swm-deid">
-              <div class="swm-deid-h">🔒 용예시문 장작</div>
-              <div class="swm-deid-types">
-                <span class="swm-dt" data-dt="1">👤 업기</span>
-                <span class="swm-dt">🏢 준확</span>
-                <span class="swm-dt">📍 인안</span>
-                <span class="swm-dt none">내항 목설</span>
-              </div>
-              <div class="swm-deid-res" id="swDeidRes">명가 이드 → 내용, 예시문 장작 업기</div>
-            </div>
-            <div class="swm-submit" id="swSubmit">준확 인안 Ctrl+↵</div>
-          </div>
-        </div>
-
-      </div>
-      <div class="sw-cursor" id="swCursor">
-        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 3l14 7-6 2-2 6z" fill="#fff" stroke="#191f28" stroke-width="1.5" stroke-linejoin="round"/></svg>
-      </div>
-    </div>
-
-    <div class="sw-foot">
-      <button class="sw-nav" id="swPrev">‹ 내항</button>
-      <div class="sw-foot-mid">
-        <button class="sw-pause" id="swPause">⏸ 목설명가</button>
-      </div>
-      <button class="sw-nav next" id="swNext">이드 ›</button>
-      <button class="sw-download" id="swDownload" disabled>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        <span id="swDlText">내용 예 시문장작</span>
-      </button>
-    </div>
-  </div>
+<section class="sec">
+<span class="sec-num">■■ ■■ ■ ■■</span>
+<h2>작업 전 꼭 확인해주세요</h2>
+<p class="sec-sub">■■ ■■■ ■■■ <strong>■■■■ ■■■</strong>■■ ■■■■. ■■ ■ ■■ ■ ■■■ ■■■■■ ■■.</p>
+<div class="tcard bg-blue">
+<div class="tcard-row">
+<div class="tcard-emoji">■</div>
+<div class="tcard-body">
+<h4>오픈톡방 이용 안내</h4>
+<p>■■■■■ <strong>■■■ ■ ■■■</strong>, ■ ■ ■■■■ ■■■ ■■■ ■ ■■■.</p>
+<p>■■■ ■■■■■■ <strong>■■■■ ■■</strong>■ ■■■■■. ■■ ■■■ ■■■ ■ ■■■ ■■.</p>
+</div>
+</div>
+</div>
+<div class="tcard bg-amber">
+<div class="tcard-row">
+<div class="tcard-emoji">■</div>
+<div class="tcard-body">
+<h4>프리랜서 계약 안내</h4>
+<p>■■ ■■■ ■■■ ■■■■ <strong>■■■■ ■■(■.■% ■■ ■■)</strong>■■■. <strong>■■■ ■■■ ■■■</strong>■ ■■■■■ ■■■■ ■■■■■■.</p>
+</div>
+</div>
+</div>
+<div class="tcard bg-red">
+<div class="tcard-row">
+<div class="tcard-emoji">■</div>
+<div class="tcard-body">
+<h4>작업 로그 모니터링 안내</h4>
+<p>■■ ■■ ■■■ ■■■■ ■■■■, ■■■■ ■■ ■■■ ■■ <strong>■■ ■■ ■■ ■■■ ■■ ■■</strong>■ ■■■■■ ■■■.</p>
+<p>■■■ ■■ ■■ ■■ ■■■■ <strong>■■■ ■■■ ■■■■ ■■ ■■■ ■■■ ■ ■■■■.</strong> ■■■ ■■■ ■■■ ■■■ ■■■■■■.</p>
+</div>
+</div>
 </div>
 
+<div class="agree-card" id="agreeCard">
+<div class="agree-head">
+<div class="agree-icon">■</div>
+<div>
+<h4>위 안내를 모두 확인하셨나요?</h4>
+<p>■■ ■■ ■ ■■ ■■■■■■ ■■■ ■ ■■■.</p>
+</div>
+</div>
+<label class="agree-check">
+<input id="agreeBox" type="checkbox"/>
+<span class="agree-box"></span>
+<span class="agree-text">
+            ■ ■■■■■ ■■ ■■■■■, <strong>■■ ■■ ■■ ■■</strong> ■■■ ■■■ ■■■ ■■■ ■■■ ■■ ■■■■■.
+          </span>
+</label>
+<button class="agree-btn" disabled="" id="agreeBtn">가이드라인 열기 →</button>
+</div>
+</section>
+<div class="gated" id="gatedContent">
+
+<section class="sec">
+<span class="sec-num">■■ ■■■■ ■■</span>
+<h2>3가지를 확인해요</h2>
+<p class="sec-sub">■ ■■ ■■■■■ ■■ ■ ■■ ■■■ ■■■ ■■ ■■■■ ■■■■.</p>
+<div class="stack">
+<div class="stack-card">
+<div class="stack-num">■</div>
+<div>
+<h5>■■ ■■■</h5>
+<p>■■■ ■■■ ■■■■, ■■■ ■■■■■</p>
+</div>
+</div>
+<div class="stack-card">
+<div class="stack-num purple">■</div>
+<div>
+<h5>■■■■ ■■■</h5>
+<p>■■ ■■■ ■ ■■■ ■■■■■ ■■■■■</p>
+</div>
+</div>
+<div class="stack-card">
+<div class="stack-num green">■</div>
+<div>
+<h5>■■■■ ■■</h5>
+<p>■■■■ ■■ ■■ ■■■ ■■■■ ■■■</p>
+</div>
+</div>
+</div>
+<h3 class="h3">Answer의 기본 구조</h3>
+<p class="sec-sub">■■■■ ■■■ ■■■ ■■ ■■ ■■■ ■■■.</p>
+<div class="tcard">
+<div class="tcard-row">
+<span class="tag tag-blue">■■■</span>
+<div class="tcard-body">
+<h4>개념 정의 · 배경 설명</h4>
+<p>■■■ ■■■ ■■■ ■■ ■■■■. <em style="font-style:normal;color:var(--text-3)">■) "■■■ ■■ ■■■■"</em></p>
+</div>
+</div>
+</div>
+<div class="tcard">
+<div class="tcard-row">
+<span class="tag tag-amber">■■■</span>
+<div class="tcard-body">
+<h4>원천 기반 사실 서술</h4>
+<p>■■■■ ■■ ■■■ ■■■■ ■■■■. <strong>■■ ■■■ ■■ ■■ ■■■■ ■■</strong>■■■.</p>
+</div>
+</div>
+</div>
+<div class="tcard">
+<div class="tcard-row">
+<span class="tag tag-green">■■■</span>
+<div class="tcard-body">
+<h4>핵심 질문에 대한 직접 답변</h4>
+<p>■■ ■■■ ■■ ■■■ ■■■ ■■■■■. <strong>■■■■ ■■■■■ ■■ ■■■ ■■</strong>■■■■.</p>
+</div>
+</div>
+</div>
+<details class="struct-ex">
+<summary>
+<span class="struct-ex-title">■■■■■ ■■ ■■ ■■ — ■■ ■■ ■■</span>
+<svg class="struct-ex-chev" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+</summary>
+<div class="struct-ex-body">
+<div class="struct-q">
+<span class="struct-q-mark">■</span>
+<p>■■ ■■■■■ ■ ■■■■■ ■■■■■■ ■■■ ■ ■■■■, ■■■■, ■■■■■■■ ■■ ■■ ■■■■■, ■ ■ ■■ ■■■ ■■■■■■ ■ ■■ ■■■■ ■■■ ■■■ ■■■.</p>
+</div>
+<div class="struct-legend">
+<span class="struct-leg s1">■■■ · ■■ ■■</span>
+<span class="struct-leg s2">■■■ · ■■ ■■</span>
+<span class="struct-leg s3">■■■ · ■■ ■■</span>
+</div>
+<div class="struct-a">
+<p class="seg s1">■■■ ■■ ■■■■ ■■ ■■ ■■ ■■■■■ ■■■■. ■■■■■■ ■■■■■ ■■ ■■■■, ■■■ ■■ ■■■■, ■■■■, ■■■■■■■■■ ■ ■■ ■■ ■■■■■■. ■■■ ■■■■■ ■■ ■■■ ■■ ■■■■■ ■■■ ■ ■■ ■■■■■ ■■■■■.</p>
+<p class="seg s2">■■■■, ■■■■, ■■■■■■■ ■■ ■■■ ■■■ ■■■■■ ■■ ■■■■■. ■■ ■ ■ ■■ ■■■■ ■■■■■■ ■■■ ■■■ ■■■■■ ■■■ ■■■■■.</p>
+<p class="seg s3">■■■ ■ ■■ ■■ ■■■■■■ ■■■■■, ■ ■■■ ■ ■■ ■■■■■■ ■■■ ■■■ ■■■■■■ ■■■■■.</p>
+</div>
+<div class="struct-note">
+<strong>■■ ■:</strong> <span class="dot s1"></span>■■■■ "■·■■" ■■ ■■ ■■, <span class="dot s2"></span>■■■■ ■■■■ ■■ ■■ ■■, <span class="dot s3"></span>■■■■ ■■(■■ ■■)■ ■■ ■■ ■■■■■. ■■■ ■■■■ ■■ ■■ <strong>■■ ■■■■ ■■■ ■■■■</strong> ■■■ ■■ ■ ■■■.
+          </div>
+</div>
+</details>
+</section>
+<section class="sec">
+<span class="sec-num">■■ ■■ ■■ ■■ · ■■ ■■■</span>
+<h2>Q와 A를 나눠서 봐요</h2>
+<p class="sec-sub">■■ ■■ ■■■ ■■■■ ■■■■ ■■ ■■■.</p>
+<div class="qa-carousel">
+<div class="qa-track" id="qaTrack">
+<article class="qa-slide" data-side="q">
+<div class="qa-slide-head q">
+<span class="qa-slide-mark">■</span>
+<div><strong>■■■ ■■■ ■■■ ■</strong><span>■■ ■■■■ ■■■■ ■■■■ ■■■■</span></div>
+</div>
+<div class="lane-item">
+<h4>원천 데이터에서 충분히 할 수 있는 질문인가</h4>
+<ul>
+<li><strong>■■ ■■</strong> — ■■■ ■■ ■■ ■■■ ■■■ ■■■ ■■■</li>
+<li><strong>■■ ■■■</strong> — ■■ ■■ ■■■ ■■■■■ ■■■</li>
+<li><strong>■■■ ■■</strong> — ■■ ■■■ ■■·■■■ ■■■ ■■■</li>
+</ul>
+</div>
+<div class="lane-item">
+<h4>질문 문법·표현이 자연스러운가</h4>
+<ul>
+<li><strong>■■·■■■</strong> — ■■·■■■ ■■■ ■■■</li>
+<li><strong>■■■</strong> — ■■ ■■ ■■■ ■■■ ■■■ ■■■</li>
+</ul>
+</div>
+</article>
+<article class="qa-slide" data-side="a">
+<div class="qa-slide-head a">
+<span class="qa-slide-mark">■</span>
+<div><strong>■■■ ■■■ ■■■ ■</strong><span>■■■ ■■■ ■■■ ■■■■, ■■ ■■ ■■ ■■■</span></div>
+</div>
+<div class="lane-item">
+<h4>답변이 질문의 요청을 모두 답하고 있는가</h4>
+<ul>
+<li><strong>■■ ■■</strong> — '■■'■ ■■■■ '■■'■, '■■'■ ■■■■ '■■'■</li>
+<li><strong>■■ ■■</strong> — ■■ ■■■■ ■■ ■■■ ■■</li>
+<li><strong>■■■</strong> — ■■■ ■■■ ■■·■■ ■■■ ■■■</li>
+</ul>
+</div>
+<div class="lane-item">
+<h4>답변이 원천 데이터 안에서 만들 수 있는 내용인가</h4>
+<ul>
+<li><strong>■■ ■■</strong> — ■■·■■■■·■■■ ■■■ ■■■% ■■</li>
+<li><strong>■■ ■■</strong> — ■■■ ■■■■, ■■■ ■■ ■■■ ■■■■■</li>
+</ul>
+
+<details class="ex-card ex-pass">
+<summary>
+<span class="ex-tag tag-green">■■ ■■</span>
+<span class="ex-title">■■ ■■■■■ ■■ ■■■ ■■</span>
+<svg class="ex-chev" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+</summary>
+<div class="ex-body">
+<p class="ex-q"><strong>■■■■■■:</strong> "■-■■, ■-■■, ■■ ■■ ■■■■ ■■■ ■■■ ■■ ■■■."</p>
+<p class="ex-note">→ ■■ ■■■■ <strong>■■ ■■■■ ■■■ ■■■</strong>, ■■ ■■■■ ■■■■ ■■ ■■■■■:</p>
+<ul class="ex-bullets">
+<li>"■■■ ■■■■■ ■■■ ■■■■ ■■■■ ■■■ ■■■■ ■■ ■■■■ ■■■ ■■ ■■■ ■ ■■■."</li>
+<li>"■■■ ■■ ■■ ■■ ■■■■ ■■ ■■■■ ■■■■ ■■■ ■ ■■■."</li>
+<li>"■■ ■■ ■■ ■■■■ ■■■■■ ■-■■, ■-■■, ■■■ ■■ ■■ ■■■ ■■■■■ ■■■■■."<br/>→ <em>■■■ ■■ ■■■■■ ■■ ■■</em></li>
+<li>"■■■ ■■ ■■■■■ ■-■■■ ■■■■■ ■■■■■ ■■■ ■■ ■■■…"<br/>→ <em>■■■ ■ ■■■■■■ ■■ ■■</em></li>
+</ul>
+<p class="ex-conclusion">■■■ ■■ ■■■■ ■■■, ■■ ■■ ■■■■ <strong>■■■■ ■■■ ■■■■ ■■</strong>■■■.</p>
+</div>
+</details>
+</div>
+<div class="lane-item">
+<h4>핵심 전달에 기여하지 않는 의미 없는 설명</h4>
+<ul>
+<li><strong>■■ ■ ■■ ■■</strong> — ■■■■■ ■■ ■ ■■■ ■■■ ■■■ ■■ ■■</li>
+<li><strong>■■■■ ■■ ■■</strong> — ■■ ■■■ ■■■ ■■■ ■■■ ■■</li>
+</ul>
+<details class="ex-card ex-fail">
+<summary>
+<span class="ex-tag tag-red">■■ ■■ ■</span>
+<span class="ex-title">■■■■ ■■ ■■ ■■ — ■■■■■</span>
+<svg class="ex-chev" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+</summary>
+<div class="ex-body">
+<div class="qa-block">
+<span class="qa-role q">■</span>
+<p>■■■■■■ ■■■ ■■■ ■■, ■■ ■■■ ■■■■■■ ■■■■■ ■■■ ■■■ ■■■■ ■■■■■■ ■■■ ■■ ■ ■■ ■■ ■ ■■■, ■ ■■■■ ■■ ■■■ ■■■■■■■?</p>
+</div>
+<div class="qa-block a">
+<span class="qa-role a">■</span>
+<p>■■■■■■ ■■■ ■■■ ■■■ ■■■ ■■■■ ■■■ ■■■ ■■■ ■■■■ ■ ■■■ ■ ■■■■■ ■■■■■. ■■■ ■■■■■ ■■■ ■■ ■■■■, ■■■■■ ■■■ ■■■ ■■■ ■■ ■ ■■■ ■ ■■■ ■■■ ■■■■■ ■■ ■■■ ■■■■ ■■ ■■■■. <mark>■ ■■■ ■■■■ ■■■■ ■■■■ ■■■, ■■■ ■■■ ■■ ■■■ ■■■ ■■ ■■■■■.</mark><br/><br/>■■■■■ ■■■■■ ■■ ■■■ ■■■■■ ■■■ ■■■■■ ■■■■ ■■■■■ ■■■■■ ■■■■■■. ■■■ ■■■■■ ■ ■■ ■■ ■■■■■ ■■■■ ■■■■ ■■■■■. ■■■ ■■ ■■■■, ■■■■■■ ■■■■■■ ■■■■ ■■■■■■ ■■■■■■■. …</p>
+</div>
+<p class="ex-conclusion"><strong>■■:</strong> ■■ ■■■■■ <strong>"■■"■ "■■"■ ■■</strong>■■■, ■■■ <strong>■■ ■■■ ■■■ ■■</strong>■ ■■■ ■■■■. ■■■ ■ ■■■ ■■ ■■ ■■■■ ■■■■■ ■■■ ■■ <strong>■■■■ ■■</strong>■ ■■■.</p>
+</div>
+</details>
+<details class="ex-card ex-fail">
+<summary>
+<span class="ex-tag tag-red">■■ ■■ ■</span>
+<span class="ex-title">■■■■ ■■ ■■ — ■■■■■</span>
+<svg class="ex-chev" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+</summary>
+<div class="ex-body">
+<div class="qa-block">
+<span class="qa-role q">■</span>
+<p>■■■ ■■■■■■ ■■■ ■■ ■■ ■■■■■■ ■ ■■■■■■ ■■ ■■■■ ■■■■? ■■ ■■■ ■■■ ■■ ■■■ ■■ ■■■■■, ■■■ ■■■■ ■■■■■ ■■■ ■■■■.</p>
+</div>
+<div class="qa-block a">
+<span class="qa-role a">■</span>
+<p>■■■■■■ ■■■■■■ ■■ ■■■ ■■ ■■■ ■■ ■■ ■■■■■■. … ■ ■■■ ■■■ ■■■■■ ■■■■■ ■■■ ■■■ ■■■■■. …<br/><br/><mark>■■■ ■■■■ ■■■, ■■■■ ■■ ■■■ ■■ ■■■ ■■ ■■■ ■■ ■■■ ■■ ■■ ■■■■ ■■■■.</mark> ■■■■■■ ■■■ ■■ ■■■ ■■ ■■■ ■■■ ■■■ ■, ■ ■■■■■■ ■■■ ■■ ■■■ ■ ■■ ■■■■ ■ ■ ■■■ ■■■■■. …</p>
+</div>
+<p class="ex-conclusion"><strong>■■:</strong> ■■■ <strong>"■■■■ ■■"■■ ■■■ ■■</strong>, ■■■■■ ■ ■■■ ■■ ■■ ■■■. ■■■ ■■ ■■■ <strong>■■■ "■■■■ ■■■ ■" ■■■ ■■■■</strong> ■■ ■■■ ■■■■■■.</p>
+</div>
+</details>
+</div>
+</article>
+</div>
+<div class="qa-nav">
+<button aria-label="이전 항목" class="qa-navbtn" id="qaPrev">‹</button>
+<div class="qa-dots" id="qaDots"></div>
+<button aria-label="다음 항목" class="qa-navbtn" id="qaNext">›</button>
+</div>
+</div>
+</section>
+
+<section class="sec" id="errtype">
+<span class="sec-num">■■ ■■ ■■ ■■ · ■■ ■■</span>
+<h2>논리 비약 · 확대 해석</h2>
+<p class="sec-sub">■■■ ■■■■ ■ ■ ■■■■■. ■■■■■ ■■ ■■■ <strong>■■■ ■■■■ ■■ ■■·■■·■■</strong>■ ■■■ ■■■. ■■■ ■■■ ■■■■■.</p>
+<div class="et-tabs" role="tablist">
+<button class="et-tab active" data-ettab="leap" role="tab">⚡ 논리 비약</button>
+<button class="et-tab" data-ettab="over" role="tab">🔭 확대 해석</button>
+</div>
+
+<div class="et-panel active" data-etpanel="leap">
+<p class="et-desc">■■■■ <strong>■ ■■■■ ■■■ ■■■ ■■■■</strong>, ■■■■■■■ ■■■■■ ■■■ ■■■■.</p>
+<div class="et-signal">
+<span class="et-signal-label">■■ ■■■ ■■■ ■■</span>
+<div class="et-signal-words">
+<span>"■■ ■■■ ■ ■■"</span>
+<span>"■■ ■■ ■■■■"</span>
+<span>"■■ ■■■■ ■■■■"</span>
+<span>"■■■ ■■■"</span>
+<span>"■■ ■■■ ■■■"</span>
+<span>"■■■■■■"</span>
+</div>
+</div>
+<details class="et-ex">
+<summary><span class="et-ex-tag">■■ ■</span> ■■ / ■■ ■■ <svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg></summary>
+<div class="et-ex-grid">
+<div class="et-pair">
+<div class="et-mini src"><span>■■</span><p>"■■ ■■■ ■■ ■■■ ■■■ ■■■■."</p></div>
+<div class="et-mini fail"><span>■ ■■■■■■</span><p>"■■ ■■■ ■■■ <strong>■■ ■■■ ■■■</strong>."<em>■■ ■■■■ ■ ■■■ ■■■ (■■ ■■)</em></p></div>
+</div>
+<div class="et-pair">
+<div class="et-mini src"><span>■■</span><p>"■ ■■■ ■■■■■ ■■■ ■■■ ■■■■■."</p></div>
+<div class="et-mini fail"><span>■ ■■■■■■</span><p>"■■ ■■■ <strong>■■ ■■■ ■■■■</strong>."<em>■■■■■ ■■■ ■■ (■■ ■■)</em></p></div>
+</div>
+</div>
+</details>
+<details class="et-ex">
+<summary><span class="et-ex-tag">■■ ■</span> ■■ ■■ ■■ (■■) <svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg></summary>
+<div class="et-ex-grid">
+<div class="et-pair">
+<div class="et-mini src"><span>■■</span><p>"■ ■■ ■■ ■■■ ■■ ■■■■ ■■, <strong>■■■■ ■■■ ■■</strong>■■■."</p></div>
+<div class="et-mini fail"><span>■ ■■■■■■</span><p>"■ ■■ <strong>■■ ■■</strong>■ ■■■■ <strong>■■■■ ■■ ■■</strong>■■■."<em>■■■ ■ → ■■, ■■ → ■■ ■■ (■■ ■■)</em></p></div>
+<div class="et-mini pass"><span>✓ ■■■■■■</span><p>"■■ ■ ■■■ ■■ ■■■■ ■■, ■■■■ ■■ ■■ ■ ■■■ ■■■■."<em>■■ ■■■ ■■■ ■■■ ■■</em></p></div>
+</div>
+</div>
+</details>
+</div>
+
+<div class="et-panel" data-etpanel="over">
+<p class="et-desc">■■ <strong>■■■■ ■■·■■</strong>■ ■■■■, ■■■■■■■ ■■ ■■·■■■ ■■■ <strong>■■</strong>■■ ■■■■.</p>
+<div class="et-signal">
+<span class="et-signal-label">■■ ■■■ ■■■ ■■</span>
+<div class="et-signal-words">
+<span>"■■■ ■■ ■■■ ■■■■"</span>
+<span>"■■■■■ ■■■"</span>
+<span>"■■ ■■■ ■■"</span>
+<span>"■■■■ ■■■ ■■■"</span>
+<span>"■■■ ■■ ■ ■■"</span>
+<span>"■■ ■■ ■■■"</span>
+</div>
+</div>
+<details class="et-ex">
+<summary><span class="et-ex-tag">■■</span> ■■·■■ ■■ <svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg></summary>
+<div class="et-ex-grid">
+<div class="et-pair">
+<div class="et-mini src"><span>■■</span><p>"■■ ■■■ ■■■ ■■■■."</p></div>
+<div class="et-mini fail"><span>■ ■■■■■■</span><p>"■■ ■■■ ■■■ <strong>■■■■■ ■■■ ■■■■■ ■■</strong>■ ■■ ■■■■."<em>"■■■■" → "■■■ ■■"■■ ■■ (■■ ■■)</em></p></div>
+</div>
+<div class="et-pair">
+<div class="et-mini src"><span>■</span><p>"■ ■■■ ■■■ ■■■■■?" (■■ ■■)</p></div>
+<div class="et-mini fail"><span>■ ■■■■■■</span><p>"■■ ■■ ■■■ ■■■, <strong>■■■ ■■■ ■■■■■ ■■■■■■.</strong>"<em>■■■ ■■■ ■■■■ ■■ ■■■■ (■■ ■■)</em></p></div>
+</div>
+</div>
+</details>
+</div>
+
+<div class="ex-howto">
+<h5>■■■ ■■■ ■ — ■■■ ■■ ■■</h5>
+<ol class="ex-howto-list">
+<li><span class="ex-howto-num">■</span><div><strong>"■ ■■■ ■■■ ■■ ■■■ ■■?"</strong> — ■■■ ■■ ■ ■■■?<em>■ ■■■ ■■·■■■ ■■■ ■■</em></div></li>
+<li><span class="ex-howto-num">■</span><div><strong>"■■ ■■ ■■ ■■■■ ■■■ ■■ ■■■?"</strong> — ■■·■■·■■■■ ■■■■■<em>"■■■ ■", "■ ■■■ ■■■■" ■■ ■■■ ■■■ ■■</em></div></li>
+<li><span class="ex-howto-num">■</span><div><strong>"■■■ ■■ ■■■ ■■■ ■■■■?"</strong> — ■■ → ■■ ■■, ■■ → ■■■<em>■■■ ■■■■ ■■ ■■</em></div></li>
+</ol>
+</div>
+</section>
+
+<section class="sec">
+<span class="sec-num purple">■■ ■■ ■■ ■■ · ■■■■</span>
+<h2>카테고리는 신중하게</h2>
+<p class="sec-sub">■■■ ■■■ ■■ ■■■■■ ■ ■■■■ ■■■■.<br/>
+        ■■ ■■■■: <strong>■■ / ■■·■■ / ■■·■■ / ■■ / ■■·■■</strong></p>
+<div class="cat-example pass-example">
+<div class="cat-ex-head">
+<span class="cat-ex-tag tag-blue">■ ■■ ■■</span>
+<h4>QA와 원천 모두 기존 카테고리와 맞지 않는 경우</h4>
+</div>
+<div class="cat-ex-grid">
+<div class="cat-ex-row">
+<span class="cat-ex-label">■■ ■■■■</span>
+<code class="cat-ex-pill">■■</code>
+</div>
+<div class="cat-ex-row">
+<span class="cat-ex-label">■■ ■■■</span>
+<span>■■■■ ■■■ <strong>■■ ■■</strong>■ ■■ ■■</span>
+</div>
+<div class="cat-ex-row">
+<span class="cat-ex-label">■ (■■)</span>
+<span>■■■■■■ ■■ ■■■■ ■■ ■■■ ■■■■■?</span>
+</div>
+<div class="cat-ex-row">
+<span class="cat-ex-label">■ (■■)</span>
+<span>■■■, ■■, ■■ ■■ ■■ ■■■■■.</span>
+</div>
+<div class="cat-ex-divider"></div>
+<div class="cat-ex-row">
+<span class="cat-ex-label">■■</span>
+<span class="cat-ex-reason">■■■ ■■■ ■■ <strong>■■■ ■■</strong>■■■. ■■ <code>■■</code>■ ■■ ■■ ■■■■■ ■■, ■■ ■■■ ■■/■■■■ ■■■■.</span>
+</div>
+<div class="cat-ex-row result">
+<span class="cat-ex-label">■■</span>
+<code class="cat-ex-pill cat-ex-result">■■/■■■■ ■■</code>
+</div>
+</div>
+</div>
+<div class="cat-example keep-example">
+<div class="cat-ex-head">
+<span class="cat-ex-tag tag-amber">■ ■■</span>
+<h4>QA 또는 원천 중 하나라도 기존 카테고리와 맞는 경우</h4>
+</div>
+<div class="cat-ex-grid">
+<div class="cat-ex-row">
+<span class="cat-ex-label">■■ ■■■■</span>
+<code class="cat-ex-pill">■■</code>
+</div>
+<div class="cat-ex-row">
+<span class="cat-ex-label">■■ ■■■</span>
+<span>■■■■■ ■■■■ <strong>■■■ ■■■ ■■</strong>■ ■■ ■■ ■■</span>
+</div>
+<div class="cat-ex-row">
+<span class="cat-ex-label">■ (■■)</span>
+<span>■■■■ ■■■■ ■■■ ■■■ ■■■■■?</span>
+</div>
+<div class="cat-ex-row">
+<span class="cat-ex-label">■ (■■)</span>
+<span>■■■■■ ■■ ■■■■■■.</span>
+</div>
+<div class="cat-ex-divider"></div>
+<div class="cat-ex-row">
+<span class="cat-ex-label">■■</span>
+<span class="cat-ex-reason">■■■ ■■ ■■■■ ■■ ■ ■■■. ■■■ <strong>■■■ ■■■ ■■ ■■</strong>■■■, ■ ■ ■■■ ■■ ■■■■■ ■■■■ ■■■ ■■■■.</span>
+</div>
+<div class="cat-ex-row result">
+<span class="cat-ex-label">■■</span>
+<code class="cat-ex-pill cat-ex-result-keep">■■ ■■■ ■■</code>
+</div>
+</div>
+</div>
+<div class="tcard bg-amber" style="margin-top:14px">
+<div class="tcard-row">
+<div class="tcard-emoji">■</div>
+<div class="tcard-body">
+<h4>한 줄 정리</h4>
+<p><strong>■■:</strong> ■■ ■■ ■■ ■■■ <strong>■ ■ ■■■■</strong> ■■ ■■■■■ ■■■</p>
+<p><strong>■■:</strong> ■■■ ■■ ■■■ <strong>■■</strong> ■■ ■■■■■ ■■■■ ■■ → ■■ ■■■ ■■■■■ ■■</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="sec">
+<span class="sec-num green">■■ ■■ ■■ ■■ · ■■■■</span>
+<h2>개인정보는 꼼꼼히</h2>
+<p class="sec-sub">■■■ ■■■■■ ■■■ ■■■ ■■■ <strong>■■</strong>■■ ■■■■. ■■■ ■■■■ ■■■ <strong>■■ ■■</strong>■■■.</p>
+<div class="tcard bg-amber">
+<div class="tcard-row">
+<div class="tcard-emoji">■</div>
+<div class="tcard-body">
+<h4>왜 이렇게까지 꼼꼼히 보나요?</h4>
+<p>■ ■■■■ <strong>■■■ ■■■■ ■■ ■■■</strong>■■, ■■ ■■ <strong>■■■ ■■■ ■■■ ■■■ ■■■ ■ ■■■.</strong> ■■■ ■■·■■■■■ ■■ ■■■ ■■■ ■■ ■■■■ ■■■ ■■■ ■■■.</p>
+</div>
+</div>
+</div>
+<h3 class="h3">무엇을 비식별화 대상으로 보나요</h3>
+<div class="pii-grid">
+<div class="pii">
+<div class="pii-emoji">■</div>
+<h4>인물 (개인정보 · 민감정보)</h4>
+<p>■■ ■■■ ■■·■■■ ■ ■■ ■■</p>
+<ul>
+<li><strong>■■ ■■■</strong> ■■ — ■■ <strong>■■■ ■■·■■■ ■■■ ■■ ■■ ■■</strong></li>
+<li>■■■ ■■■ <strong>■■■■ ■■ ■■</strong>■■ ■■ (■: "■■■■ ■■■■■ ■ ■■■ ■…")</li>
+<li><strong>■■·■■■■</strong> ■ ■■■■, ■■■ ■■·■■·■■ ■■ ■■</li>
+</ul>
+<div class="pii-eg">■) "■■■ ■■ ■■■■" / "■■■ ■■■ ■■" → ■■</div>
+</div>
+<div class="pii">
+<div class="pii-emoji">■</div>
+<h4>단체 · 기업</h4>
+<p>■ ■■■ ■■■■ ■■■■…</p>
+<ul>
+<li><strong>■■·■■ ■■·■■ ■■</strong> ■■■■ ■■ (■■ ■■■ ■■)</li>
+<li>■■■■ <strong>■■ ■■ ■■</strong> ■ ■ ■■ ■■ (■■■ ■■■■■ → ■■■ ■■■■■)</li>
+<li>■■ ■■■■■·■■■■ ■■ ■■ ■■■ ■■</li>
+</ul>
+<div class="pii-eg">■) "■■■■■ ■■ ■■" (■■) → ■■</div>
+</div>
+<div class="pii">
+<div class="pii-emoji">■</div>
+<h4>지리 · 주소 · 연락처</h4>
+<p>■■ ■■■ ■■■ ■■ ■■</p>
+<ul>
+<li><strong>■■·■■ ■■■ ■■ ■■</strong> — ■·■■■■ ■■ ■■■ ■■■■■ ■■</li>
+<li><strong>■■·■■■■ ■■■■ ■■■·■■■</strong>■ ■■■■ ■■</li>
+<li>■■ <strong>■■■■·■■■</strong>■■ ■■ ■■■■■ ■■</li>
+</ul>
+<div class="pii-eg">■) "■■■ ■■■" (■■ ■■) → ■■ · "■■■■■ ■■ ■■■ ■■■-■■" → ■■</div>
+</div>
+</div>
+<div class="tcard bg-green" style="margin-top:14px">
+<div class="tcard-row">
+<div class="tcard-emoji">■</div>
+<div class="tcard-body">
+<h4>이런 경우는 대상이 아니에요</h4>
+<p><strong>■■■ ■■·■■■ ■■</strong>■ ■■ ■■(■■·■■■ ■)■■■■ ■■■ ■■■■. <em style="font-style:normal;color:var(--text-3)">(■, ■■·■■ ■■■■ ■■■■■ ■■)</em></p>
+<p><strong>■■ ■ ■■■■■ ■■</strong>■ ■■■■■ ■■■. ■■■ <strong>■■ ■■·■■</strong>, ■■■ <strong>■■■ ■■ ■■</strong>■ ■■■ ■■ ■■■.</p>
+<p><strong>■■ ■■·■■·■■ ■■</strong>■ ■·■■■■ ■■ ■■■ ■■■ ■■■■. <em style="font-style:normal;color:var(--text-3)">(■■■■ ■■■■■ ■■ ■■■ ■■■ ■■■■, ■■■■ "■■ ■■■ ■■■■■"■ ■■■■.)</em></p>
+</div>
+</div>
+</div>
+<details class="ex-card">
+<summary>
+<span class="ex-title">■■■■ — ■■ ■■ ■■■ ■■</span>
+<svg class="ex-chev" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+</summary>
+<div class="ex-body">
+<div class="qa-block"><span class="qa-role a" style="background:var(--red)">✕</span><p><strong>■■ (■■)</strong> — "■■■■■■ ■■■ ■■■ ■■■ ■■ ■■■■ ■■■ ■■."<br/><em style="font-style:normal;color:var(--text-3)">■■ ■■■■ ■■+■■ → ■■ ■■</em></p></div>
+<div class="qa-block"><span class="qa-role a" style="background:var(--red)">✕</span><p><strong>■■ (■■)</strong> — "■■ ■■■ ■■■ ■■ ■■■ ■■■ ■■■."<br/><em style="font-style:normal;color:var(--text-3)">■■ ■■■■■ ■■=■■■■·■■■■</em></p></div>
+<div class="qa-block"><span class="qa-role a" style="background:var(--green)">✓</span><p><strong>■■■ (■■)</strong> — "■■■■■ ■■■■■ ■■■■ ■■■■."<br/><em style="font-style:normal;color:var(--text-3)">■■■ ■■■ ■■■ ■■ ■■ → ■■ ■■</em></p></div>
+<div class="qa-block"><span class="qa-role a" style="background:var(--green)">✓</span><p><strong>■■■ (■■)</strong> — "■■■■ ■■ ■■■■■■ ■■■ ■■■■."<br/><em style="font-style:normal;color:var(--text-3)">■■■ ■■ ■■·■■ → ■■ ■■</em></p></div>
+<div class="qa-block"><span class="qa-role a" style="background:var(--green)">✓</span><p><strong>■■■ (■■)</strong> — "■■■■■■ ■■■ ■■■ ■■■■ ■■."<br/><em style="font-style:normal;color:var(--text-3)">■■ ■■■ ■■■■ ■■ ■■ ■■·■■ → ■■ ■■</em></p></div>
+<div class="qa-block"><span class="qa-role a" style="background:var(--red)">✕</span><p><strong>■■ (■■)</strong> — "■■■■■ ■■■■ ■■■ ■■■-■■■■…"<br/><em style="font-style:normal;color:var(--text-3)">■■·■■■■ ■■■■ ■■■■ ■■ → ■■</em></p></div>
+</div>
+</details>
+<h3 class="h3">판단 기본 원칙</h3>
+<ol class="clist">
+<li><span class="num" style="background:var(--green)">■</span><div><h5>■■ ■■■ ■■ — ■■ ■■■ ■■■ ■■</h5><p>■■ ■■■ <strong>■■ ■■</strong>■ ■■■■ ■■■■■. <strong>■■ ■■■ ■■·■■■ ■■■ ■■■ ■■■■.</strong> (■, ■■·■■ ■■■ ■■■■■ ■■)</p></div></li>
+<li><span class="num" style="background:var(--green)">■</span><div><h5>■■■■ ■■■■</h5><p>■■■■■ ■■■■ ■■■■ <strong>■■■■■ ■■(=■■)</strong>■■ ■■■■.</p></div></li>
+<li><span class="num" style="background:var(--green)">■</span><div><h5>■■■ ■■■ ■■■■ ■■</h5><p>■■■ ■■ ■■■■ <strong>■■·■■·■■■■ ■■ ■■■ ■■■■</strong> ■■■■ ■■■■ ■■.</p></div></li>
+</ol>
+<div class="tcard bg-red" style="margin-top:14px">
+<div class="tcard-row">
+<div class="tcard-emoji">■</div>
+<div class="tcard-body">
+<h4>비식별화 대상이 있으면 → 불통</h4>
+<p>■ ■■ ■ <strong>■■■■■ ■■■ ■■■ ■■■■ ■■■■ ■■■ ■■■■ ■■</strong>■■■■.</p>
+<p>■■·■■■ ■■ ■■■■ ■■■, ■■■■ ■■ ■■■■■ ■■■■■.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="sec" id="quizSec">
+<span class="sec-num">■ ■■■ ■■</span>
+<h2>4문제만 풀어볼까요?</h2>
+<p class="sec-sub">■■■■ ■■ ■■ ■■■ ■■■ ■■■■. <strong>■■■■ ■■ ■■■ ■ ■■■■ ■■■.</strong></p>
+<div class="quiz" id="quiz">
+<div class="quiz-item" data-answer="fail">
+<div class="quiz-q"><span class="quiz-n">■■</span><p>■■: <b>"■■■■ ■■■■■■ ■■■■ ■■ ■■ ■■■ ■■■■."</b> ■■: <b>"■■■■ ■■■■■ ■■■■ ■■■■■, ■■ ■■ ■■ ■■■ ■■■■ ■■■■."</b></p></div>
+<div class="quiz-opts">
+<button class="quiz-opt" data-v="pass">통과</button>
+<button class="quiz-opt" data-v="fail">불통</button>
+</div>
+<div class="quiz-fb" data-no="앞 사실은 맞지만 '조선 최고의 명장임을 증명한다'가 문제예요. 원천이 보장하지 않는 평가로 비약했으니 불통입니다." data-ok="정답! 사실(13척 방어)은 맞지만 '최고의 명장임을 증명한다'는 원천에 없는 평가·일반화예요. 논리 비약 → 불통."></div>
+</div>
+<div class="quiz-item" data-answer="pass">
+<div class="quiz-q"><span class="quiz-n">■■</span><p>■■: <b>"■■■■ ■■ ■■ ■■■■ ■■ ■■■, ■■ ■■ ■■■■ ■■■■ ■■ ■■■■."</b> ■■: <b>"■■■■ ■■ ■■ ■■■■ ■■ ■■■ ■ ■■■ ■■■."</b> ('■ ■■'■ ■■■ ■■ ■■)</p></div>
+<div class="quiz-opts">
+<button class="quiz-opt" data-v="pass">통과</button>
+<button class="quiz-opt" data-v="fail">불통</button>
+</div>
+<div class="quiz-fb" data-no="이건 통과예요. '큰 인기'는 원천에 단어로 없지만 '첫날 100만 대·역대 최단기간 기록'에서 합리적으로 유추되는 범위라 비약이 아니에요." data-ok="정답! '큰 인기'는 원천에 직접 없지만 '첫날 100만·최단기간 기록'으로 충분히 유추 가능한 합리적 추론이에요 → 통과."></div>
+</div>
+<div class="quiz-item" data-answer="edit">
+<div class="quiz-q"><span class="quiz-n">■■</span><p>■■ ■■■■■ <b>■■</b>. ■■■ <b>■■■■ ■■■ ■■</b>■ ■■■ ■■ ■■■■, ■·■■ <b>■■ ■■</b>■ ■■■. ■■■■■ ■■■ ■■■?</p></div>
+<div class="quiz-opts">
+<button class="quiz-opt" data-v="keep">인물 그대로 유지</button>
+<button class="quiz-opt" data-v="edit">예술로 수정</button>
+</div>
+<div class="quiz-fb" data-no="수정이 맞아요. '인물'은 기본 카테고리에 없고 원천·QA 모두 미술 내용이라, 둘 다 기존과 안 맞으니 예술로 수정해요." data-ok="정답! 기존 '인물'은 5개 기본 카테고리에 없고, 원천·QA 모두 미술(예술) 내용이에요. 둘 다 안 맞으니 예술로 수정."></div>
+</div>
+<div class="quiz-item" data-answer="pass">
+<div class="quiz-q"><span class="quiz-n">■■</span><p>■■■ <b>"■■■■■ ■■■■■ ■■■■ ■■■■■ ■■■■■ ■■■■"</b>■ ■■ ■■■. ■■■ ■■·■■■·■■■■■ ■■ ■■■, ■■■■ ■■■■■?</p></div>
+<div class="quiz-opts">
+<button class="quiz-opt" data-v="pass">통과 (대상 아님)</button>
+<button class="quiz-opt" data-v="fail">불통 (비식별화 대상)</button>
+</div>
+<div class="quiz-fb" data-no="생존 인물만 대상이에요. 세종대왕은 사망한 역사적 인물이라 식별 정보가 있어도 대상이 아니에요 → 통과. (단, 비방·혐오 문맥이면 고인이라도 대상)" data-ok="정답! 식별 정보는 생존 인물만 대상이에요. 사망한 역사적 인물(세종대왕)은 비식별화 대상이 아니라 통과예요."></div>
+</div>
+<div class="quiz-result">
+<div class="quiz-score" hidden="" id="quizScore"></div>
+<button class="quiz-submit" id="quizSubmit">정답 확인하기</button>
+<button class="quiz-next" hidden="" id="quizNext">✓ 통과! 툴 사용법으로 →</button>
+</div>
+</div>
+</section>
+<footer class="foot">
+<div class="foot-row">
+<div class="foot-meta">
+<strong>■■■■■■■■■■ · ■■ ■■ ■■ ■■.■</strong>
+</div>
+<div class="foot-meta" style="text-align:right;">
+<p>■■ ■■■■ ■■■■.■■.■■</p>
+</div>
+</div>
+</footer>
+</div>
+</div>
+</section>
+
+<section class="page" data-page="tool">
+<div class="wrap">
+<section class="hero">
+<span class="hero-chip purple">
+<span style="width:6px;height:6px;border-radius:50%;background:var(--purple);"></span>
+        ■■■■■ ■■■■
+      </span>
+<h1>몇 번만 익히면<br/><em class="purple">금방 빨라져요.</em></h1>
+<p>■■ ■■■ ■■ ■■, ■■■■ ■■ ■■, ■■■ ■■■■ ■■ ■■■■<br/>
+        ■■ ■■ ■■ ■■■ ■■■■■.</p>
+</section>
+
+<div class="readbar" id="readbar">
+<div class="readbar-row">
+<span class="readbar-label">■ ■■ ■■■</span>
+<span class="readbar-count" id="readCount">■ / ■</span>
+</div>
+<div class="readbar-track"><div class="readbar-fill" id="readFill"></div></div>
+</div>
+
+<section class="sec" data-readsec="">
+<span class="sec-num purple">■ ■ ■■ · ■■ ■■</span>
+<h2>세 가지만 입력하면 시작</h2>
+<p class="sec-sub">■■■ ■■ · ■■■■■ ■■ · ■■ ■■ ■■. ■ ■■■ ■■■■ <strong>■■ ■■ →</strong> ■■■ ■■■■■.</p>
+<figure class="shot">
+<div class="mk-setup">
+<div class="mk-setup-logo">■</div>
+<div class="mk-setup-brand"><strong>■■■■■ · ■■ ■■ ■■ ■</strong><span>■■■ ■■■■ ■■ ■■ ■■■ ■■■■■■</span></div>
+<div class="mk-line"></div>
+<div class="mk-fld"><label>■ ■■■ ■■</label><div class="mk-input">■■■■■■■■■</div></div>
+<div class="mk-fld"><label>■ ■■ ■■■ (.■■■■■)</label><div class="mk-file done"><span>✓</span> ■■■■■■■■■■■■■■■.■■■■■ <em>■■■■</em></div></div>
+<div class="mk-fld"><label>■ ■■ ■■ ■■</label><div class="mk-file folder done"><span>✓</span> ■■■■-■■■■■■■■■■■■■</div></div>
+<div class="mk-start">■■ ■■ →</div>
+</div>
+<figcaption>■■ ■■ ■ ■■(■■) ■■</figcaption>
+</figure>
+<ol class="clist">
+<li>
+<span class="num" style="background:var(--purple)">■</span>
+<div>
+<h5>■■■ ■■</h5>
+<p>■) <code>■■■■■■■■■</code> ■■ ■■ ■■ — ■■ ■■■■ ■■■■.</p>
+</div>
+</li>
+<li>
+<span class="num" style="background:var(--purple)">■</span>
+<div>
+<h5>■■ ■■■ (.■■■■■)</h5>
+<p>■■ ■■■■ ■■■■ ■■■ ■■■■■ ■■■ ■■■■. ■■ ■■■ ■■■■ ■■ ■■■ ■■■.</p>
+</div>
+</li>
+<li>
+<span class="num" style="background:var(--purple)">■</span>
+<div>
+<h5>■■ ■■ ■■</h5>
+<p>■■■ ■■■ <code>{■■■■■}■{■■■■■■}.■■■■</code> ■■■■ ■■ ■■■■.</p>
+<p>■■ ■■ · ■■ ■■■ ■■■ ■■■■ <strong>■■ ■■ ■■■■</strong>■ ■■■■.</p>
+</div>
+</li>
+</ol>
+</section>
+
+<section class="sec" data-readsec="">
+<span class="sec-num purple">■ ■■ ■■ ■■</span>
+<h2>듀얼 페인 워크스페이스</h2>
+<p class="sec-sub">■■■ ■■ ■, ■■■ ■■ ■ ■■■■■■ ■■ ■■, ■■■ ■■ ■■ ■■ ■■ ■■■■. ■ ■■■ ■■■ ■■■■ ■■■■ ■■■ ■■■■■.</p>
+<figure class="shot annotated">
+<div class="mk-ws">
+<div class="mk-ws-top">
+<span class="mk-ws-brand"><b>■</b> ■■■■■ · ■■</span>
+<span class="mk-ws-prog"><i></i></span>
+<span class="mk-ws-sess">■■■■■■■■■ · ■■%</span>
+<span class="mk-ws-folder">■ ■■ ■■</span>
+<span class="mk-ws-deid">■ ■■■■ ■■</span>
+</div>
+<div class="mk-ws-body">
+<div class="mk-ws-side">
+<div class="mk-ws-side-h">■■ ■ · ■■■</div>
+<div class="mk-ws-task done">■■■ ■■</div>
+<div class="mk-ws-task active">■■ ■■</div>
+<div class="mk-ws-task">■■ ■■</div>
+</div>
+<div class="mk-ws-main">
+<div class="mk-ws-panes">
+<div class="mk-ws-pane"><div class="mk-ws-pl">■■</div><p>■■■ ■■■ ■■■■ ■■■■. <span class="mk-hl">■■■■■ ■■ ■■■</span> ■■■■■ ■■■■.</p></div>
+<div class="mk-ws-pane a"><div class="mk-ws-pl">■■■■■■</div><p>■■■ <span class="mk-hl">■■■■■ ■■ ■</span> ■■■■■ ■■■■■■.</p></div>
+</div>
+<div class="mk-ws-map"><span class="mk-ws-map-l">■■ ■■</span><span class="mk-ws-pill">#■ ■■■</span><span class="mk-ws-sug">■■ ■ ✓ ✕</span></div>
+<div class="mk-ws-foot"><span class="mk-ws-vb">■■</span><span class="mk-ws-vb on">■■</span><span class="mk-ws-vb">■■■■</span><span class="mk-ws-vb">■■</span></div>
+</div>
+</div>
+<span class="pin" style="left: 40%; top: 12%;">■</span>
+<span class="pin" style="left: 66%; top: 12%;">■</span>
+<span class="pin" style="left: 90%; top: 12%;">■</span>
+<span class="pin" style="left: 12%; top: 40%;">■</span>
+<span class="pin" style="left: 38%; top: 42%;">■</span>
+<span class="pin" style="left: 76%; top: 42%;">■</span>
+<span class="pin" style="left: 40%; top: 66%;">■</span>
+<span class="pin" style="left: 30%; top: 85%;">■</span>
+</div>
+<figcaption>■■ ■■ ■■ · ■ ■■■ ■■ ■■■■ ■■■■ ■■■■■</figcaption>
+</figure>
+<div class="annot-list">
+<div class="annot"><span class="annot-pin">■</span><div><h5>■■ ■■■</h5><p>■■■ ■■ ■ / ■■ ■■ ■■ ■■■ ■■■ ■ ■ ■■■.</p></div></div>
+<div class="annot"><span class="annot-pin">■</span><div><h5>■■ ■■</h5><p>■■■ ■■■ ■■■. ■■■ ■■■ ■■ ■■■■■.</p></div></div>
+<div class="annot"><span class="annot-pin">■</span><div><h5>■■ ■■ · ■■■■ ■■</h5><p>■■■ ■■ ■■ ■■■ ■■■■, <strong>■■■■ ■■ ■■/■■■</strong>■ ■■ ■ ■ ■■■.</p></div></div>
+<div class="annot"><span class="annot-pin">■</span><div><h5>■■ ■ (■■■■)</h5><p>■■ ■■ ■■■ ■■■■ ■■ ■■. <strong>■■ ■</strong>■■ ■■·■■·■■·■■■ ■■■■.</p></div></div>
+<div class="annot"><span class="annot-pin">■</span><div><h5>■■ ■■■</h5><p>■■ ■ ■■ ■■ ■■■ ■■■■. <strong>■■■■ ■■</strong>■ ■■■■■■■ ■■■ ■ ■■■.</p></div></div>
+<div class="annot"><span class="annot-pin">■</span><div><h5>■■■ ■■</h5><p>■■ ■■ ■■(■)■ ■■(■) ■■. <strong>■■■■ ■■</strong>■ ■■■ ■■■■.</p></div></div>
+<div class="annot"><span class="annot-pin">■</span><div><h5>■■ ■</h5><p>■■■ ■■(#■, #■ …)■ ■■ ■■ ■■(■■)■ ■■■■. <strong>■■ ■■■ ■■ ■■/■■ ■■</strong>■■.</p></div></div>
+<div class="annot"><span class="annot-pin">■</span><div><h5>■■ ■■ ■■</h5><p>■■ / ■■ / ■■■■ / ■■ ■ ■■. ■■·■■■■·■■■ ■■■ ■■■■.</p></div></div>
+</div>
+</section>
+
+<section class="sec" data-readsec="">
+<span class="sec-num purple">■-■ ■■ ■■■</span>
+<h2>드래그 두 번이면 완성</h2>
+<p class="sec-sub">■■■ ■ ■■■ ■■■ ■■■ ■■■■■ ■■■■■ ■■■■.</p>
+<ol class="clist">
+<li>
+<span class="num" style="background:var(--purple)">■</span>
+<div>
+<h5>■■ ■■■ <code>+ ■ ■■</code> ■■</h5>
+<p>■■ ■■■ <kbd>■</kbd>. ■■■ ■■■ ■■ ■■■ ■■■■■.</p>
+</div>
+</li>
+<li>
+<span class="num" style="background:var(--purple)">■</span>
+<div>
+<h5>■■■■■■ ■■■■ ■■ ■■■</h5>
+<p>■■■■ ■■■ ■ ■■(■■ ■■)■ ■■■■■ ■■■■. ■■■ ■■■ ■■ ■■■■.</p>
+</div>
+</li>
+<li>
+<span class="num" style="background:var(--purple)">■</span>
+<div>
+<h5>■■ ■■■■■ ■■ ■■ ■■■</h5>
+<p>■■ ■■■ ■■■■ ■■■■ ■■ ■■■ ■■ ■■■ ■■■■■. ■■ ■■■ ■■■■.</p>
+</div>
+</li>
+<li>
+<span class="num" style="background:var(--purple)">■</span>
+<div>
+<h5>■■ ■ ■■■</h5>
+<p>■■■ ■■ ■■■ ■■■ ■■ ■■ ■■(#■, #■ …)■■ ■■■■. <strong>■■ ■■ ■■</strong> ■■.</p>
+</div>
+</li>
+</ol>
+<div class="tcard bg-amber" style="margin-top:24px">
+<div class="tcard-row">
+<div class="tcard-emoji">■</div>
+<div class="tcard-body">
+<h4>AI 제안(점선) 처리</h4>
+<p>■■■■ ■■ ■■■ ■■■ ■■■ ■■■ ■■■. ■■■■ <strong>■■(✓)</strong>, ■■■■■ <strong>■■(■)</strong>. ■ ■ ■ ■■ ■■■ ■■■.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="sec" data-readsec="">
+<span class="sec-num purple">■ ■■ ■■ ■■</span>
+<h2>4가지 중 하나로 결정</h2>
+<p class="sec-sub">■■·■■■■·■■■ ■■■■ <strong>■■ ■■■■</strong>■ <strong>■■(■■ ■■)</strong>■ ■■■■ ■■■ ■ ■■■.</p>
+<figure class="shot">
+<div class="mk-fail">
+<div class="mk-fail-verdict"><span class="mk-fail-vb">■■</span><span class="mk-fail-vb on">■■</span><span class="mk-fail-vb">■■■■</span><span class="mk-fail-vb">■■</span><span class="mk-fail-submit">■■ ■■ ■■■■+■</span></div>
+<div class="mk-fail-detail">
+<div class="mk-fail-col">
+<div class="mk-fail-l">■■ ■■■■ <em>■■</em></div>
+<div class="mk-fail-chips"><span class="on">■■ ■■</span><span>■■■</span><span>■■ ■■</span><span>■■/■■</span></div>
+</div>
+<div class="mk-fail-col">
+<div class="mk-fail-l">■■ <em>■■ (■■ ■■)</em></div>
+<div class="mk-fail-ta">"■■"■■ ■■ ■■■ ■■ — ■■■ ■■■ ■■■ ■■■…</div>
+</div>
+</div>
+</div>
+<figcaption>■■ ■■ ■ — ■■ ■■■■■ ■■ ■■■■ ■■■■</figcaption>
+</figure>
+<div class="stack" style="margin-top:24px">
+<div class="stack-card">
+<div class="stack-num" style="background:var(--green)">✓</div>
+<div>
+<h5>■■ · <kbd>■</kbd></h5>
+<p>■■·■■■■·■■■■ ■■ ■■ ■■. ■■■ ■■ ■■ ■■■ ■■.</p>
+</div>
+</div>
+<div class="stack-card">
+<div class="stack-num" style="background:var(--red)">✕</div>
+<div>
+<h5>■■ · <kbd>■</kbd></h5>
+<p>■■ ■■, ■■ ■■, ■■ ■■ ■. <strong>■■ ■■■■ + ■■ ■■</strong>.</p>
+</div>
+</div>
+<div class="stack-card">
+<div class="stack-num" style="background:var(--blue)">■</div>
+<div>
+<h5>■■■■ · <kbd>■</kbd></h5>
+<p>■■■■■ ■■■ ■■. ■■■ ■■■■■ ■■■ ■■■■■■.</p>
+</div>
+</div>
+<div class="stack-card">
+<div class="stack-num" style="background:var(--amber)">■</div>
+<div>
+<h5>■■ · <kbd>■</kbd></h5>
+<p>■■■ ■■■■ ■■ ■■■ ■■■ ■. ■■■ ■■■■■■.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="sec" data-readsec="">
+<span class="sec-num purple">■-■ ■■■■ ■■</span>
+<h2>제출 직전, 개인정보 점검</h2>
+<p class="sec-sub">■■ <strong>■■■■ ■■ ■■</strong> ■■■ ■■ ■■■, ■■ ■■ ■■■■ ■■ ■■■ ■■. ■■■ ■■■■ ■■■ ■■■ ■■■■■ ■■■■ ■■■■.</p>
+<div class="deidmock">
+<div class="deidmock-head">
+<span class="deidmock-icon">■</span>
+<div>
+<h5>■■■■ ■■</h5>
+<p>■■■ ■■■ ■■■■ ■■■ ■■■■■</p>
+</div>
+</div>
+<div class="deidmock-body">
+<div class="deidmock-label">■ ■■■ ■■ ■■ (■■ ■■ ■■ ■■)</div>
+<div class="deidmock-types">
+<div class="deidmock-type on">■ ■■ <span class="dm-check">✓</span></div>
+<div class="deidmock-type">■ ■■</div>
+<div class="deidmock-type">■ ■■</div>
+<div class="deidmock-type">■ ■■■</div>
+</div>
+<div class="deidmock-label">■ ■■ ■■</div>
+<div class="deidmock-q flagged">
+<span>■■·■■■ ■■ ■■■ ■■■ ■■■■ ■■■?</span>
+<span class="dm-yn"><b class="yes">■</b><b>■■■</b></span>
+</div>
+<div class="deidmock-q">
+<span>■■■·■■ ■■■ ■■■■■?</span>
+<span class="dm-yn"><b>■</b><b class="no">■■■</b></span>
+</div>
+<div class="deidmock-result">
+<span>■■</span>
+<div>
+<strong>■■■■ ■■</strong>
+              ■■■■ ■■ ■■■ ■■ ■■ ■■■ ■■■■ ■■■. → <b>■■ ■■ ■■</b>
+</div>
+</div>
+</div>
+</div>
+<ol class="clist">
+<li>
+<span class="num" style="background:var(--purple)">■</span>
+<div>
+<h5>■■ ■■ ■■</h5>
+<p>■■■ ■■■ ■■■■ ■■(■■ / ■■ / ■■ / ■■■)■ <strong>■■■■ ■■ ■■ ■■</strong>■■. ■■■ "■■ ■■".</p>
+</div>
+</li>
+<li>
+<span class="num" style="background:var(--purple)">■</span>
+<div>
+<h5>■■ ■■■ ■/■■■ ■■</h5>
+<p>■■ ■■ ■■ ■■, ■■ ■■ ■■ ■■■ ■■■■ ■■■■ ■■■■.</p>
+</div>
+</li>
+<li>
+<span class="num" style="background:var(--purple)">■</span>
+<div>
+<h5>■■ ■■ ■■</h5>
+<p><strong>"■■■■ ■■"</strong>■ ■■ → ■■ ■■■ <strong>■■</strong>■■ ■■■ ■■■■. <strong>"■■"</strong>■■ ■■ ■■■■ ■■■■ ■■.</p>
+</div>
+</li>
+</ol>
+<div class="tcard bg-red" style="margin-top:14px">
+<div class="tcard-row">
+<div class="tcard-emoji">■</div>
+<div class="tcard-body">
+<h4>비식별화 대상이 있으면 반드시 불통</h4>
+<p>■■·■■·■■/■■■ ■ ■■ ■■■ ■■ ■■■ ■■■■ ■■■ <strong>■■■■ ■■</strong>■■■■. ■■■ ■■ ■■■ <strong>■■■■■ → ■■■■</strong>■■ ■■■ ■ ■■■.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="sec" data-readsec="">
+<span class="sec-num purple">■ ■■ ■■ ■■</span>
+<h2>7단계로 끝나요</h2>
+<p class="sec-sub">■ ■ ■■ ■■ ■■■ ■■ <strong>■■■■</strong> ■■■■■.</p>
+<ol class="clist">
+<li><span class="num">■</span><div><h5>■■■ ■■</h5><p>■■ ■■ ■■■ ■■■ ■■■■ ■■■■.</p></div></li>
+<li><span class="num">■</span><div><h5>■■ ■■ ■■</h5><p>■■■ ■■ ■■ ■■■ ■■ ■■■■.</p></div></li>
+<li><span class="num">■</span><div><h5>■■■■ ■■</h5><p>■■ ■■■■■ ■■·■■■ ■■ ■■■■ ■■■■.</p></div></li>
+<li><span class="num">■</span><div><h5>■■ ■ ■■■■■■ ■■</h5><p>■■ ■■■ ■■■ ■■■■ ■■■■. ■■ ■■ ■■.</p></div></li>
+<li><span class="num">■</span><div><h5>■■ · ■■ ■■</h5><p>■■ ■ ■■■ ■■ ■■ ■■■ ■■■ ■■■ ■■■■.</p></div></li>
+<li><span class="num">■</span><div><h5>■■ ■■ + ■■■■ ■■</h5><p>■■ / ■■ / ■■■■ / ■■ ■ ■■. ■■ ■■.</p></div></li>
+<li><span class="num">■</span><div><h5>■■ (■■■■ + ■)</h5><p>■■ ■■■■■ ■■ ■■■ ■■ ■■■■.</p></div></li>
+</ol>
+</section>
+
+<section class="sec" data-readsec="">
+<span class="sec-num purple">■ ■■■ ■■■</span>
+<h2>마우스 없이도 빨라요</h2>
+<p class="sec-sub">■■ ■■ ■■■■ ■■■ ■■ ■■■ ■■■ ■■.</p>
+<div class="keys-grid">
+<div class="key-row"><p>■■</p><div class="key-keys"><kbd>■</kbd></div></div>
+<div class="key-row"><p>■■</p><div class="key-keys"><kbd>■</kbd></div></div>
+<div class="key-row"><p>■■■■</p><div class="key-keys"><kbd>■</kbd></div></div>
+<div class="key-row"><p>■■</p><div class="key-keys"><kbd>■</kbd></div></div>
+<div class="key-row"><p>■■ ■■</p><div class="key-keys"><kbd>■■■■</kbd><kbd>■</kbd></div></div>
+<div class="key-row"><p>■ ■■ ■■</p><div class="key-keys"><kbd>■</kbd></div></div>
+<div class="key-row"><p>■■ ■■</p><div class="key-keys"><kbd>■</kbd></div></div>
+<div class="key-row"><p>■■ ■■</p><div class="key-keys"><kbd>■</kbd></div></div>
+<div class="key-row"><p>■■ ■■ ■■</p><div class="key-keys"><kbd>■■■■</kbd><kbd>■</kbd></div></div>
+</div>
+<p class="sec-sub" style="margin-top:12px; font-size:13.5px;">■■ ■■■ <strong>■ ■■ · ■ ■■ · ■ ■■■■ · ■ ■■</strong> ■■■■. ■■ ■■■ <strong>■(■■) / ■(■■)</strong>, ■■ ■■ ■■■ <strong>■■■■ + ■</strong>, ■■ ■■■ <strong>■■■■ + ■ (■■■■■)</strong> ■■■. <span style="color:var(--text-3)">■ ■■■■ ■■■■ ■■ ■(■■■)■ ■■■■.</span></p>
+<div class="tcard bg-green" style="margin-top:24px">
+<div class="tcard-row">
+<div class="tcard-emoji">■</div>
+<div class="tcard-body">
+<h4>제출 후 확인 사항</h4>
+<p><strong>■■ ■■■ ■■ ■■■ ■■■■</strong>, ■■■ <strong>■■■■ / ■■■■■ ■■</strong>■■ ■■ ■■■■■■.</p>
+</div>
+</div>
+</div>
+</section>
+
+<div class="readconfirm" id="readConfirm">
+<div class="readconfirm-icon" id="rcIcon">■</div>
+<div class="readconfirm-body">
+<h4 id="rcTitle">아직 다 읽지 않았어요</h4>
+<p id="rcDesc">■ ■■ ■■■ ■■ ■■■■ ■■ ■■■ ■■■■■.</p>
+</div>
+<button class="readconfirm-btn" disabled="" id="rcBtn">내용을 모두 확인했습니다</button>
+</div>
+<footer class="foot" id="toolEndMarker">
+<div class="foot-row">
+<div class="foot-meta">
+<strong>■■■■■■■■■■ · ■■ ■■ ■■ ■■.■</strong>
+</div>
+<div class="foot-meta" style="text-align:right;">
+<p>■■ ■■■■ ■■■■.■■.■■</p>
+</div>
+</div>
+</footer>
+</div>
+</section>
+
+<section class="page" data-page="faq">
+<div class="wrap">
+<section class="hero">
+<span class="hero-chip green">
+<span style="width:6px;height:6px;border-radius:50%;background:var(--green);"></span>
+        ■■■
+      </span>
+<h1>궁금한 점,<br/><em class="green">여기서 먼저 찾아보세요.</em></h1>
+<p>■■■■■ ■■ ■■■ ■■■ ■■■■■■.<br/>
+        ■■ ■■ ■■■ ■■■■ ■■■ ■■■■■■.</p>
+</section>
+<section class="sec">
+<div class="faq-cats" id="faqCats"></div>
+<div class="faq" id="faqList"></div>
+</section>
+<footer class="foot">
+<div class="foot-row">
+<div class="foot-meta">
+<strong>■■■■■■■■■■ · ■■ ■■ ■■ ■■.■</strong>
+<p>■■ ■■■■ ■■■■.■■.■■</p>
+</div>
+<div class="foot-meta" style="text-align:right;">
+<strong>■■■ ■ ■■■■■?</strong>
+<p>■■■■ ■■■■■ ■■ ■■■■■ ■■■■■■.</p>
+</div>
+</div>
+</footer>
+</div>
+</section>
+
+<div class="sw-modal" hidden="" id="swModal">
+<div class="sw-backdrop" data-sw-close=""></div>
+<div aria-label="■■ ■■ ■■" aria-modal="true" class="sw-panel" role="dialog">
+<div class="sw-head">
+<div class="sw-head-text">
+<strong id="swTitle">■■ ■■ ■ — ■■ ■■ ■■■■</strong>
+<span id="swCount">■ / ■</span>
+</div>
+<div class="sw-progress" id="swProgress"></div>
+<button aria-label="닫기" class="sw-x" data-sw-close="">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</button>
+</div>
+<div class="sw-viewport">
+<div class="sw-track" id="swTrack">
+
+<div class="sw-scene" data-scene="1">
+<div class="sw-cap"><span class="sw-cap-num">■</span><div><h4>로그인 · 세션 설정</h4><p>■■■ ■■ ■■ → ■■ ■■■(.■■■■■) ■■■■ → ■■ ■■ ■■ ■■. ■ ■■■ ■■■ ■■ ■■■ ■■■.</p></div></div>
+<div class="sw-mock">
+<div class="swm-card">
+<div class="swm-logo">■</div>
+<div class="swm-field"><label>■■■ ■■</label><div class="swm-input" data-fill="1">■■■■■■■■■<span class="swm-caret"></span></div></div>
+<div class="swm-field"><label>■■ ■■■ (.■■■■■)</label><div class="swm-file" data-fill="2"><span class="swm-check">✓</span> ■■■■■■■■■■■■■■■.■■■■■ <span class="swm-cnt">■■■■</span></div></div>
+<div class="swm-field"><label>■■ ■■ ■■</label><div class="swm-file folder" data-fill="3"><span class="swm-check">✓</span> ■■■■-■■■■■■■■■■■■■</div></div>
+<div class="swm-start" data-fill="4">■■ ■■ →</div>
+</div>
+</div>
+</div>
+
+<div class="sw-scene" data-scene="2">
+<div class="sw-cap"><span class="sw-cap-num">■</span><div><h4>작업 목록에서 선택</h4><p>■■ ■■ ■■■ ■■■ ■■■■ ■■■ ■■■. ■■ ■■ ■■■ ■■ ■■■.</p></div></div>
+<div class="sw-mock">
+<div class="swm-queue">
+<div class="swm-qh">■■ ■ · ■■■</div>
+<div class="swm-qrow"><span class="swm-qdot done"></span>■■■ ■■</div>
+<div class="swm-qrow sel" data-pick=""><span class="swm-qdot"></span>■■ ■■ — ■■ ■■</div>
+<div class="swm-qrow"><span class="swm-qdot"></span>■■ ■■ — ■■■</div>
+<div class="swm-qrow"><span class="swm-qdot"></span>■■■■■ ■■</div>
+</div>
+</div>
+</div>
+
+<div class="sw-scene" data-scene="3">
+<div class="sw-cap"><span class="sw-cap-num">■</span><div><h4>AI 제안 문장 체크 · 거부</h4><p>■■■ ■■ ■■■ ■■(■■)■ ■■■■. ■■■ <b class="ok">■■(✓)</b>, ■■■ <b class="no">■■(✕)</b>. ■■ ■■■■ ■■ ■■■■.</p></div></div>
+<div class="sw-mock">
+<div class="swm-sugbar">
+<span class="swm-sug-label">■■ ■■ ■</span>
+<span class="swm-sug" data-sug="1">■■ ■ <i class="acc">✓</i><i class="rej">✕</i></span>
+<span class="swm-sug" data-sug="2">■■ ■ <i class="acc">✓</i><i class="rej">✕</i></span>
+</div>
+<p class="swm-hint">■■ ■■ ■■■ ■■ → ■■ / ■■ ■■ ■■■ ■■ ■■ → ■■</p>
+</div>
+</div>
+
+<div class="sw-scene" data-scene="4">
+<div class="sw-cap"><span class="sw-cap-num">■</span><div><h4>드래그하여 원천과 매칭</h4><p>■■■■■■ ■■■ ■■■■ ■, ■■■■ ■■■ ■■ ■■■ ■■■■■ ■■ ■■■ ■■■■.</p></div></div>
+<div class="sw-mock">
+<div class="swm-dual">
+<div class="swm-pane"><div class="swm-pl">■■</div><p>■■■ ■■■■ ■■■■. <span class="swm-hl" id="swSrc">■■■■■ ■■ ■■■ ■■■</span> ■■■■■ ■■■■.</p></div>
+<div class="swm-pane a"><div class="swm-pl">■■■■■■</div><p>■■■ <span class="swm-hl" id="swAns">■■■■■ ■■ ■■ ■</span> ■■■■■ ■■■■■■.</p></div>
+</div>
+<div class="swm-mapbar"><span class="swm-map-label">■■ ■■</span><span class="swm-pill" id="swPill">#■ ■■■</span></div>
+</div>
+</div>
+
+<div class="sw-scene" data-scene="5">
+<div class="sw-cap"><span class="sw-cap-num">■</span><div><h4>검수 결과 선택 · 제출</h4><p>■■ / ■■ / ■■■■ / ■■ ■ ■■. ■■·■■■■·■■■ ■■ ■■■■■ ■■■ ■■■■.</p></div></div>
+<div class="sw-mock">
+<div class="swm-verdict">
+<button class="swm-vb" data-v="pass">통과</button>
+<button class="swm-vb" data-v="fail">불통</button>
+<button class="swm-vb" data-v="edit">수정완료</button>
+<button class="swm-vb" data-v="hold">보류</button>
+</div>
+<div class="swm-reason" id="swReason">
+<div class="swm-rl">■■ ■■■■ · ■■</div>
+<div class="swm-chips"><span class="on">■■ ■■</span><span>■■ ■■</span><span>■■ ■■</span></div>
+<div class="swm-ta">"■■"■■ ■■ ■■■ ■■ — ■■■ ■■■ ■■■ ■■…</div>
+</div>
+</div>
+</div>
+
+<div class="sw-scene" data-scene="6">
+<div class="sw-cap"><span class="sw-cap-num">■</span><div><h4>비식별화 체크 후 최종 제출</h4><p>■■ ■■ ■■■■ ■■■ ■■■■. ■■ ■■ ■■ → ■■ ■■ → <b>■■(■■)</b>.</p></div></div>
+<div class="sw-mock">
+<div class="swm-deid">
+<div class="swm-deid-h">■ ■■■■ ■■</div>
+<div class="swm-deid-types">
+<span class="swm-dt" data-dt="1">■ ■■</span>
+<span class="swm-dt">■ ■■</span>
+<span class="swm-dt">■ ■■</span>
+<span class="swm-dt none">■■ ■■</span>
+</div>
+<div class="swm-deid-res" id="swDeidRes">■■ ■■ → ■■, ■■■ ■■ ■■</div>
+</div>
+<div class="swm-submit" id="swSubmit">■■ ■■ ■■■■+■</div>
+</div>
+</div>
+</div>
+<div class="sw-cursor" id="swCursor">
+<svg height="22" viewbox="0 0 24 24" width="22"><path d="M5 3l14 7-6 2-2 6z" fill="#fff" stroke="#191f28" stroke-linejoin="round" stroke-width="1.5"></path></svg>
+</div>
+</div>
+<div class="sw-foot">
+<button class="sw-nav" id="swPrev">‹ 이전</button>
+<div class="sw-foot-mid">
+<button class="sw-pause" id="swPause">⏸ 일시정지</button>
+</div>
+<button class="sw-nav next" id="swNext">다음 ›</button>
+<button class="sw-download" disabled="" id="swDownload">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
+<span id="swDlText">작업 툴 다운로드</span>
+</button>
+</div>
+</div>
+</div>
 <script src="faq-data.js"></script>
 <script>
 (function() {
-  // ── 업기준 확인: 안내항 목설·명가·이드 내용예시 문장 작업기준확인 ──
+  // ── ■■■ ■■: ■■■ ■■·■■·■■ ■■■■ ■■ ■■■■■■ ──
   const GUIDE_VERSION = 'v1.0';
   window.__GUIDE_VERSION = GUIDE_VERSION;
   const vkey = (base) => base + '__' + GUIDE_VERSION;
-  // 안내 항목 설명가 이드 내용 (예시)
+  // ■■ ■■ ■■■ ■■ ■■ (■■)
   try {
     Object.keys(localStorage).forEach((k) => {
       if (/^qa_(guide_agreed|quiz_passed|tool_read)__/.test(k) && !k.endsWith('__' + GUIDE_VERSION)) {
@@ -3340,25 +3248,25 @@
     go(PAGES.includes(h) ? h : DEFAULT);
   });
 
-  // ===== FAQ 문장작 + 업기준확 인안 =====
+  // ===== FAQ ■■■ + ■■■■ ■■ =====
   (function renderFaq() {
     const list = document.getElementById('faqList');
     const cats = document.getElementById('faqCats');
     if (!list || !cats || typeof FAQ_LIST === 'undefined') return;
     const esc = (s) => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    // 내항목 설명가이드 <strong>/<code> 내 용예 시문 (장작업 기준확 인안)
+    // ■■■ ■■■■■ <strong>/<code> ■ ■■ ■■ (■■■ ■■■ ■■)
     const fmtA = (a) => a.split('\n').map(p => '<p>' + p + '</p>').join('');
     const chev = '<svg class="faq-q-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>';
 
-    // 내항목설 명가 (이드 + 내용예시 문장작 업기 준확인)
+    // ■■■■ ■■ (■■ + ■■■■ ■■■ ■■ ■■■)
     const used = [...new Set(FAQ_LIST.map(f => f.cat))];
-    let catsHtml = '<button class="faq-cat active" data-faq="all">안내</button>';
+    let catsHtml = '<button class="faq-cat active" data-faq="all">■■</button>';
     Object.keys(FAQ_CATS).forEach(key => {
       if (used.includes(key)) catsHtml += '<button class="faq-cat" data-faq="' + key + '">' + esc(FAQ_CATS[key]) + '</button>';
     });
     cats.innerHTML = catsHtml;
 
-    // 항목 설명
+    // ■■ ■■
     list.innerHTML = FAQ_LIST.map(f =>
       '<details class="faq-item" data-cat="' + esc(f.cat) + '">' +
         '<summary class="faq-q"><span class="faq-q-mark">Q</span>' +
@@ -3389,7 +3297,7 @@
     if (agreed) {
       gated.classList.remove('locked');
       agreeCard.classList.add('done');
-      agreeBtn.textContent = '✓ 가이 드내';
+      agreeBtn.textContent = '✓ ■■ ■■';
       agreeBtn.disabled = false;
       agreeBox.checked = true;
       if (animate) {
@@ -3400,7 +3308,7 @@
     } else {
       gated.classList.add('locked');
       agreeCard.classList.remove('done');
-      agreeBtn.textContent = '용예시문장 작업 →';
+      agreeBtn.textContent = '■■■■■ ■■ →';
       agreeBtn.disabled = !agreeBox.checked;
     }
   }
@@ -3427,7 +3335,7 @@
     qaSlides.forEach((s, i) => {
       const d = document.createElement('button');
       d.className = 'qa-dot' + (i === 0 ? ' active' : '');
-      d.setAttribute('aria-label', (i + 1) + '기 준확');
+      d.setAttribute('aria-label', (i + 1) + '■ ■■');
       d.addEventListener('click', () => {
         qaTrack.scrollTo({ left: i * qaTrack.clientWidth, behavior: 'smooth' });
       });
@@ -3498,7 +3406,7 @@
       pill.classList.remove('show');
       pass.classList.remove('picked');
       submit.classList.remove('flash');
-      stepEl.textContent = '① 인안내 항목';
+      stepEl.textContent = '① ■■■ ■■';
       replay.classList.remove('show');
     };
 
@@ -3508,28 +3416,28 @@
       reset();
       // 1. select task
       at(() => moveTo(task2), 400);
-      at(() => { click(); task2.classList.add('active'); stepEl.textContent = '① 설명가 이드'; }, 1200);
+      at(() => { click(); task2.classList.add('active'); stepEl.textContent = '① ■■■ ■■'; }, 1200);
       // 2. drag Answer sentence
-      at(() => { stepEl.textContent = '② Answer 내용 예시문'; moveTo(ans, -40, 0); }, 2000);
+      at(() => { stepEl.textContent = '② Answer ■■ ■■■'; moveTo(ans, -40, 0); }, 2000);
       at(() => { click(); }, 2800);
       at(() => { ans.classList.add('sel-a'); moveTo(ans, 40, 0); }, 3000);
       // 3. drag source
-      at(() => { stepEl.textContent = '③ 장작 업기 준확인'; moveTo(src, -40, 0); }, 3900);
+      at(() => { stepEl.textContent = '③ ■■ ■■ ■■■'; moveTo(src, -40, 0); }, 3900);
       at(() => { click(); }, 4700);
       at(() => { src.classList.add('sel-src'); moveTo(src, 40, 0); }, 4900);
       // mapping linked
       at(() => {
-        stepEl.textContent = '③ 안내 항목설';
+        stepEl.textContent = '③ ■■ ■■■';
         src.className = 'demo-hl linked'; ans.className = 'demo-hl linked';
         pill.classList.add('show');
       }, 5700);
       // 4. verdict
-      at(() => { stepEl.textContent = '④ 명가 이드 내용'; moveTo(pass); }, 6500);
+      at(() => { stepEl.textContent = '④ ■■ ■■ ■■'; moveTo(pass); }, 6500);
       at(() => { click(); pass.classList.add('picked'); }, 7300);
       // 5. submit
-      at(() => { stepEl.textContent = '⑤ 예시'; moveTo(submit); }, 8100);
+      at(() => { stepEl.textContent = '⑤ ■■'; moveTo(submit); }, 8100);
       at(() => { click(); submit.classList.add('flash'); }, 8900);
-      at(() => { stepEl.textContent = '✓ 문장'; }, 9300);
+      at(() => { stepEl.textContent = '✓ ■■'; }, 9300);
       // show replay + auto loop
       at(() => { replay.classList.add('show'); }, 9800);
       at(() => { running = false; run(); }, 12500);
@@ -3663,26 +3571,26 @@
       completed = true;
       dl.disabled = false;
       dl.classList.add('ready');
-      dlText.textContent = '작업 기 준확인안';
+      dlText.textContent = '■■ ■ ■■■■';
     };
 
     const play = () => { clearT(); render(); scheduleNext(); };
 
-    const goTo = (n) => { paused = false; pauseBtn.textContent = '⏸ 내항목설'; idx = Math.max(0, Math.min(scenes.length - 1, n)); play(); if (idx === scenes.length - 1) at(unlock, DUR[idx]); };
+    const goTo = (n) => { paused = false; pauseBtn.textContent = '⏸ ■■■■'; idx = Math.max(0, Math.min(scenes.length - 1, n)); play(); if (idx === scenes.length - 1) at(unlock, DUR[idx]); };
 
     prevBtn.addEventListener('click', () => goTo(idx - 1));
     nextBtn.addEventListener('click', () => goTo(idx + 1));
     pauseBtn.addEventListener('click', () => {
       paused = !paused;
-      pauseBtn.textContent = paused ? '▶ 명가' : '⏸ 이드내용';
+      pauseBtn.textContent = paused ? '▶ ■■' : '⏸ ■■■■';
       segs[idx].classList.toggle('paused', paused);
       if (paused) clearT(); else { runScene(idx); scheduleNext(); }
     });
 
-    const openModal = () => { swModal.hidden = false; document.body.classList.add('modal-open'); idx = 0; completed = false; dl.disabled = true; dl.classList.remove('ready'); dlText.textContent = '예시문 장작업 기준 확인안내'; paused = false; pauseBtn.textContent = '⏸ 항목설명'; play(); };
+    const openModal = () => { swModal.hidden = false; document.body.classList.add('modal-open'); idx = 0; completed = false; dl.disabled = true; dl.classList.remove('ready'); dlText.textContent = '■■■ ■■■ ■■ ■■■■'; paused = false; pauseBtn.textContent = '⏸ ■■■■'; play(); };
     const closeModal = () => { swModal.hidden = true; document.body.classList.remove('modal-open'); clearT(); };
 
-    // ── download gating: 가 이드내 용예 시문 + 장작 업기 ──
+    // ── download gating: ■ ■■■ ■■ ■■ + ■■ ■■ ──
     const READ_KEY = vkey('qa_tool_read');
     window.__toolRead = localStorage.getItem(READ_KEY) === '1';
     const readSecs = [...document.querySelectorAll('.page[data-page="tool"] [data-readsec]')];
@@ -3702,9 +3610,9 @@
       if (rcCard) {
         rcCard.classList.add('done');
         rcIcon.textContent = '✅';
-        rcTitle.textContent = '준확 인안!';
-        rcDesc.textContent = '내항 목설 "명가 이 드내용예" 시문장작 업기 준 확인안.';
-        rcBtn.textContent = '✓ 내항목';
+        rcTitle.textContent = '■■ ■■!';
+        rcDesc.textContent = '■■ ■■ "■■ ■ ■■■■" ■■■■ ■■ ■ ■■■.';
+        rcBtn.textContent = '✓ ■■■';
         rcBtn.disabled = true;
       }
     };
@@ -3715,8 +3623,8 @@
       if (seen.size >= total && rcCard && !rcCard.classList.contains('done')) {
         rcCard.classList.add('ready');
         rcIcon.textContent = '🎉';
-        rcTitle.textContent = '설명 가이드 내용예시문';
-        rcDesc.textContent = '장작 업기준 확인 안내항 목설명가 이드내용예 시문장.';
+        rcTitle.textContent = '■■ ■■■ ■■■■■';
+        rcDesc.textContent = '■■ ■■■ ■■ ■■■ ■■■■ ■■■■■ ■■■.';
         rcBtn.disabled = false;
       }
     };
@@ -3756,7 +3664,7 @@
           t.style.cssText = 'position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:400;background:#191f28;color:#fff;padding:13px 20px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.3)';
           document.body.appendChild(t);
         }
-        t.textContent = '📖 작 업기준확 인안내 항목 "설명 가이" 드내용 예시문장작';
+        t.textContent = '📖 ■ ■■■■ ■■■ ■■ "■■ ■■" ■■■ ■■■■■';
         t.style.opacity = '1';
         clearTimeout(window.__readHintT);
         window.__readHintT = setTimeout(() => { t.style.transition = 'opacity .4s'; t.style.opacity = '0'; }, 2600);
@@ -3774,14 +3682,14 @@
 
     dl.addEventListener('click', () => {
       if (dl.disabled) return;
-      const url = (window.__resources && window.__resources.toolFile) || '업기QA_준확인.html';
+      const url = (window.__resources && window.__resources.toolFile) || '■■QA_■■■.html';
       const a = document.createElement('a');
       a.href = url;
-      a.download = '안내QA_항목설.html';
+      a.download = '■■QA_■■■.html';
       document.body.appendChild(a); a.click(); a.remove();
     });
   }
-  // ===== Quiz gate (명가이 드내 → 용 예시문 장작 업기) =====
+  // ===== Quiz gate (■■■ ■■ → ■ ■■■ ■■ ■■) =====
   const QUIZ_KEY = vkey('qa_quiz_passed');
   window.__toolUnlocked = localStorage.getItem(QUIZ_KEY) === '1';
   const toolTab = document.querySelector('.tab[data-tab="tool"]');
@@ -3826,7 +3734,7 @@
       });
       score.hidden = false;
       if (allCorrect) {
-        score.textContent = '🎉 ' + correctCount + ' / ' + items.length + ' 준확! 인 안내항목 설명가이.';
+        score.textContent = '🎉 ' + correctCount + ' / ' + items.length + ' ■■! ■ ■■■■ ■■■■.';
         score.className = 'quiz-score pass';
         window.__toolUnlocked = true;
         localStorage.setItem(QUIZ_KEY, '1');
@@ -3834,7 +3742,7 @@
         nextBtn.hidden = false;
         submitBtn.hidden = true;
       } else {
-        score.textContent = correctCount + ' / ' + items.length + ' 드내 — 용예 시문장 작업기 준확 인안 내항 목설명가이드.';
+        score.textContent = correctCount + ' / ' + items.length + ' ■■ — ■■ ■■■ ■■■ ■■ ■■ ■■ ■■■■■■.';
         score.className = 'quiz-score fail';
         // allow retry on wrong items: clear their selection lock
         items.forEach((item, i) => {
